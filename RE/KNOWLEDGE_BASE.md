@@ -19,7 +19,7 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
 (`app/js/undo.js`, unit tests pass, **not tried on the pedal yet**); TONE3000 / Bluetooth study in `RE/docs/tone3000_bluetooth_study.md`.
 
 **Next, in this order**
-1. Owner: look at the new picker and the pictures (wrong colours / models are listed in each spec file's "notes"). Try Undo on A59-5.
+1. Owner: look at the new picker and the pictures (wrong colours / models are listed in each spec file's "notes"). Undo: tested on A59-5 2026-12-18, works.
 2. What the owner finds while using the app.
 3. Settings without a proven command: MIDI page, USB levels, colour, brightness, dual-switch jobs, Global EQ main switch, global BPM.
    The rule "byte = id - 1" suggests their ids, but nothing is proven: ask the owner before a try.
@@ -81,14 +81,35 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
    (Pages max 100 MB per file, the exe is 122 MB). Preview: launch config `hompero-site` (:8776). Checked desktop 1440 + phone 390,
    no 404s, /app/ demo works, APK served. Not published.
 
-10. **GitHub repo `geppo1988/hompero-studio` (owner 2026-12-18), prepared, NOT pushed:** the AmperoStage2 folder is the repo (local
-   `git init`, branch main, no commit yet). Root `README.md` (intro: make setting up the pedal as easy as possible), `LICENSE` (MIT,
+10. **PUBLISHED 2026-12-18 (owner "Sì, pubblica"):** repo https://github.com/geppo1988/hompero-studio (commit 58fb933 on main,
+   author geppo1988 noreply), site https://geppo1988.github.io/hompero-studio/ (Pages from Actions), release v0.1.0 (latest, not
+   prerelease, so `releases/latest/download` works) with the exe + APK. The AmperoStage2 folder is the repo. Root `README.md` (intro: make setting up the pedal as easy as possible), `LICENSE` (MIT,
    geppo1988 and contributors), `.gitignore` keeps out backups/, previews/, promo/, RE/refs, RE/firmware, RE/analysis (Hotone text),
    render outputs, builds. 441 files, 8.7 MB, scanned: no personal paths/names/tokens (render scripts now use env BLENDER /
    PEDAL_LIB, KB credentials note made generic, android gradle.properties without the user path). `.github/workflows/pages.yml`
    runs the tests + `site/build.mjs` and deploys `site/`. `site/site.json` repo set → download buttons = latest release assets
    `HomperoStudio-Setup-0.1.0.exe`, `HomperoStudio-0.1-debug.apk`. Android build: Gradle file watching misses changes on
    SynologyDrive, use `build.cmd --no-watch-fs`.
+
+11. **2026-12-18 (afternoon), pedal attached, owner busy: read-only checks only, nothing written.**
+   - Active patch A60-1 "9CORE SOLDANO" differs from the 12-17 backup in 3 bytes: footswitches 1/2 = Scene 1 / Scene 2
+     (codes 27, 28; were 255) and byte 43 (32 -> 0). Saved or not is unknown (reading another patch would drop it): copy in
+     `backups/edits/A60-1_edited_2026-12-18T1327.bin`. **Do not leave A60-1 without the owner's OK.**
+   - Settings pages 1, 2, 3, 6, 10 equal to the backup. Page 7 bytes 8-11 (00000000 -> 28a30120) and page 8 byte 7 (4f -> 29)
+     changed: none of them is a setting the app shows or writes (unknown, maybe live values).
+   - NAM list empty (30 free slots), IR names all "User IR n": any slot is free for the first upload test.
+   - **Windows app on the real pedal: works over USB** (`npx electron selftest.js pedal` = start without demo, press Connect,
+     read only): port "Ampero II Stage MIDI", SysEx OK, "Live, V1.7.0", A60-1 shown with its chain, patch list read.
+   - **Bluetooth:** a 12 s BLE scan from the PC finds no Ampero: BT CONTROL is off (it turns off at every power-up, GUIDE.md).
+     Next: owner turns on Bluetooth > CONTROL, then scan again (look for the BLE-MIDI service) and connect read only.
+   - **Undo works on the pedal (owner OK to leave A60-1; its edits were already saved, A60-1 came back byte for byte).**
+     `RE/tools/undo_test.mjs A59-5 --leave A60-1 <copy>`: 11 live changes (add drive, gain, off, add Ping-Pong, swap, FS job, knob
+     job, volume, scene name, Serial, replace a model), each read back, then undone one by one with `undo.js`: 7 exact, the 4 on
+     added blocks 'scene' (as designed). End state = empty A59-5 except 2 bytes: the on/off byte of the 2 removed slots is 1 on the
+     pedal (was 0); an empty slot, nothing heard. Stored A59-5 unchanged (nothing saved). Two app fixes found and made:
+     `edit.js` effect(): the pedal sets the values the new model does not use to 0 (the app kept the old ones);
+     `undo.js`: unused routing floats are NaN on the pedal, now compared as equal (it tried to send NaN and stopped; nothing sent).
+     Scene name: the pedal ends a shorter name with 0 and keeps the old letters after it (same name shown). Not pushed to GitHub yet.
 
 **Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
 leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.

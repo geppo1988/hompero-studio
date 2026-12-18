@@ -183,7 +183,7 @@ async function undo() {
     if (u.scene !== st.scene) { st.undo.push(u); toast(`That change was made in ${st.patch.scenes[u.scene]?.name || `scene ${u.scene + 1}`}. Go back to that scene to undo it.`); return; }
     const e = st.link.editor(st.raw, st.scene);
     let r = false;
-    try { r = undoOn(e, u.raw, st.scene); } catch (x) { if (!(x instanceof NotLive)) throw x; }
+    try { r = undoOn(e, u.raw, st.scene); } catch (x) { if (!(x instanceof NotLive) && x.message !== 'not a number') throw x; } // nothing is sent when r is false
     if (!r) { st.undo.push(u); toast('This one cannot be undone on the pedal. Change it back by hand, or open the patch again to drop all changes.'); return; }
     st.raw = e.raw; st.patch = decodePatch(e.raw); setDirty(true);
     st.link.push(e.out).then(() => (e.reread || r === 'scene') && reread()).catch((x) => status(message(x), 'bad'));

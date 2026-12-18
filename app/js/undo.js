@@ -6,6 +6,8 @@ import { PatchEditor } from './edit.js';
 import { effect } from './library.js';
 import { samePatch } from './link.js';
 
+/** Equal floats; unused values on the pedal can be NaN (seen in the routing, 2026-12-18), and NaN must count as unchanged. */
+const eq = (a, b) => a === b || (Number.isNaN(a) && Number.isNaN(b));
 const f32 = (a, o) => a.d.getFloat32(o, true), i16 = (a, o) => a.d.getInt16(o, true);
 const code = (x, s) => x.fx.d.getUint32(24 + 4 * s, true);
 /** The value a scene plays: its own, or scene 1's while it follows scene 1. */
@@ -45,10 +47,10 @@ export function undoOn(e, to, scene) {
   if (e.rt.b[457] !== t.rt.b[457]) e.mix(t.rt.b[457]);
   for (const out of [false, true]) for (const c of [0, 1]) if (i16(e.rt, (out ? 4 : 0) + 2 * c) !== i16(t.rt, (out ? 4 : 0) + 2 * c)) e.source(out, c, i16(t.rt, (out ? 4 : 0) + 2 * c));
   if (e.rt.b[458] !== t.rt.b[458]) e.splitMode(t.rt.b[458]);
-  for (let i = 0; i < 10; i++) { if (f32(e.rt, 460 + 4 * i) !== f32(t.rt, 460 + 4 * i)) e.splitParam(i, f32(t.rt, 460 + 4 * i)); if (f32(e.rt, 500 + 4 * i) !== f32(t.rt, 500 + 4 * i)) e.mixParam(i, f32(t.rt, 500 + 4 * i)); }
+  for (let i = 0; i < 10; i++) { if (!eq(f32(e.rt, 460 + 4 * i), f32(t.rt, 460 + 4 * i))) e.splitParam(i, f32(t.rt, 460 + 4 * i)); if (!eq(f32(e.rt, 500 + 4 * i), f32(t.rt, 500 + 4 * i))) e.mixParam(i, f32(t.rt, 500 + 4 * i)); }
   for (const out of [false, true]) for (const c of [0, 1]) {
     const s = i16(t.rt, (out ? 4 : 0) + 2 * c);
-    for (const w of [0, 1]) { const o = (out ? 232 : 8) + 4 * (c * 28 + s * 4 + w); if (o + 4 <= t.rt.b.length && f32(e.rt, o) !== f32(t.rt, o)) e.io(out, c, w, f32(t.rt, o)); }
+    for (const w of [0, 1]) { const o = (out ? 232 : 8) + 4 * (c * 28 + s * 4 + w); if (o + 4 <= t.rt.b.length && !eq(f32(e.rt, o), f32(t.rt, o))) e.io(out, c, w, f32(t.rt, o)); }
   }
   // the blocks: model, then the values the scene plays, then on / off
   for (let p = 0; p < SLOTS; p++) {
@@ -58,7 +60,7 @@ export function undoOn(e, to, scene) {
       else { const fx = effect(was); if (!fx) return false; e.effect(p, was, t.fx.b[SLOTS + s], fx.params.map((x) => ({ id: x.id, def: x.def }))); }
     }
     if (was === EMPTY) continue;
-    for (let id = 0; id < PARAMS; id++) if (param(e, s, id, scene) !== param(t, s, id, scene)) e.param([scene], p, id, param(t, s, id, scene));
+    for (let id = 0; id < PARAMS; id++) if (!eq(param(e, s, id, scene), param(t, s, id, scene))) e.param([scene], p, id, param(t, s, id, scene));
     if (power(e, s, scene) !== power(t, s, scene)) e.power([scene], p, power(t, s, scene) === 1);
   }
   if (level(e, 6060, FLAGS.VOLUME, scene) !== level(t, 6060, FLAGS.VOLUME, scene)) e.volume([scene], level(t, 6060, FLAGS.VOLUME, scene));
@@ -70,8 +72,8 @@ export function undoOn(e, to, scene) {
   for (let i = 0; i < 7; i++) for (let p = 0; p < SLOTS; p++) { const o = 7 + SLOTS * i + p; if (e.ct.b[o] !== t.ct.b[o]) e.footswitchSlot(i, p, t.ct.b[o] === 1); }
   for (let i = 0; i < 12; i++) {
     const [ev, tv] = [e, t].map((x) => [x.ex.b[2 + i], x.ex.b[14 + i], f32(x.ex, 26 + 4 * i), f32(x.ex, 74 + 4 * i)]);
-    if (ev.some((v, k) => v !== tv[k])) e.target(i >> 2, i & 3, ...tv);
-    if (t.ex.b.length === 266 && f32(e.ex, 170 + 4 * i) !== f32(t.ex, 170 + 4 * i)) e.autoOff(i >> 2, i & 3, f32(t.ex, 170 + 4 * i) !== 0);
+    if (ev.some((v, k) => !eq(v, tv[k]))) e.target(i >> 2, i & 3, ...tv);
+    if (t.ex.b.length === 266 && !eq(f32(e.ex, 170 + 4 * i), f32(t.ex, 170 + 4 * i))) e.autoOff(i >> 2, i & 3, f32(t.ex, 170 + 4 * i) !== 0);
   }
   if (samePatch(e.raw, to)) return 'exact';
   const p = plays(e, scene), q = plays(t, scene);

@@ -79,7 +79,7 @@ async function start() {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e, url) => { if (!ours(url)) { e.preventDefault(); shell.openExternal(url); } });
-  win.loadURL(`${ORIGIN}/${process.env.HOMPERO_SELFTEST ? '?demo' : ''}`);
+  win.loadURL(`${ORIGIN}/${process.env.HOMPERO_SELFTEST === '1' ? '?demo' : ''}`);
   if (process.env.HOMPERO_SELFTEST) selftest(win);
 }
 
@@ -95,6 +95,12 @@ function selftest(win) {
       r.demo = document.querySelector('#patch-name')?.textContent;
       r.pictures = await Promise.all(['img/aco/jumbo.webp', 'fonts/Oswald.ttf', 'data/library.json'].map((u) => fetch(u).then((x) => x.status)));
       r.subtle = Boolean(crypto.subtle);
+      if (${JSON.stringify(process.env.HOMPERO_SELFTEST)} === 'pedal') { // the real pedal: the Connect button, read only
+        document.querySelector('[data-connect]').click();
+        for (let i = 0; i < 40 && !document.body.classList.contains('connected') && !document.querySelector('#patch-name')?.textContent; i++) await new Promise((w) => setTimeout(w, 250));
+        await new Promise((w) => setTimeout(w, 1500));
+        r.pedal = { patch: document.querySelector('#patch-name')?.textContent, start: document.body.classList.contains('start'), toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent) };
+      }
       return r; })()`);
     console.log('SELFTEST', JSON.stringify(out));
     const img = await win.webContents.capturePage();

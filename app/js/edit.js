@@ -1,6 +1,6 @@
 // Changes to a Stage patch image (layout: RE/docs/chain_view_design.md). Works on a copy in memory; nothing here talks to the pedal.
 // Used by the demo and, through LiveEditor (live.js), by the pedal.
-import { SLOTS, PARAMS, EMPTY, FLAGS, isSlotFunction } from './stage.js';
+import { SLOTS, PARAMS, SCENES, EMPTY, FLAGS, isSlotFunction } from './stage.js';
 
 const SLOT_CODE = [12, 32, 33, 34, 35, 36, 37];
 const enc = new TextEncoder();
@@ -49,6 +49,8 @@ export class PatchEditor {
     const s = this.slot(pos);
     this.fx.b[SLOTS + s] = category; this.fx.d.setUint32(24 + 4 * s, code >>> 0, true);
     this.sc.b[FLAGS.POWER + s] = 255; this.sc.b.fill(255, FLAGS.PARAM + s * PARAMS, FLAGS.PARAM + (s + 1) * PARAMS); // every scene follows scene 1
+    // the pedal sets the values the new model does not use to 0 (tested 2026-12-18: Ping-Pong replaced by Green Drive)
+    for (let n = 0; n < SCENES; n++) for (let id = 0; id < PARAMS; id++) this.sc.d.setFloat32(4 * ((n * SLOTS + s) * PARAMS + id), 0, true);
     for (const p of params) this.param([0], pos, p.id, p.def);
     this.power([0], pos, true); this.#forget(pos);
   }

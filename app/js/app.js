@@ -588,7 +588,11 @@ async function loadFile(kind, slot, file, note = null) {
     if (go.disabled) return;
     $('sheet').close();
     await run(`Loading into ${where}…`, async () => {
-      st.lists[kind] = await st.link.uploadFile(kind, slot, name.value, kind === 'nam' ? ready.namb : ready.samples);
+      // Blocking: nothing else may talk to the pedal while the file goes out (several seconds, longer over Bluetooth).
+      const w = work(`Loading into ${where}`, `${name.value}: sending it to the pedal…`);
+      try {
+        st.lists[kind] = await st.link.uploadFile(kind, slot, name.value, kind === 'nam' ? ready.namb : ready.samples, (f) => { w.set(f); if (f >= 1) w.text(`${name.value}: the pedal is storing it…`); });
+      } finally { w.done(); }
       T3K.remember(kind, slot, note && { ...note, name: name.value });
       toast(`${name.value} is in ${where}.`);
     });
@@ -625,7 +629,7 @@ async function fromT3k(kind, slot) {
 
 // ---------------------------------------------------------------- dialogs
 
-function sheet(title, ...body) { $('sheet-title').textContent = title; $('sheet-body').replaceChildren(...body.filter((x) => x !== false)); if (!$('sheet').open) $('sheet').showModal(); }
+function sheet(title, ...body) { $('sheet-title').textContent = title; $('sheet-body').replaceChildren(...body.filter((x) => x !== false && x != null)); if (!$('sheet').open) $('sheet').showModal(); }
 function ask(title, text, yes, remember = false) {
   const d = $('ask');
   $('ask-title').textContent = title; $('ask-text').textContent = text; $('ask-yes').textContent = yes; $('ask-again').checked = false; $('ask-remember').hidden = !remember;
@@ -706,6 +710,12 @@ const openAbout = () => { const l = st.link; sheet('About', ...aboutBody(!l ? nu
 // ---------------------------------------------------------------- connection
 
 /** One job at a time; errors end in the connection chip. */
+/** Centred, blocking progress card over a blurred page. set(0..1) moves the bar; without it the bar just runs. */
+function work(title, text) {
+  const veil = $('work'), bar = $('work-bar');
+  $('work-title').textContent = title; $('work-text').textContent = text; bar.removeAttribute('value'); veil.hidden = false;
+  return { set: (f) => { bar.value = Math.min(1, f); }, text: (t) => { $('work-text').textContent = t; bar.removeAttribute('value'); }, done: () => { veil.hidden = true; } };
+}
 async function run(text, fn) {
   if (st.busy) return;
   st.busy = true; document.body.classList.add('busy'); status(text, 'work');

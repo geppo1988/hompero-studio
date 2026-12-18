@@ -143,8 +143,10 @@ export class AmperoDevice extends EventTarget {
       return Promise.resolve();
     }
     return (async () => {
+      let n = 0;
       for (const f of frames) {
         out(f);
+        this.progress?.(++n / frames.length); // uploads: how much has gone out
         await sleep(this.frameDelayMs);
       }
     })();

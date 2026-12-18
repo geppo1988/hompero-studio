@@ -112,12 +112,13 @@ export class StageLink extends EventTarget {
     return now;
   }
   /** Puts a NAM model (NAMB bytes) or an IR (2048 samples) into slot 0.. of the pedal, then reads the list back. */
-  async uploadFile(kind, slot, name, data) {
+  async uploadFile(kind, slot, name, data, onProgress = null) {
     const nam = kind === 'nam';
     if (!Number.isInteger(slot) || slot < 0 || slot >= (nam ? 30 : 50)) throw new Error(`unexpected slot ${slot}`);
     await this.push([]);
     this.dev.uploadTo = nam ? [UPLOAD.NAM, 4, slot] : [UPLOAD.IR, 0, 30 + slot];
-    try { await (nam ? this.dev.uploadNam(slot, name, data) : this.dev.uploadIr(slot, name, data)); } finally { this.dev.uploadTo = null; }
+    this.dev.progress = onProgress;
+    try { await (nam ? this.dev.uploadNam(slot, name, data) : this.dev.uploadIr(slot, name, data)); } finally { this.dev.uploadTo = null; this.dev.progress = null; }
     await new Promise((r) => setTimeout(r, 300));
     const list = nam ? await this.namNames() : await this.irNames();
     if (list[slot] !== name) throw new Error(`the pedal did not confirm the file (the list shows "${list[slot] || 'empty'}")`);

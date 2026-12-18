@@ -110,10 +110,11 @@ export class DemoLink extends EventTarget {
   async namNames() { return [...(this.files.nam ??= ['Plexi Crunch', 'Recto Lead', 'Tweed Edge', ...Array(27).fill('')])]; }
   async cloneNames() { return Array(30).fill(''); }
   /** Puts a NAM model or an IR into a slot (only the name is kept). Returns the new list. */
-  async uploadFile(kind, slot, name) {
+  async uploadFile(kind, slot, name, data, onProgress = null) {
     if (this.copy) throw new Error('a backup opens for reading only');
     await (kind === 'nam' ? this.namNames() : this.irNames()); // fills the lists
-    await new Promise((r) => setTimeout(r, 600));
+    for (let i = 1; i <= 12; i++) { await new Promise((r) => setTimeout(r, 120)); onProgress?.(i / 12); } // as a real upload looks
+    await new Promise((r) => setTimeout(r, 400));
     this.files[kind][slot] = name;
     return [...this.files[kind]];
   }

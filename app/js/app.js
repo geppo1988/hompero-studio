@@ -26,6 +26,11 @@ import { startUpdateChecks } from './update.js';
 
 const $ = (id) => document.getElementById(id);
 const phone = matchMedia('(max-width: 760px)');
+// On a computer the patch view needs about 880 px of height (chain, selected effect and footswitches). A laptop window is
+// often lower (1920x1080 at 125 % = 730 px): scale the whole page down a little, as browser zoom 80 % would, so it all fits.
+// Phones and tablets keep their own layouts (max-width 1180 px).
+const FIT_H = 880, fit = () => { const z = innerWidth > 1180 ? Math.max(0.75, Math.min(1, innerHeight / FIT_H)) : 1; document.body.style.zoom = z < 1 ? z.toFixed(3) : ''; };
+fit(); addEventListener('resize', fit);
 const st = { raw: null, undo: [], tread: [0, 0, 0], expSel: 0, extra: {}, link: null, patch: null, index: null, fileName: null, scene: 0, sel: null, foot: 'stomp', names: [], lists: { ir: [], nam: [], clone: [] }, pages: null, group: 0, tab: 'chain', busy: false, skipAsk: false, stop: null };
 
 // ---------------------------------------------------------------- names

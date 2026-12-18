@@ -1,9 +1,15 @@
-// Only what the update notice needs (app/js/update.js): the app's version and "download and install". The rest of the page
+// What the page needs from the Windows app: the Bluetooth device list (app/js/device-picker.js), the app's version and
+// "download and install" (app/js/update.js). The rest of the page
 // runs as the plain web app, with Web MIDI and Web Bluetooth from Electron's Chromium.
 const { contextBridge, ipcRenderer } = require('electron');
 
+let btListener = null;
+ipcRenderer.on('hompero:bt-devices', (_e, list) => btListener?.(list));
+
 contextBridge.exposeInMainWorld('hompero', {
   platform: 'windows',
+  /** Bluetooth scan results for the "Select a device" popup, and the user's pick ('' = cancel). */
+  bt: { on: (cb) => { btListener = cb; }, off: () => { btListener = null; }, choose: (id) => ipcRenderer.send('hompero:bt-choose', String(id ?? '')) },
   version: () => ipcRenderer.invoke('hompero:version'),
   /** r = a release from update.js; progress(0..1). Resolves when the setup has started (the app then closes). */
   installUpdate: (r, progress) => {

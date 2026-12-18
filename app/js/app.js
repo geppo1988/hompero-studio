@@ -18,7 +18,8 @@ import { decodePrst } from './engine/prst.js';
 import { drawFiles, KINDS } from './files-view.js';
 import { prepareNam, prepareIr, slotName, NAME_MAX } from './files.js';
 import * as T3K from './t3k.js';
-import { connectBle, bleAvailable } from './ble.js';
+import { bleAvailable } from './ble.js';
+import { pickDevice } from './device-picker.js';
 import { aboutBody } from './about.js';
 import { startUpdateChecks } from './update.js';
 
@@ -729,7 +730,7 @@ async function openFile(file) {
 await loadLibrary();
 loadEffectInfo();
 T3K.loadConfig().then(() => { if (st.tab === 'files') renderFiles(); });
-const demo = () => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary())); }, connect = (bt = false) => attach(async () => { const link = await StageLink.connect((t) => console.debug(t), bt === true ? await connectBle() : null); link.editing = true; st.scene = await link.currentScene(); toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; });
+const demo = () => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary())); }, connect = async (bt = false) => { if (st.busy) return; const ports = await pickDevice({ bt: bt === true }); if (ports) await attach(async () => { const link = await StageLink.connect((t) => console.debug(t), ports); link.editing = true; st.scene = await link.currentScene(); toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; }); };
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));
 on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', demo); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout);
 on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#patch-open', () => { if (phone.matches) go('list'); });

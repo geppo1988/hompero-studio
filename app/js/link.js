@@ -33,8 +33,8 @@ export class StageLink extends EventTarget {
     const { input, output } = ports ?? listPorts(await requestMidi());
     if (!input || !output) throw new Error('No Ampero MIDI port found. Check the USB cable and that the pedal is on.');
     const link = new StageLink(new ReadOnlyDevice(input, output));
-    link.bluetooth = Boolean(ports);
-    if (ports) link.dev.frameDelayMs = 8; // Bluetooth: a short gap between frames, like the CFW pacer
+    link.bluetooth = Boolean(ports?.bluetooth);
+    if (link.bluetooth) link.dev.frameDelayMs = 8; // Bluetooth: a short gap between frames, like the CFW pacer
     link.dev.addEventListener('log', (e) => log(e.detail));
     try {
       await link.dev.open();

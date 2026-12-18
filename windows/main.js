@@ -7,7 +7,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PORT = 47808; // fixed, so the TONE3000 return address stays the same: http://localhost:47808/t3k_callback.html
+const PORT = process.env.HOMPERO_SELFTEST ? 47809 : 47808; // fixed (the self-test uses its own, beside an open app), so the TONE3000 return address stays the same: http://localhost:47808/t3k_callback.html
 const ROOT = path.join(__dirname, 'web');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png',
@@ -38,26 +38,16 @@ function permissions(ses) {
   ses.setDevicePermissionHandler(() => true);
 }
 
-/** Web Bluetooth: Chromium asks the app to pick the device; a short scan, then the user's choice. */
+/** Web Bluetooth: Chromium scans and asks the app to pick a device; every list goes to the page's "Select a device" popup
+ *  (app/js/device-picker.js) and the row the user picks comes back here. '' = cancel. */
 function bluetoothChooser(win) {
-  let pending = null;
+  let pick = null;
   win.webContents.on('select-bluetooth-device', (event, devices, callback) => {
     event.preventDefault();
-    if (!pending) {
-      pending = { callback, seen: new Map() };
-      setTimeout(async () => {
-        const { callback: cb, seen } = pending; pending = null;
-        const list = [...seen.values()];
-        if (!list.length) { cb(''); return; }
-        if (list.length === 1) { cb(list[0].deviceId); return; }
-        const { response } = await dialog.showMessageBox(win, { type: 'question', title: 'Bluetooth', message: 'Which pedal?',
-          buttons: [...list.map((d) => d.deviceName || d.deviceId), 'Cancel'], cancelId: list.length });
-        cb(response < list.length ? list[response].deviceId : '');
-      }, 4000);
-    }
-    pending.callback = callback;
-    for (const d of devices) pending.seen.set(d.deviceId, d);
+    pick = callback;
+    win.webContents.send('hompero:bt-devices', devices.map((d) => ({ id: d.deviceId, name: d.deviceName })));
   });
+  ipcMain.on('hompero:bt-choose', (_e, id) => { const cb = pick; pick = null; cb?.(typeof id === 'string' ? id : ''); });
 }
 
 /** Update notice (app/js/update.js): the version, then download the setup from the GitHub release, check it, start it, quit. */
@@ -114,7 +104,6 @@ async function start() {
 /** Checks run by selftest.js: Web MIDI with SysEx, the app's own files, the demo, then a screenshot. */
 function selftest(win) {
   win.webContents.on('console-message', (...a) => { const m = a[0]?.message ?? a[2]; console.log('page:', m); });
-  win.webContents.on('select-bluetooth-device', (e, devices) => console.log('bt devices:', devices.map((d) => d.deviceName).join(', ')));
   win.webContents.once('did-finish-load', async () => {
     await new Promise((r) => setTimeout(r, 2500));
     const out = await win.webContents.executeJavaScript(`(async () => {
@@ -132,6 +121,15 @@ function selftest(win) {
         await new Promise((w) => setTimeout(w, 1500));
         r.pedal = { patch: document.querySelector('#patch-name')?.textContent, status: document.querySelector('.status, #status')?.textContent, start: document.body.classList.contains('start'), toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent) };
       }
+      if (mode === 'picker') { // the "Select a device" popup with the real pedal: USB list, Bluetooth list, then connect over USB (read only)
+        const wait = (ms) => new Promise((w) => setTimeout(w, ms)), rows = () => [...document.querySelectorAll('#picker .picker-list > *')].map((x) => x.innerText.replace(/\s+/g, ' '));
+        document.querySelector('[data-connect]').click(); await wait(2500); r.usb = rows();
+        [...document.querySelectorAll('.picker-tabs button')].find((b) => b.textContent === 'Bluetooth').click(); await wait(12000); r.bt = rows();
+        if (!${JSON.stringify(Boolean(process.env.HOMPERO_BTCONNECT))}) { [...document.querySelectorAll('.picker-tabs button')].find((b) => b.textContent === 'USB').click(); await wait(2500); }
+        document.querySelector('#picker .picker-row.ampero')?.click(); if (${JSON.stringify(Boolean(process.env.HOMPERO_BTCONNECT))}) await wait(30000);
+        for (let i = 0; i < 60 && !document.querySelector('#patch-name')?.textContent; i++) await wait(250);
+        await wait(1500); r.connected = document.querySelector('#patch-name')?.textContent; r.status = document.querySelector('.chip')?.innerText; r.list = rows(); r.pickerOpen = document.querySelector('#picker')?.open;
+      }
       if (mode === 'update') { // the update path with the published setup, in dry run (main.js does not start it)
         r.version = await window.hompero.version(); let last = 0;
         const rel = { url: 'https://github.com/geppo1988/hompero-studio/releases/download/v0.1.0/HomperoStage-Setup-0.1.0.exe'.replace('HomperoStage', 'HomperoStudio'), name: 'HomperoStudio-Setup-0.1.0.exe', bytes: 128138070, sha256: 'f3606e2d493b60a55c5dbc33facff377ea003a9e02de7e8b5056fa06473f4073' };
@@ -147,7 +145,7 @@ function selftest(win) {
   });
 }
 
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!process.env.HOMPERO_SELFTEST && !app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
   app.whenReady().then(start);

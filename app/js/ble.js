@@ -41,15 +41,23 @@ export class Unpacker {
   }
 }
 
-/** Asks the browser for a BLE-MIDI device (must run in a click) and returns {input, output, name} ports. */
+/** The filters for a Bluetooth MIDI pedal: the standard BLE-MIDI service, or a Hotone name (some pedals do not advertise the service). */
+export const BLE_REQUEST = { filters: [{ services: [SERVICE] }, { namePrefix: 'Ampero' }], optionalServices: [SERVICE] };
+
+/** Asks the browser for a BLE-MIDI device (must run in a click) and returns {input, output, name, bluetooth} ports. */
 export async function connectBle() {
-  if (nativeBle()) return nativeBle().connect();
+  if (nativeBle()) return { ...(await nativeBle().connect()), bluetooth: true };
   if (!bleAvailable()) throw new Error('This browser has no Bluetooth. Use Chrome or Edge on a computer or on Android.');
   let device;
-  try { device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }] }); } catch (e) {
+  try { device = await navigator.bluetooth.requestDevice(BLE_REQUEST); } catch (e) {
     if (e.name === 'NotFoundError') throw new Error('No Bluetooth pedal was chosen. Switch Bluetooth on at the pedal and try again.');
     throw e;
   }
+  return openBle(device);
+}
+
+/** Opens the MIDI service of a chosen device: {input, output, name, bluetooth} ports. */
+export async function openBle(device) {
   const server = await withTimeout(device.gatt.connect(), 20000, 'The pedal did not accept the Bluetooth connection.');
   const service = await withTimeout(server.getPrimaryService(SERVICE), 15000, 'The pedal has no MIDI over Bluetooth.');
   const ch = await service.getCharacteristic(CHARACTERISTIC);
@@ -80,5 +88,5 @@ export function blePorts(device, ch) {
       writing = writing.then(async () => { for (const p of packets) { if (!open) return; await (ch.writeValueWithoutResponse ? ch.writeValueWithoutResponse(p) : ch.writeValue(p)); } }).catch(gone);
     } });
   device.addEventListener('gattserverdisconnected', gone);
-  return { input, output, name: input.name };
+  return { input, output, name: input.name, bluetooth: true };
 }

@@ -25,8 +25,17 @@ function dialog() {
   return dlg;
 }
 
-/** Opens the popup. Resolves with ports for StageLink.connect ({input, output, name, bluetooth}) or null (Cancel). */
-export function pickDevice({ bt = false } = {}) {
+/** What to tell the user when the chosen device took the connection but the link failed. Exported for the tests. */
+export function failText(e, ports) {
+  if (!/timeout|no answer/i.test(e?.message ?? '')) return e?.message ?? String(e);
+  return ports?.bluetooth
+    ? 'The pedal accepted the Bluetooth connection but does not answer the app. On the Ampero II Stage this does not work yet: the pedal wants something more over Bluetooth that we have not worked out. Use the USB cable for now.'
+    : 'The pedal does not answer. Close the Hotone software (only one program can talk to the pedal), then switch the pedal off and on and press Rescan.';
+}
+
+/** Opens the popup. With open(ports) the popup connects itself and stays open on an error: it resolves with what open
+ *  returned. Without it, it resolves with the ports ({input, output, name, bluetooth}). null = Cancel. */
+export function pickDevice({ bt = false, open = null } = {}) {
   const d = dialog(), win = globalThis.hompero?.bt; // the Windows app's own Bluetooth list
   let kind = bt && bleAvailable() ? 'bt' : 'usb', done, scanning = 0;
   const result = new Promise((r) => { done = r; });
@@ -34,6 +43,20 @@ export function pickDevice({ bt = false } = {}) {
   const tabs = h('div', { class: 'picker-tabs', role: 'group', 'aria-label': 'Connection' });
   const rescan = h('button', { type: 'button' }, 'Rescan'), cancel = h('button', { type: 'button' }, 'Cancel');
   const finish = (ports) => { win?.choose(''); win?.off(); d.close(); done(ports); };
+  // connect from inside the popup: on an error the user sees why here and can pick again or press Rescan
+  const take = async (ports) => {
+    if (!open) { finish(ports); return; }
+    const n = ++scanning;
+    busy(`Connecting to ${ports.name ?? 'the pedal'}…`);
+    try {
+      const link = await open(ports);
+      if (n !== scanning || !d.open) { link?.close?.(); return; }
+      finish(link);
+    } catch (e) {
+      if (n !== scanning || !d.open) return;
+      list.replaceChildren(h('p', { class: 'picker-empty picker-error' }, failText(e, ports)));
+    }
+  };
   const row = (title, sub, onPick, good = true, ampero = false) => h('button', { type: 'button', class: `picker-row${ampero ? ' ampero' : ''}`, disabled: !good, onclick: onPick },
     h('b', {}, title), h('small', {}, sub));
   const busy = (t) => list.replaceChildren(h('p', { class: 'picker-wait' }, h('i', { class: 'spin' }), t));
@@ -46,16 +69,16 @@ export function pickDevice({ bt = false } = {}) {
     const rows = pairPorts([...access.inputs.values()], [...access.outputs.values()]);
     if (!rows.length) { list.replaceChildren(h('p', { class: 'picker-empty' }, 'No USB MIDI device found. Check the cable and that the pedal is on, then press Rescan.')); return; }
     list.replaceChildren(...rows.map((r) => row(r.name, r.input && r.output ? 'USB MIDI · in + out' : r.input ? 'USB MIDI · input only' : 'USB MIDI · output only',
-      () => finish({ input: r.input, output: r.output, name: r.name }), Boolean(r.input && r.output), AMPERO.test(r.name))));
+      () => take({ input: r.input, output: r.output, name: r.name }), Boolean(r.input && r.output), AMPERO.test(r.name))));
   }
 
   async function bluetooth() {
     const n = ++scanning;
-    note.textContent = 'On the pedal: Bluetooth > CONTROL on (it switches off at every power-up).';
+    note.textContent = 'On the pedal: Bluetooth > CONTROL on (it switches off at every power-up). Bluetooth is still being worked out: the Stage connects but does not answer yet. USB works.';
     if (!bleAvailable()) { list.replaceChildren(h('p', { class: 'picker-empty' }, 'Bluetooth is not available here. Use Chrome or Edge, or the Windows or Android app.')); return; }
     if (!win) { // the browser's or Android's own list
       list.replaceChildren(h('p', { class: 'picker-empty' }, globalThis.HomperoBle ? 'Android shows the Bluetooth pedals it finds.' : 'Your browser shows its own list of Bluetooth devices: choose your pedal there.'),
-        h('button', { type: 'button', class: 'primary', onclick: async () => { try { finish(await connectBle()); } catch (e) { note.textContent = e.message; } } }, 'Choose a Bluetooth device'));
+        h('button', { type: 'button', class: 'primary', onclick: async () => { let ports; try { ports = await connectBle(); } catch (e) { note.textContent = e.message; return; } take(ports); } }, 'Choose a Bluetooth device'));
       return;
     }
     // Windows app: Chromium scans, main.js forwards every list here, the row the user picks goes back to main.js
@@ -69,7 +92,7 @@ export function pickDevice({ bt = false } = {}) {
     try {
       const device = await navigator.bluetooth.requestDevice(BLE_REQUEST); // needs the click that brought us here
       if (n !== scanning) return;
-      finish(await openBle(device));
+      await take(await openBle(device));
     } catch (e) {
       if (n !== scanning || !d.open) return;
       list.replaceChildren(h('p', { class: 'picker-empty' }, e.name === 'NotFoundError' ? 'No Bluetooth pedal found. Switch CONTROL on at the pedal, then press Rescan.' : e.message));

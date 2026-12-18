@@ -742,7 +742,7 @@ async function openFile(file) {
 await loadLibrary();
 loadEffectInfo();
 T3K.loadConfig().then(() => { if (st.tab === 'files') renderFiles(); });
-const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary(), profile)); }, connect = async (bt = false) => { if (st.busy) return; const ports = await pickDevice({ bt: bt === true }); if (ports) await attach(async () => { const link = await StageLink.connect((t) => console.debug(t), ports); link.editing = true; st.scene = await link.currentScene(); if (!link.profile.tested) return link; toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; });
+const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary(), profile)); }, connect = async (bt = false) => { if (st.busy) return; const made = await pickDevice({ bt: bt === true, open: (ports) => StageLink.connect((t) => console.debug(t), ports) }); if (made) await attach(async () => { const link = made; link.editing = true; st.scene = await link.currentScene(); if (!link.profile.tested) return link; toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; });
   // a device we could not test ourselves: say so once, and let the user stay read only
   const l = st.link;
   if (l && !l.demo && !l.profile.tested) {

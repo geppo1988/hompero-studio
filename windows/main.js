@@ -128,7 +128,7 @@ function selftest(win) {
         if (!${JSON.stringify(Boolean(process.env.HOMPERO_BTCONNECT))}) { [...document.querySelectorAll('.picker-tabs button')].find((b) => b.textContent === 'USB').click(); await wait(2500); }
         document.querySelector('#picker .picker-row.ampero')?.click(); if (${JSON.stringify(Boolean(process.env.HOMPERO_BTCONNECT))}) await wait(30000);
         for (let i = 0; i < 60 && !document.querySelector('#patch-name')?.textContent; i++) await wait(250);
-        await wait(1500); r.connected = document.querySelector('#patch-name')?.textContent; r.status = document.querySelector('.chip')?.innerText; r.list = rows(); r.pickerOpen = document.querySelector('#picker')?.open;
+        await wait(1500); r.connected = document.querySelector('#patch-name')?.textContent; r.status = document.querySelector('.chip')?.innerText; r.list = rows(); r.pickerOpen = document.querySelector('#picker')?.open; r.error = document.querySelector('.picker-error')?.textContent;
       }
       if (mode === 'update') { // the update path with the published setup, in dry run (main.js does not start it)
         r.version = await window.hompero.version(); let last = 0;

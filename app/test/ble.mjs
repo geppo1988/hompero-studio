@@ -37,6 +37,11 @@ assert.equal(back.length, frames.length);
 back.forEach((m, i) => assert.deepEqual(m, frames[i]));
 let closed = 0; input.addEventListener('statechange', () => closed++);
 dev.dispatchEvent(new Event('gattserverdisconnected')); assert.equal(closed, 1); assert.equal(input.state, 'disconnected');
+// a plain control change (MODE = CC 28) goes out as one BLE-MIDI packet, not through the SysEx packer
+{ const sent = []; const fake = { name: 'x', addEventListener() {}, gatt: { disconnect() {} } };
+  const ch = { addEventListener() {}, async startNotifications() {}, async writeValueWithoutResponse(p) { sent.push([...p]); } };
+  const { output } = blePorts(fake, ch); output.send([0xb0, 28, 127]); await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(sent, [[0x80, 0x80, 0xb0, 28, 127]]); }
 // the device popup's error text: Bluetooth gets its own, honest message
 const { failText } = await import('../js/device-picker.js');
 assert.match(failText(new Error('timeout'), { bluetooth: true }), /Bluetooth.*CONTROL.*USB cable/s);

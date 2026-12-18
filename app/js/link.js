@@ -5,7 +5,7 @@ import { AmperoDevice, requestMidi, listPorts } from './engine/device.js';
 import { KIND_GET, cString, rd32 } from './engine/protocol.js';
 import { PATCHES, sections } from './stage.js';
 import { STAGE, profileOf } from './profile.js';
-import { settingMessage, eqMessage, isSettingMessage, settingChanges } from './globals.js';
+import { settingMessage, eqMessage, eqSwitchMessage, isSettingMessage, settingChanges } from './globals.js';
 import { LIVE, SAVE, WRITE, SET, live, LiveEditor } from './live.js';
 
 export const GET = { PATCH: 0x01000000, INDEX: 0x00090000, SCENE: 0x03000001, FIRMWARE: 0x03000005, PATCH_NAMES: 0x01080000,
@@ -61,6 +61,7 @@ export class StageLink extends EventTarget {
 
   /** The pedal sends the whole patch by itself when it is changed with the footswitches. */
   onNotify({ cmd, payload }) {
+    if (cmd === 0x00080003 && payload.length) { this.dispatchEvent(new CustomEvent('mode', { detail: payload[0] === 1 ? 'stomp' : 'patch' })); return; } // MODE footswitch
     if (cmd === 0x03000003 && payload.length) { this.dispatchEvent(new CustomEvent('dirty', { detail: payload[0] === 1 })); return; } // 1 = edited, 0 = as stored
     if (cmd !== GET.PATCH || payload.length < 8) return;
     const raw = payload.slice(4);
@@ -129,8 +130,18 @@ export class StageLink extends EventTarget {
     if (now[at] !== v) throw new Error(`the pedal did not take the setting (it holds ${now[at]})`);
     return now;
   }
-  /** Writes fields of the Global EQ, {field: value}, and reads the page back. */
+  /** Global EQ main switch (0/1), then reads page 3 back. */
+  async writeEqSwitch(on) {
+    await this.push([['eq:main', eqSwitchMessage(on)]]); await new Promise((r) => setTimeout(r, 150));
+    const now = await this.globalPage(3);
+    if ((new DataView(now.buffer, now.byteOffset, now.byteLength).getFloat32(0, true) >= 0.5 ? 1 : 0) !== on) throw new Error('the pedal did not take the Global EQ switch');
+    return now;
+  }
+  /** Writes fields of the Global EQ, {field: value}, and reads the page back. ('main' = the main switch.) */
   async writeEq(fields) {
+    const { main, ...rest } = fields;
+    if (main !== undefined) await this.writeEqSwitch(main);
+    fields = rest; if (!Object.keys(fields).length) return this.globalPage(3);
     const list = Object.entries(fields).map(([i, v]) => [`eq:${i}`, eqMessage(+i, v)]);
     await this.push(list); await new Promise((r) => setTimeout(r, 150));
     const now = await this.globalPage(3), d = new DataView(now.buffer, now.byteOffset, now.byteLength);
@@ -144,6 +155,11 @@ export class StageLink extends EventTarget {
     for (const x of list) await this.writeSetting(x.page, x.at, x.v);
     if (Object.keys(eq).length) await this.writeEq(eq);
     return { changed: list.length + Object.keys(eq).length, skipped };
+  }
+  /** MODE footswitch: CC 28 of Hotone's MIDI list (0-63 Patch Mode, 64-127 Stomp Mode). Only while editing is on. */
+  setMode(stomp) {
+    if (!this.editing) throw new Error('blocked: this version only reads from the pedal');
+    this.dev.controlChange(28, stomp ? 127 : 0);
   }
   async goScene(n) { await this.push([]); await this.push([['scene', live.scene(n)]]); await new Promise((r) => setTimeout(r, 150)); }
 

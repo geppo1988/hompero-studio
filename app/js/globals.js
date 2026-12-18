@@ -37,6 +37,8 @@ export function settingChanges(now, want) {
   if (want[3]?.length >= 124 && now[3]?.length >= 124) {
     const f = (b, i) => new DataView(b.buffer, b.byteOffset, b.byteLength).getFloat32(4 * (i + 1), true);
     for (let i = 0; i < 30; i++) if (f(now[3], i) !== f(want[3], i)) try { eqMessage(i, f(want[3], i)); eq[i] = f(want[3], i); } catch { skipped += 1; }
+    const main = (b) => (new DataView(b.buffer, b.byteOffset, b.byteLength).getFloat32(0, true) >= 0.5 ? 1 : 0);
+    if (main(now[3]) !== main(want[3])) eq.main = main(want[3]);
   }
   return { list, eq, skipped };
 }
@@ -49,9 +51,15 @@ export function eqMessage(i, v) {
   const b = new Uint8Array(8), d = new DataView(b.buffer); d.setUint32(0, i, true); d.setFloat32(4, v, true);
   return [0x00030002, b];
 }
-/** True for exactly the messages that the two functions above can build. */
+/** The Global EQ main switch (float 0 of page 3): its own command, u32 0/1 (Hotone app GlobalModel.setEQSwitch). */
+export function eqSwitchMessage(on) {
+  if (on !== 0 && on !== 1) throw new Error(`Global EQ switch out of range: ${on}`);
+  return [0x00030001, Uint8Array.of(on, 0, 0, 0)];
+}
+/** True for exactly the messages that the functions above can build. */
 export function isSettingMessage(cmd, p) {
   try {
+    if (cmd === 0x00030001) return p.length === 4 && p[0] <= 1 && !p[1] && !p[2] && !p[3];
     if (cmd === 0x00030002) { const d = new DataView(p.buffer, p.byteOffset, p.byteLength); eqMessage(d.getUint32(0, true), d.getFloat32(4, true)); return p.length === 8; }
     const page = cmd >>> 16;
     return Object.keys(IDS[page] ?? {}).some((at) => { try { const [c, b] = settingMessage(page, +at, p.length === 4 ? p[2] : p[0]); return c === cmd && b.length === p.length && b.every((x, i) => x === p[i]); } catch { return false; } });

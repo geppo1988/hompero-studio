@@ -119,6 +119,14 @@ export class AmperoDevice extends EventTarget {
     return this.trace.map(([t, d, b]) => `${t.toFixed(1).padStart(10)} ${d.padEnd(3)} ${hex(b)}`).join('\n') + '\n';
   }
 
+  /** A plain MIDI control change on channel 1. Only the CCs of Hotone's MIDI list that the app uses (28 = mode). */
+  controlChange(cc, value) {
+    if (![28].includes(cc)) throw new Error(`CC ${cc} is not allowed`);
+    const m = Uint8Array.of(0xb0, cc, value & 0x7f);
+    this._record('OUT', m);
+    this.output.send(m);
+  }
+
   _send(cmd, payload, kind) {
     // remember when this app itself last sent cmd: answers, late answers and echoes of it are not foreign traffic
     (this.asked ??= new Map()).set(cmd, performance.now());

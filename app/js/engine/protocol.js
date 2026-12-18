@@ -28,7 +28,8 @@ export const CMD = {
   CURRENT_SCENE: 0x03000001,
   PRESET_CHANGED: 0x03000003, // pushed by the pedal before it pushes the dump of a saved preset
   PRESET_SAVED: 0x05000012, // pushed after a preset was saved on the pedal (empty payload)
-  NAME_EDIT: 0x00080003, // pushed around renaming on the pedal (0, then 1) - meaning assumed
+  UNIT_MODE: 0x00080003, // pushed when the unit mode changes: u32 1 = Stomp Mode, 0 = Patch Mode (CC 28 test, 2026-12-18;
+  //                        the earlier guess 'renaming' was the pedal going to Patch Mode for the name screen and back)
   FIRMWARE_VERSION: 0x03000005,
   INPUT_LEVEL: 0x03000006,
   OUTPUT_LEVEL: 0x03000007,

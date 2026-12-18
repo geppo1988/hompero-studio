@@ -183,6 +183,15 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
    writes with response, one whole frame per write (MTU 517, 240 stream bytes per frame, ~100 ms between chunks), checksum
    byte = `(cmd >> 16) & 0xFF`; the Stage also accepted our 20-byte BLE-MIDI packets, write without response and our checksum.
 
+16. **MODE and Global EQ switch (2026-12-18, tested on the Stage over Bluetooth).**
+   - MODE: the app's MODE footswitch now also sends **CC 28** (Hotone MIDI list: 0-63 Patch, 64-127 Stomp) as a plain control
+     change (`dev.controlChange`, only CC 28 allowed; BLE: one packet `80 80 B0 1C vv`). The owner saw the pedal switch.
+     The pedal pushes **0x00080003 u32 1 = Stomp / 0 = Patch** at every mode change (was mislabelled NAME_EDIT): the app follows
+     it (`mode` event), so pressing MODE on the pedal moves the app too. No known GET: at connect the app view may differ.
+   - Global EQ main switch = float 0 of page 3, its **own command 0x00030001 u32 0/1** (Hotone app `GlobalModel.setEQSwitch`,
+     kind 0x12). Before, the card treated it like a byte setting: no id -> "Change this one on the pedal", nothing sent.
+     `eq_switch_test.mjs`: on -> off -> on, read back each time. Backups restore it too (`settingChanges` -> `eq.main`).
+
 **Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
 leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.
 

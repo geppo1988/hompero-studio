@@ -84,7 +84,7 @@ export function blePorts(device, ch) {
     async close() { open = false; try { device.gatt.disconnect(); } catch { /* gone */ } },
     /** Queues the packets of one SysEx message; writes go one after another. */
     send(msg) {
-      const packets = packSysex(Uint8Array.from(msg));
+      const packets = msg[0] === 0xf0 ? packSysex(Uint8Array.from(msg)) : [Uint8Array.of(HEADER, STAMP, ...msg)]; // SysEx, or one short message
       writing = writing.then(async () => { for (const p of packets) { if (!open) return; await (ch.writeValueWithoutResponse ? ch.writeValueWithoutResponse(p) : ch.writeValue(p)); } }).catch(gone);
     } });
   device.addEventListener('gattserverdisconnected', gone);

@@ -491,7 +491,7 @@ function renderPedal() {
     if (tap) { s.classList.add('tap'); s.style.setProperty('--beat', `${60 / p.scenes[st.scene].tempo}s`); }
     return h('div', { class: `sw fs${i + 1}` }, s, label(`fs:${i}`, job));
   };
-  const flip = () => { st.foot = stompMode ? 'patch' : 'stomp'; renderPedal(); if (st.sel.startsWith('fs')) renderDetail(); };
+  const flip = () => { st.foot = stompMode ? 'patch' : 'stomp'; if (onPedal() && st.link.editing) { try { st.link.setMode(st.foot === 'stomp'); } catch (e) { toast(message(e)); } } renderPedal(); if (st.sel.startsWith('fs')) renderDetail(); };
   const d = dev(); // the Ampero II has no MODE switch and no quick knobs (profile.js)
   $('floor').classList.toggle('four', p.footswitches.length === 4);
   $('floor').replaceChildren(...[d.modeSwitch && h('div', { class: 'sw mode' }, stomp({ lit: stompMode, color: 'var(--lime)', mark: 'M', label: 'MODE: Stomp Mode or Patch Mode', id: 'mode', onPress: flip }), h('span', { class: 'job mode-name' }, stompMode ? 'Stomp Mode' : 'Patch Mode')),
@@ -543,7 +543,8 @@ function pedalSettings() {
   return { onLocked: () => toast('Change this one on the pedal.'),
     write: (s, v) => write(async () => { st.pages[s.page] = await st.link.writeSetting(s.page, s.at, v); toast(`${s.name} is set on the pedal.`); }),
     eqSend: (f) => { st.link.push(Object.entries(f).map(([i, v]) => [`eq:${i}`, eqMessage(+i, v)])).catch((e) => status(message(e), 'bad')); },
-    eqCheck: (f) => write(async () => { st.pages[3] = await st.link.writeEq(f); }) };
+    eqCheck: (f) => write(async () => { st.pages[3] = await st.link.writeEq(f); }),
+    eqSwitch: (on) => write(async () => { st.pages[3] = await st.link.writeEqSwitch(on); toast(`Global EQ is ${on ? 'on' : 'off'} on the pedal.`); }) };
 }
 async function renderSettings() {
   const list = settingsFor(dev()), warn = settingWarnings(st.pages, list);
@@ -715,6 +716,7 @@ async function attach(make) {
     link.addEventListener('close', () => { if (st.link === link) { detach(); status('Connection lost', 'bad'); } });
     setDirty(!link.demo); // the pedal may hold edits from before: better one question too many
     link.addEventListener('dirty', (e) => { if (st.link === link) setDirty(e.detail); });
+    link.addEventListener('mode', (e) => { if (st.link === link && st.foot !== e.detail) { st.foot = e.detail; renderPedal(); } }); // MODE pressed on the pedal
     link.addEventListener('patch', (e) => { if (!st.stop) { setDirty(false); st.scene = 0; show(e.detail.raw, e.detail.index); link.currentScene().then((s) => { st.scene = s; render(); }).catch(() => {}); } });
     st.scene = await link.currentScene();
     if (st.tab !== 'settings') st.tab = 'chain';

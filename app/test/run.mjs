@@ -141,7 +141,8 @@ Object.assign(AmperoDevice.prototype, { open }); StageLink.prototype.currentInde
   assert.equal(hex(g.settingMessage(1, 15, 1)), '10010:01'); assert.equal(hex(g.settingMessage(7, 1, 2)), '70001:01000200'); assert.equal(hex(g.eqMessage(10, 3)), '30002:0a00000000004040');
   for (const f of [() => g.settingMessage(6, 0, 1), () => g.settingMessage(1, 0, 3), () => g.settingMessage(7, 2, 14), () => g.eqMessage(10, 13), () => g.eqMessage(30, 1), () => g.eqMessage(8, NaN)]) assert.throws(f);
   for (const m of [g.settingMessage(8, 3, 1), g.settingMessage(7, 3, 41), g.eqMessage(29, 0.71)]) assert.ok(g.isSettingMessage(...m));
-  for (const [c, p] of [[0x00060001, [1]], [0x00010001, [3]], [0x00080006, [1]], [0x00070001, [0, 1, 1, 0]], [0x05000006, [0, 0, 0, 0]], [0x00030001, [1, 0, 0, 0]]]) assert.ok(!g.isSettingMessage(c, Uint8Array.from(p)), c.toString(16));
+  for (const [c, p] of [[0x00060001, [1]], [0x00010001, [3]], [0x00080006, [1]], [0x00070001, [0, 1, 1, 0]], [0x05000006, [0, 0, 0, 0]], [0x00030001, [2, 0, 0, 0]], [0x00030001, [1, 0]]]) assert.ok(!g.isSettingMessage(c, Uint8Array.from(p)), c.toString(16));
+  assert.equal(hex(g.eqSwitchMessage(1)), '30001:01000000'); assert.ok(g.isSettingMessage(...g.eqSwitchMessage(0))); assert.throws(() => g.eqSwitchMessage(2));
 }
 
 const before = sent.length;

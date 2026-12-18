@@ -16,7 +16,7 @@ const diff = (a, b) => { const o = []; for (let i = 0; i < Math.max(a.length, b.
 const close = await openPort(['--live']);
 let link, home, stored;
 try {
-  link = await StageLink.connect((t) => console.log('log:', t));
+  link = await StageLink.connect((t) => console.log('log:', t), globalThis.blePorts ?? null);
   home = link.index; console.log(`start on ${patchLabel(home)}`);
   // leaving a patch drops its unsaved edits: only with --leave <label> <copy>, and the copy must be this very buffer
   const i = process.argv.indexOf('--leave');

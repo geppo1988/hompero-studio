@@ -15,7 +15,7 @@ const diff = (a, b) => { const o = []; for (let i = 0; i < Math.max(a.length, b.
 const close = await openPort(['--live']);
 let link, home;
 try {
-  link = await StageLink.connect((t) => console.log('log:', t));
+  link = await StageLink.connect((t) => console.log('log:', t), globalThis.blePorts ?? null);
   home = link.index; console.log(`start on ${patchLabel(home)}`);
   // Leaving a patch drops its unsaved edits: go on only if it is equal to the backup.
   const kept = readFileSync(new URL(`../../backups/2026-12-17_first/raw/${String(home).padStart(3, '0')}.bin`, import.meta.url));

@@ -72,7 +72,7 @@ Not in the repository: backups of the owner's pedal, copies of other projects an
 
 ## Next
 
-- Test Bluetooth and NAM/IR uploads on the real pedal, signed release builds.
+- Bluetooth works (live edits and Undo tested on a Stage); still to test over Bluetooth: backups, NAM/IR uploads, the Android app. NAM/IR uploads on the real pedal, signed release builds.
 - Maybe later: custom firmware research for the Ampero family, if the app alone is not enough.
 
 ## Thanks

@@ -5,7 +5,7 @@ import { AmperoDevice, requestMidi, listPorts } from './engine/device.js';
 import { KIND_GET, cString, rd32 } from './engine/protocol.js';
 import { PATCHES, sections } from './stage.js';
 import { STAGE, profileOf } from './profile.js';
-import { settingMessage, eqMessage, eqSwitchMessage, isSettingMessage, settingChanges } from './globals.js';
+import { settingMessage, eqMessage, eqSwitchMessage, eqOutputMessage, isSettingMessage, settingChanges } from './globals.js';
 import { LIVE, SAVE, WRITE, SET, live, LiveEditor } from './live.js';
 
 export const GET = { PATCH: 0x01000000, INDEX: 0x00090000, SCENE: 0x03000001, FIRMWARE: 0x03000005, PATCH_NAMES: 0x01080000,
@@ -127,7 +127,7 @@ export class StageLink extends EventTarget {
   async writeSetting(page, at, v) {
     await this.push([['setting', settingMessage(page, at, v)]]); await new Promise((r) => setTimeout(r, 150));
     const now = await this.globalPage(page);
-    if (now[at] !== v) throw new Error(`the pedal did not take the setting (it holds ${now[at]})`);
+    if (now[at] !== (v & 255)) throw new Error(`the pedal did not take the setting (it holds ${now[at]})`);
     return now;
   }
   /** Global EQ main switch (0/1), then reads page 3 back. */
@@ -137,10 +137,18 @@ export class StageLink extends EventTarget {
     if ((new DataView(now.buffer, now.byteOffset, now.byteLength).getFloat32(0, true) >= 0.5 ? 1 : 0) !== on) throw new Error('the pedal did not take the Global EQ switch');
     return now;
   }
-  /** Writes fields of the Global EQ, {field: value}, and reads the page back. ('main' = the main switch.) */
+  /** Which outputs the Global EQ works on (0 unbal., 1 bal., 2 all), then reads page 3 back. */
+  async writeEqOutput(v) {
+    await this.push([['eq:output', eqOutputMessage(v)]]); await new Promise((r) => setTimeout(r, 150));
+    const now = await this.globalPage(3);
+    if (now.length < 148 || Math.round(new DataView(now.buffer, now.byteOffset, now.byteLength).getFloat32(144, true)) !== v) throw new Error('the pedal did not take the Global EQ output');
+    return now;
+  }
+  /** Writes fields of the Global EQ, {field: value}, and reads the page back. ('main' = the main switch, 'output' = the outputs.) */
   async writeEq(fields) {
-    const { main, ...rest } = fields;
+    const { main, output, ...rest } = fields;
     if (main !== undefined) await this.writeEqSwitch(main);
+    if (output !== undefined) await this.writeEqOutput(output);
     fields = rest; if (!Object.keys(fields).length) return this.globalPage(3);
     const list = Object.entries(fields).map(([i, v]) => [`eq:${i}`, eqMessage(+i, v)]);
     await this.push(list); await new Promise((r) => setTimeout(r, 150));

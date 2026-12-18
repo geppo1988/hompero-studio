@@ -549,7 +549,7 @@ function pedalSettings() {
     write: (s, v) => write(async () => { st.pages[s.page] = await st.link.writeSetting(s.page, s.at, v); toast(`${s.name} is set on the pedal.`); }),
     eqSend: (f) => { st.link.push(Object.entries(f).map(([i, v]) => [`eq:${i}`, eqMessage(+i, v)])).catch((e) => status(message(e), 'bad')); },
     eqCheck: (f) => write(async () => { st.pages[3] = await st.link.writeEq(f); }),
-    eqSwitch: (on) => write(async () => { st.pages[3] = await st.link.writeEqSwitch(on); toast(`Global EQ is ${on ? 'on' : 'off'} on the pedal.`); }) };
+    eqGlobal: (at, v) => write(async () => { st.pages[3] = await st.link.writeEq({ [{ eq: 'main', eqout: 'output', eqvol: 30 }[at]]: v }); toast(`${{ eq: 'Global EQ', eqout: 'EQ output', eqvol: 'EQ volume' }[at]} is set on the pedal.`); }) };
 }
 async function renderSettings() {
   const list = settingsFor(dev()), warn = settingWarnings(st.pages, list);

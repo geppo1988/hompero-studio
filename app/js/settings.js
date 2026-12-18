@@ -57,8 +57,8 @@ export const SETTINGS = [
   ] },
   { id: 'eq', title: 'Global EQ', about: 'One equalizer after all patches. Use it to correct the room or the speaker, not a single sound. USB recording is not affected.', eq: true, rows: [
     { name: 'Global EQ', page: 3, at: 'eq', sure: 1, kind: 'switch', def: 0, options: SWITCH('No global correction.', 'The bands that are on shape every patch.'), about: 'The main switch. Each band also has its own switch.', tip: 'If a patch is already heavy, the Global EQ can overload the pedal.' },
-    { name: 'EQ output', about: 'Which outputs the Global EQ works on. For example, only the outputs to your speaker and not the XLR to the mixer.' },
-    { name: 'EQ volume', kind: 'number', range: [0, 100], def: 50, about: 'The level after the EQ. Use it to make up for what the bands add or remove.' },
+    { name: 'EQ output', page: 3, at: 'eqout', sure: 1, def: 2, options: [[0, 'Unbal.', 'Only the jack outputs.'], [1, 'Bal.', 'Only the XLR outputs.'], [2, 'All', 'Every output.']], about: 'Which outputs the Global EQ works on. For example, only the outputs to your speaker and not the XLR to the mixer.' },
+    { name: 'EQ volume', page: 3, at: 'eqvol', sure: 1, kind: 'number', range: [0, 100], def: 50, about: 'The level after the EQ. Use it to make up for what the bands add or remove.' },
   ] },
   { id: 'usb', title: 'USB audio', about: 'Levels and routing when the pedal is the sound card of your computer.', rows: [
     { name: 'REC LEVEL (1/2)', page: 2, at: 0, kind: 'db', range: [-60, 20], def: 0, about: 'Recording level of chain A with effects, plus Bluetooth audio.' },
@@ -73,8 +73,8 @@ export const SETTINGS = [
   { id: 'midi', title: 'MIDI', about: 'For external controllers and for sharing a tempo with other devices.', rows: [
     { name: 'MIDI IN SOURCE', page: 6, at: 0, sure: 1, def: 3, options: [[0, 'TRS Only', 'Only the MIDI IN jack.'], [1, 'BT Only', 'Only Bluetooth.'], [2, 'USB Only', 'Only USB.'], [3, 'Mixed', 'All three together.']], about: 'Where the pedal accepts MIDI messages from.' },
     { name: 'INPUT CH (TRS)', page: 6, at: 1, sure: 1, kind: 'channel', def: 16, about: 'MIDI channel for the MIDI IN jack.' },
-    { name: 'INPUT CH (BT)', page: 6, at: 2, sure: 1, kind: 'channel', def: 16, about: 'MIDI channel for Bluetooth.' },
-    { name: 'INPUT CH (USB)', page: 6, at: 3, sure: 1, kind: 'channel', def: 16, about: 'MIDI channel for USB.' },
+    { name: 'INPUT CH (BT)', page: 6, at: 8, kind: 'channel', def: 16, about: 'MIDI channel for Bluetooth.' },
+    { name: 'INPUT CH (USB)', page: 6, at: 2, kind: 'channel', def: 16, about: 'MIDI channel for USB.' },
     { name: 'CLOCK SOURCE', page: 6, at: 7, sure: 1, def: 4, options: [[0, 'Internal', 'Only the tempo of the pedal.'], [1, 'TRS Only', 'Only the clock from the MIDI IN jack. Tap Tempo stops working.'], [2, 'USB Only', 'Only the clock from USB. Tap Tempo stops working.'], [3, 'External', 'The clock from the MIDI IN jack or USB.'], [4, 'Mixed', 'Pedal and external clock: the latest one wins.']], about: 'Who sets the tempo.' },
     { name: 'CLOCK OUT (TRS)', page: 6, at: 5, sure: 1, kind: 'switch', def: 0, options: SWITCH('No clock is sent.', 'The pedal sends its tempo to other devices and ignores an external clock.'), about: 'Sends the tempo from the MIDI OUT jack. It needs a clock source other than TRS Only or USB Only.' },
     { name: 'CLOCK OUT (USB)', page: 6, at: 6, kind: 'switch', def: 0, options: SWITCH('No clock is sent.', 'The pedal sends its tempo to the computer and ignores an external clock.'), about: 'Sends the tempo over USB.' },
@@ -86,12 +86,12 @@ export const SETTINGS = [
   ] },
   { id: 'display', title: 'Display', about: 'How the screen and the LED strip look.', rows: [
     { name: 'PATCH MODE', page: 8, at: 1, sure: 1, def: 0, options: [[0, 'Mode 1', 'Big patch number, with the three quick knobs below.'], [1, 'Mode 2', 'Big patch name.']], about: 'The main screen in Patch Mode.' },
-    { name: 'STOMP MODE', def: 0, options: [[0, 'Footswitch', 'Shows what each footswitch does.'], [1, 'FX Chain', 'Shows the chain with its blocks.']], about: 'The first screen in Stomp Mode.' },
+    { name: 'STOMP MODE', page: 8, at: 12, def: 0, options: [[0, 'Footswitch', 'Shows what each footswitch does.'], [1, 'FX Chain', 'Shows the chain with its blocks.']], about: 'The first screen in Stomp Mode.' },
     { name: 'LANGUAGE', about: 'The language of the menus.' },
-    { name: 'COLOR', about: 'The accent colour of the screen. Seven colours.' },
-    { name: 'DISPLAY TIME', about: 'Turns the screen off after a while to save energy. Choices: always on, or 1 to 60 minutes. The factory value is 30 minutes. Any touch or footswitch wakes it.' },
-    { name: 'LED STRIP', options: [[0, 'Normal', 'The length of the light shows the level.'], [1, 'Intensity', 'The brightness of the light shows the level.'], [2, 'OFF', 'The strip stays dark.']], about: 'How the LED strip shows the signal level.' },
-    { name: 'BRIGHTNESS', kind: 'number', range: [0, 100], about: 'Brightness of the screen. The factory value is 50.' },
+    { name: 'COLOR', page: 8, at: 5, def: 0, options: [[0, 'Gold', ''], [1, 'Red', ''], [2, 'Blue', ''], [3, 'Purple', ''], [4, 'Cyan', ''], [5, 'Green', ''], [6, 'Orange', '']], about: 'The accent colour of the screen.' },
+    { name: 'DISPLAY TIME', page: 8, at: 6, def: 5, options: [[0, 'Always on', 'The screen never turns off.'], [1, '1 min', ''], [2, '5 min', ''], [3, '10 min', ''], [4, '20 min', ''], [5, '30 min', ''], [6, '40 min', ''], [7, '50 min', ''], [8, '60 min', '']], about: 'Turns the screen off after a while to save energy. Any touch or footswitch wakes it.' },
+    { name: 'LED STRIP', page: 8, at: 10, def: 0, options: [[0, 'Normal', 'The length of the light shows the level.'], [1, 'Intensity', 'The brightness of the light shows the level.'], [2, 'OFF', 'The strip stays dark.']], about: 'How the LED strip shows the signal level.' },
+    { name: 'BRIGHTNESS', page: 8, at: 9, kind: 'number', range: [0, 100], def: 50, about: 'Brightness of the screen.' },
   ] },
   { id: 'wireless', title: 'Bluetooth and internet', about: 'Wireless connections. Both Bluetooth switches go back to Off every time you switch the pedal on.', rows: [
     { name: 'Bluetooth AUDIO', kind: 'switch', options: SWITCH('No Bluetooth audio.', 'Play backing tracks from your phone. The device is called Ampero II Stage Audio.'), about: 'Music from your phone through the pedal.' },

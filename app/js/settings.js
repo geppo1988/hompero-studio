@@ -28,7 +28,7 @@ export const SETTINGS = [
   { id: 'io', title: 'Input and output', about: 'What is plugged into the jacks and how loud it leaves the pedal.', rows: [
     { name: 'INPUT MODE (L)', page: 1, at: 0, sure: 1, def: 0, options: INPUT, about: 'Matches the left input to your instrument.', tip: 'Leave it on E.GT for an electric guitar.' },
     { name: 'INPUT MODE (R)', page: 1, at: 1, sure: 1, def: 0, options: INPUT, about: 'The same for the right input. With an XLR cable plugged in, the pedal offers Line and Mic instead.' },
-    { name: '48V (R)', page: 1, at: 9, kind: 'switch', def: 0, options: SWITCH('No power on the XLR input.', 'Sends 48 volts to a condenser microphone.'), about: 'Phantom power for a microphone on the right input. It goes back to Off every time you switch the pedal on.', tip: 'Turn it on only for a microphone that needs it.' },
+    { name: '48V (R)', page: 1, at: 9, sure: 1, kind: 'switch', def: 0, options: SWITCH('No power on the XLR input.', 'Sends 48 volts to a condenser microphone.'), about: 'Phantom power for a microphone on the right input. It goes back to Off every time you switch the pedal on.', tip: 'Turn it on only for a microphone that needs it.' },
     { name: 'UNBAL. OUTPUT', page: 1, at: 2, sure: 1, def: 0, options: LEVEL, about: 'Level of the two jack outputs.' },
     { name: 'BAL. OUTPUT', page: 1, at: 3, sure: 1, def: 1, options: LEVEL, about: 'Level of the two XLR outputs. The phones are not affected.' },
     { name: 'NO CAB MODE (L)', page: 1, at: 15, sure: 1, def: 0, options: NO_CAB, about: 'Takes the cabinet out of the left outputs for every patch, without changing your patches.', tip: 'Keep it Off for an FRFR speaker or headphones, or the sound turns harsh and fizzy.' },

@@ -192,6 +192,14 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
      kind 0x12). Before, the card treated it like a byte setting: no id -> "Change this one on the pedal", nothing sent.
      `eq_switch_test.mjs`: on -> off -> on, read back each time. Backups restore it too (`settingChanges` -> `eq.main`).
 
+17. **Settings from the Hotone app (2026-12-18, all tried on the Stage over Bluetooth).** Each setting card of the Hotone app
+   calls `globalDataSingleParamChange(cmd)`: cmd = page << 16 | id, payload 1 byte (page 7 ids 1-3: `[n, 0, value, 0]`).
+   Byte in the page = id - 1, also on page 6 (USB channel = byte 2, BT channel = id 9 = byte 8: jpfaria's [1..3] was a guess).
+   `settings_test.mjs hotone`: 23 settings, each changed only its own byte and was put back. Global EQ: output 0x00030003 u32
+   (0 unbal., 1 bal., 2 all; float at byte 144 of page 3), volume = field 30 (0-100) via 0x00030002 (`eq_switch_test.mjs`).
+   48V (R) = page 1 id 0x0A, not tried (owner's OK needed). No command in the Hotone app for: language, global tempo,
+   PATCH FS FUNC, drum page, calibrate. Backups restore every writable setting. Ampero II: settings stay read only (ids unchecked).
+
 **Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
 leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.
 

@@ -558,7 +558,7 @@ async function renderSettings() {
   if (phone.matches) $('groups').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const shared = { pages: st.pages, extra: st.extra, real: Boolean(st.link?.copy || onPedal() || (st.link && !st.link.demo)), list, device: dev() === STAGE ? 'a Stage' : `an ${dev().name}` };
   const quiet = (t) => ({ locked: true, onLocked: () => toast(t) });
-  drawSettings($('settings-body'), st.group, { ...shared, ...(st.link?.demo ? {} : st.link && !st.link.editing ? quiet(`${dev().name}: read only. Change the settings on the pedal.`) : st.link ? pedalSettings() : quiet('Open the demo to try the settings.')) });
+  drawSettings($('settings-body'), st.group, { ...shared, ...(st.link?.demo ? {} : st.link && (!st.link.editing || dev() !== STAGE) ? quiet(`${dev().name}: settings are read only. Change them on the pedal.`) : st.link ? pedalSettings() : quiet('Open the demo to try the settings.')) });
   $('settings-hint').hidden = Boolean(st.link);
   if (st.link && !st.pages && !st.busy) {
     await run('Reading the settings…', async () => { const pages = {}; for (const n of [1, 2, 3, 6, 7, 8, 10]) pages[n] = await st.link.globalPage(n); st.pages = pages; });
@@ -683,7 +683,7 @@ async function openRestore(file) {
         if (pages && !signal.aborted) {
           note.textContent = 'Settings';
           old = await st.link.settingPages(); const x = await st.link.restoreSettings(pages);
-          extra = ` Settings: ${x.changed} changed${x.skipped ? `, ${x.skipped} skipped` : ''}.`;
+          extra = x.other ? ` Settings: not restored, they are read only on the ${dev().name}.` : ` Settings: ${x.changed} changed${x.skipped ? `, ${x.skipped} skipped` : ''}.`;
         }
       } catch (e) { failed = message(e); }
       try { const raw = await st.link.readPatch(home); st.scene = await st.link.currentScene(); setDirty(false); st.sel = null; st.fileName = null; show(raw, home); } catch (e) { failed ||= message(e); }

@@ -123,8 +123,11 @@ export class StageLink extends EventTarget {
     if (list[slot] !== name) throw new Error(`the pedal did not confirm the file (the list shows "${list[slot] || 'empty'}")`);
     return list;
   }
+  /** The setting ids are measured on the Stage only: another device (Ampero II) would get commands nobody checked. */
+  _settingsOk() { if (this.profile !== STAGE) throw new Error(`${this.profile.name}: settings are read only (ids not checked on this pedal)`); }
   /** Writes one setting, reads its page back and returns it. The pedal keeps settings at once, without a save. */
   async writeSetting(page, at, v) {
+    this._settingsOk();
     await this.push([['setting', settingMessage(page, at, v)]]); await new Promise((r) => setTimeout(r, 150));
     const now = await this.globalPage(page);
     if (now[at] !== (v & 255)) throw new Error(`the pedal did not take the setting (it holds ${now[at]})`);
@@ -132,6 +135,7 @@ export class StageLink extends EventTarget {
   }
   /** Global EQ main switch (0/1), then reads page 3 back. */
   async writeEqSwitch(on) {
+    this._settingsOk();
     await this.push([['eq:main', eqSwitchMessage(on)]]); await new Promise((r) => setTimeout(r, 150));
     const now = await this.globalPage(3);
     if ((new DataView(now.buffer, now.byteOffset, now.byteLength).getFloat32(0, true) >= 0.5 ? 1 : 0) !== on) throw new Error('the pedal did not take the Global EQ switch');
@@ -139,6 +143,7 @@ export class StageLink extends EventTarget {
   }
   /** Which outputs the Global EQ works on (0 unbal., 1 bal., 2 all), then reads page 3 back. */
   async writeEqOutput(v) {
+    this._settingsOk();
     await this.push([['eq:output', eqOutputMessage(v)]]); await new Promise((r) => setTimeout(r, 150));
     const now = await this.globalPage(3);
     if (now.length < 148 || Math.round(new DataView(now.buffer, now.byteOffset, now.byteLength).getFloat32(144, true)) !== v) throw new Error('the pedal did not take the Global EQ output');
@@ -146,6 +151,7 @@ export class StageLink extends EventTarget {
   }
   /** Writes fields of the Global EQ, {field: value}, and reads the page back. ('main' = the main switch, 'output' = the outputs.) */
   async writeEq(fields) {
+    this._settingsOk();
     const { main, output, ...rest } = fields;
     if (main !== undefined) await this.writeEqSwitch(main);
     if (output !== undefined) await this.writeEqOutput(output);
@@ -159,6 +165,7 @@ export class StageLink extends EventTarget {
   async settingPages() { const pages = {}; for (const n of [1, 2, 3, 6, 7, 8, 10]) pages[n] = await this.globalPage(n); return pages; }
   /** Puts the settings of a backup back, one at a time, only those that differ and can be written. */
   async restoreSettings(want) {
+    if (this.profile !== STAGE) return { changed: 0, skipped: Object.keys(want).length ? 1 : 0, other: true };
     const { list, eq, skipped } = settingChanges(await this.settingPages(), want);
     for (const x of list) await this.writeSetting(x.page, x.at, x.v);
     if (Object.keys(eq).length) await this.writeEq(eq);

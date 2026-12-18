@@ -3,6 +3,7 @@
 // attached to a release instead (Pages refuses files over 100 MB) and site.json gets "repo".
 import { cpSync, rmSync, mkdirSync, readdirSync, statSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -22,7 +23,8 @@ for (const [k, f] of Object.entries(found)) {
   if (!f) continue;
   const name = f.split(/[\\/]/).pop();
   cpSync(f, join(dl, name));
-  cfg.files[k] = { name, size: mb(statSync(f).size) };
+  // bytes + sha256: the apps check the download against them (app/js/update.js)
+  cfg.files[k] = { name, size: mb(statSync(f).size), bytes: statSync(f).size, sha256: createHash('sha256').update(readFileSync(f)).digest('hex') };
 }
 if (Object.values(found).some(Boolean)) cfg.version = JSON.parse(readFileSync(join(here, '..', 'windows', 'package.json'), 'utf8')).version;
 writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + '\n');

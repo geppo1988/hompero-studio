@@ -1,6 +1,8 @@
 ﻿// Hompero Studio for Windows: the web app's own files served from inside the app on http://localhost (no internet needed),
 // shown in Electron's Chromium, which has Web MIDI (SysEx) and Web Bluetooth. Internet is used only for TONE3000.
-const { app, BrowserWindow, session, dialog, shell } = require('electron');
+const { app, BrowserWindow, session, dialog, shell, ipcMain, net } = require('electron');
+const crypto = require('node:crypto');
+const { spawn } = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -58,12 +60,38 @@ function bluetoothChooser(win) {
   });
 }
 
+/** Update notice (app/js/update.js): the version, then download the setup from the GitHub release, check it, start it, quit. */
+function updates() {
+  ipcMain.handle('hompero:version', () => require('./package.json').version); // not app.getVersion(): unpacked runs give Electron's
+  ipcMain.handle('hompero:install', async (event, { url, name, bytes, sha256 }) => {
+    // only setups of this project's releases, checked against the size and sha256 of the site's feed
+    if (!/^https:\/\/github\.com\/geppo1988\/hompero-studio\/releases\/download\/v[\d.]+\/HomperoStudio-Setup-[\d.]+\.exe$/.test(url)) throw new Error('not a Hompero Studio setup');
+    if (!/^[0-9a-f]{64}$/.test(sha256 ?? '') || !(bytes > 0)) throw new Error('the website gives no checksum for this file');
+    const res = await net.fetch(url);
+    if (!res.ok) throw new Error(`download failed (${res.status})`);
+    const hash = crypto.createHash('sha256'), parts = []; let got = 0;
+    for await (const chunk of res.body) {
+      parts.push(chunk); hash.update(chunk); got += chunk.length;
+      if (got > bytes) throw new Error('the file is larger than announced');
+      event.sender.send('hompero:progress', got / bytes);
+    }
+    if (got !== bytes || hash.digest('hex') !== sha256) throw new Error('the file does not match the checksum: not installed');
+    const file = path.join(app.getPath('temp'), path.basename(name));
+    fs.writeFileSync(file, Buffer.concat(parts.map((c) => Buffer.from(c))));
+    if (process.env.HOMPERO_UPDATE_DRYRUN) { console.log('UPDATE ready (dry run):', file, got); return file; }
+    spawn(file, [], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => app.quit(), 500);
+    return file;
+  });
+}
+
 async function start() {
   try { await serve(); } catch (e) {
     dialog.showErrorBox('Hompero Studio', `Port ${PORT} is in use, maybe Hompero Studio is already open.\n\n${e.message}`);
     app.quit(); return;
   }
   permissions(session.defaultSession);
+  updates();
   const win = new BrowserWindow({ width: 1400, height: 900, minWidth: 380, minHeight: 600, backgroundColor: '#14151b', title: 'Hompero Studio',
     icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
@@ -85,6 +113,8 @@ async function start() {
 
 /** Checks run by selftest.js: Web MIDI with SysEx, the app's own files, the demo, then a screenshot. */
 function selftest(win) {
+  win.webContents.on('console-message', (...a) => { const m = a[0]?.message ?? a[2]; console.log('page:', m); });
+  win.webContents.on('select-bluetooth-device', (e, devices) => console.log('bt devices:', devices.map((d) => d.deviceName).join(', ')));
   win.webContents.once('did-finish-load', async () => {
     await new Promise((r) => setTimeout(r, 2500));
     const out = await win.webContents.executeJavaScript(`(async () => {
@@ -95,13 +125,21 @@ function selftest(win) {
       r.demo = document.querySelector('#patch-name')?.textContent;
       r.pictures = await Promise.all(['img/aco/jumbo.webp', 'fonts/Oswald.ttf', 'data/library.json'].map((u) => fetch(u).then((x) => x.status)));
       r.subtle = Boolean(crypto.subtle);
-      if (${JSON.stringify(process.env.HOMPERO_SELFTEST)} === 'pedal') { // the real pedal: the Connect button, read only
-        document.querySelector('[data-connect]').click();
-        for (let i = 0; i < 40 && !document.body.classList.contains('connected') && !document.querySelector('#patch-name')?.textContent; i++) await new Promise((w) => setTimeout(w, 250));
+      const mode = ${JSON.stringify(process.env.HOMPERO_SELFTEST)};
+      if (mode === 'pedal' || mode === 'bt') { // the real pedal: the Connect button (USB) or the Bluetooth link, read only
+        document.querySelector(mode === 'bt' ? '[data-bt]' : '[data-connect]').click();
+        for (let i = 0; i < (mode === 'bt' ? 160 : 40) && !document.body.classList.contains('connected') && !document.querySelector('#patch-name')?.textContent; i++) await new Promise((w) => setTimeout(w, 250));
         await new Promise((w) => setTimeout(w, 1500));
-        r.pedal = { patch: document.querySelector('#patch-name')?.textContent, start: document.body.classList.contains('start'), toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent) };
+        r.pedal = { patch: document.querySelector('#patch-name')?.textContent, status: document.querySelector('.status, #status')?.textContent, start: document.body.classList.contains('start'), toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent) };
       }
-      return r; })()`);
+      if (mode === 'update') { // the update path with the published setup, in dry run (main.js does not start it)
+        r.version = await window.hompero.version(); let last = 0;
+        const rel = { url: 'https://github.com/geppo1988/hompero-studio/releases/download/v0.1.0/HomperoStage-Setup-0.1.0.exe'.replace('HomperoStage', 'HomperoStudio'), name: 'HomperoStudio-Setup-0.1.0.exe', bytes: 128138070, sha256: 'f3606e2d493b60a55c5dbc33facff377ea003a9e02de7e8b5056fa06473f4073' };
+        try { r.update = await window.hompero.installUpdate(rel, (p) => { last = p; }); r.progress = last; } catch (e) { r.update = 'ERROR ' + e.message; }
+        try { await window.hompero.installUpdate({ ...rel, sha256: '0'.repeat(64) }, () => {}); r.badSha = 'ACCEPTED (wrong)'; } catch (e) { r.badSha = 'refused: ' + e.message; }
+        try { await window.hompero.installUpdate({ ...rel, url: 'https://example.com/x.exe' }, () => {}); r.badUrl = 'ACCEPTED (wrong)'; } catch (e) { r.badUrl = 'refused: ' + e.message; }
+      }
+      return r; })()`, true);
     console.log('SELFTEST', JSON.stringify(out));
     const img = await win.webContents.capturePage();
     fs.writeFileSync(path.join(app.isPackaged ? app.getPath('temp') : __dirname, 'hompero-selftest.png'), img.toPNG());

@@ -5,7 +5,7 @@ plugins {
     id("com.android.application")
 }
 
-val appVersion = "0.1"
+val appVersion = "0.1.1"
 /** The address TONE3000 sends the sign-in back to inside the app (must be registered for the key on TONE3000). */
 val t3kRedirect = "https://appassets.androidplatform.net/t3k_callback.html"
 
@@ -17,7 +17,7 @@ android {
         applicationId = "io.github.hompero.studio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2 // +1 at every release: Android installs an update only over a lower versionCode (update.js notice)
         versionName = appVersion
     }
 

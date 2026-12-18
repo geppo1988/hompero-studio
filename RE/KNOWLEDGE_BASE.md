@@ -109,7 +109,30 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
      pedal (was 0); an empty slot, nothing heard. Stored A59-5 unchanged (nothing saved). Two app fixes found and made:
      `edit.js` effect(): the pedal sets the values the new model does not use to 0 (the app kept the old ones);
      `undo.js`: unused routing floats are NaN on the pedal, now compared as equal (it tried to send NaN and stopped; nothing sent).
-     Scene name: the pedal ends a shorter name with 0 and keeps the old letters after it (same name shown). Not pushed to GitHub yet.
+     Scene name: the pedal ends a shorter name with 0 and keeps the old letters after it (same name shown). Pushed (e2bedfa).
+   - **Bluetooth, owner turned CONTROL on (USB still plugged in):** the Stage advertises as **"Ampero II Stage BLE"** with the
+     standard BLE-MIDI service 03b80e5a… (+ 0x8001 in the advert, not in GATT); GATT: one characteristic 7772e5db… (write without
+     response, notify, read), MTU 517, connect without pairing. **But no answer at all:** no notification to the app's first request
+     (0x03000005) or to the Hotone identity request, framed as 20-byte BLE-MIDI packets, one BLE-MIDI packet, or raw SysEx; a read
+     only gives back the last value written. Tools: scratch `ble_bridge.py` + `bt_read.mjs` (the app's ble.js + link.js through bleak,
+     requests only). Electron's Web Bluetooth chooser saw no device in the selftest (to look at). To try with the owner: USB unplugged
+     (maybe the pedal answers on one port only), Windows pairing (maybe notifications need bonding), the Hotone phone app over BT to
+     see that BT control works at all.
+
+12. **Update notice in the native apps (owner 2026-12-18: "come facevamo per CFW"), centred popup on a blurred dark background:**
+   `app/js/update.js` (+ `test/update.mjs`). Feed = the site's `site.json` (https://geppo1988.github.io/hompero-studio/site.json):
+   `version` + per app `name`, `bytes`, `sha256` (`site/build.mjs` writes them from the built files; the 0.1.0 values are the
+   release assets' digests). Download URL = `github.com/<repo>/releases/download/v<version>/<name>`, so **every release tag is
+   `v<version>` and its assets keep the names in site.json**. Check 5 s after start, then every 6 h; "Later" = until the next
+   start or a newer version. Windows (`preload.js` exposes `hompero.version/installUpdate`, `main.js` `updates()`): downloads in
+   the app with progress, refuses other URLs, checks size + sha256, starts the setup, quits (`selftest.js update` = dry run with
+   the real 0.1.0 setup: PASS, wrong sha and wrong URL refused). Android: opens the APK URL in the browser, Android installs it over
+   the app (needs a higher `versionCode` and the same signing key: debug key of this PC until the owner's release key).
+   **The 0.1.0 apps already out have no notice: it starts working from the first app with this code.**
+   **0.1.1 released 2026-12-18 (owner "si release apps incluse")**: update popup + Undo fixes; Windows 0.1.1, Android versionName
+   0.1.1 / versionCode 2 (debug key of this PC); feed site.json version 0.1.1 with both sha256. Next release: bump
+   windows/package.json, android appVersion + versionCode, about.js VERSION; build both; `node site/build.mjs`; draft release
+   v<version> with the two files, push, then publish the draft (so the feed never points to missing files).
 
 **Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
 leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.

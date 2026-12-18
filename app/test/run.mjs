@@ -191,5 +191,6 @@ assert.equal(sent.length, before, 'saving and reset stay blocked while editing')
 await import('./uploads.mjs');
 await import('./t3k.mjs');
 await import('./ble.mjs');
+await import('./update.mjs');
 console.log('all checks passed');
 process.exit(0);

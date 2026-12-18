@@ -20,6 +20,7 @@ import { prepareNam, prepareIr, slotName, NAME_MAX } from './files.js';
 import * as T3K from './t3k.js';
 import { connectBle, bleAvailable } from './ble.js';
 import { aboutBody } from './about.js';
+import { startUpdateChecks } from './update.js';
 
 const $ = (id) => document.getElementById(id);
 const phone = matchMedia('(max-width: 760px)');
@@ -746,3 +747,20 @@ addEventListener('keydown', (e) => {
 if (!navigator.requestMIDIAccess) { $('no-midi').hidden = false; document.querySelectorAll('[data-connect]').forEach((b) => { b.disabled = true; }); }
 render();
 if (new URLSearchParams(location.search).has('demo')) demo();
+
+// Windows / Android apps: "a new version is available" (update.js); nothing happens in a browser.
+startUpdateChecks((r, a) => {
+  const bar = $('update-bar'), btns = $('update-buttons');
+  bar.hidden = !r; if (!r) return;
+  $('update-title').textContent = `Hompero Studio ${r.version} is available`;
+  const text = (t, bad = false) => { $('update-text').textContent = t; $('update-text').classList.toggle('bad', bad); };
+  text(`You have ${a.mine}.${r.size ? ` Download: ${r.size}.` : ''}${a.kind === 'android' ? ' Android asks to install it over this app; your settings stay.' : ' The setup replaces this app; your settings stay.'}`);
+  const go = h('button', { class: 'primary' }, a.kind === 'windows' ? 'Download and install' : 'Download'), wait = h('button', {}, 'Later');
+  go.onclick = async () => {
+    go.disabled = wait.disabled = true;
+    try { await a.install((p) => text(`Downloading… ${Math.round(p * 100)} %`)); if (a.kind === 'android') { text('The download opens in the browser. Open the file when it is done.'); wait.disabled = false; wait.textContent = 'Close'; } }
+    catch (x) { text(`The update did not work: ${x.message ?? x}. Try again later, or download it from the website.`, true); go.disabled = wait.disabled = false; }
+  };
+  wait.onclick = a.later;
+  btns.replaceChildren(wait, go);
+});

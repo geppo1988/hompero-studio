@@ -1,7 +1,7 @@
 // About page: version, what the app does, how it is connected, credits and licences.
 import { h } from './dom.js';
 
-export const VERSION = '0.1 alpha';
+export const VERSION = '0.1.1 alpha';
 export const REPO = 'https://github.com/geppo1988/hompero-studio';
 
 const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);

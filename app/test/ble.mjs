@@ -39,7 +39,7 @@ let closed = 0; input.addEventListener('statechange', () => closed++);
 dev.dispatchEvent(new Event('gattserverdisconnected')); assert.equal(closed, 1); assert.equal(input.state, 'disconnected');
 // the device popup's error text: Bluetooth gets its own, honest message
 const { failText } = await import('../js/device-picker.js');
-assert.match(failText(new Error('timeout'), { bluetooth: true }), /Bluetooth.*USB cable/s);
+assert.match(failText(new Error('timeout'), { bluetooth: true }), /Bluetooth.*CONTROL.*USB cable/s);
 assert.match(failText(new Error('no answer'), {}), /Hotone software/);
 assert.equal(failText(new Error('No Ampero MIDI port found.'), {}), 'No Ampero MIDI port found.');
 console.log(`ble ok (${frames.length} frames -> ${writes.length} packets)`);

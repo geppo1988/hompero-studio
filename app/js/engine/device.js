@@ -40,6 +40,7 @@ export class AmperoDevice extends EventTarget {
     this.queue = Promise.resolve();
     this.firmware = '';
     this.frameDelayMs = 0; // pause between the frames of a long transfer
+    this.bluetooth = false; // BLE-MIDI: no USB start-up, transport acks (see _onMessage)
     this.stats = { frames: 0, damaged: 0 };
     this.reasm = new Reassembler((tr) => this._onTransfer(tr), (e) => this._onReceiveError(e));
     this.lastRx = 0;
@@ -66,13 +67,16 @@ export class AmperoDevice extends EventTarget {
     this.input.addEventListener('statechange', this._onState);
     this.output.addEventListener('statechange', this._onState);
 
-    // start-up like the editor: CONNECT, then the short handshake frame 5x every 200 ms
-    this._send(CMD.CONNECT, new Uint8Array(0), KIND_GET);
-    await sleep(60);
-    for (let i = 0; i < 5; i++) {
-      this._record('OUT', HANDSHAKE);
-      this.output.send(HANDSHAKE);
-      await sleep(200);
+    // start-up like the editor: CONNECT, then the short handshake frame 5x every 200 ms. Not over Bluetooth: Hotone's
+    // phone app starts with the firmware request there, and after the USB start-up the Stage never answers on BLE.
+    if (!this.bluetooth) {
+      this._send(CMD.CONNECT, new Uint8Array(0), KIND_GET);
+      await sleep(60);
+      for (let i = 0; i < 5; i++) {
+        this._record('OUT', HANDSHAKE);
+        this.output.send(HANDSHAKE);
+        await sleep(200);
+      }
     }
     let v;
     try {
@@ -119,6 +123,9 @@ export class AmperoDevice extends EventTarget {
     // remember when this app itself last sent cmd: answers, late answers and echoes of it are not foreign traffic
     (this.asked ??= new Map()).set(cmd, performance.now());
     const frames = encodeTransfer(cmd, payload, kind);
+    // Bluetooth: byte 5 (serId) counts 1…126 per message, as Hotone's phone app does. The Stage drops a message whose
+    // serId equals the one before (a resend), so with a fixed 0 only the first message after connecting got through.
+    if (this.bluetooth) { this.serId = ((this.serId ?? 0) % 126) + 1; for (const f of frames) f[5] = this.serId; }
     const out = (f) => {
       this._record('OUT', f);
       this.output.send(f);
@@ -139,8 +146,23 @@ export class AmperoDevice extends EventTarget {
     this._record('IN', data);
     if (data[0] !== 0xf0) return; // CC, clock, active sensing …
     this.lastRx = performance.now();
+    // Bluetooth transport layer (Hotone's phone app): kind 0x14 = "message received" (for one of ours), 0x13 = "send again
+    // from offset". Not data: never into the reassembler.
+    if (data.length >= 13 && data[1] === 0x21 && data[2] === 0x25 && data[3] === 0x4d && (data[8] === 0x13 || data[8] === 0x14)) {
+      if (data[8] === 0x13) this._log('pedal asks to resend from ' + (data[11] | (data[12] << 7)));
+      return;
+    }
     this.stats.frames++;
     this.reasm.push(data, this.lastRx);
+    // over Bluetooth the sender waits for our "received" after its last chunk (else it times out and repeats)
+    if (this.bluetooth && data.length >= 14 && data[1] === 0x21 && data[3] === 0x4d && data[8] === 0x12) {
+      const total = data[9] | (data[10] << 7), end = (data[11] | (data[12] << 7)) + (data.length - 14) / 2;
+      if (end >= total) {
+        const ack = Uint8Array.of(0xf0, 0x21, 0x25, 0x4d, 0x50, 0x00, 0x00, data[7], 0x14, data[9], data[10], data[9], data[10], 0xf7);
+        this._record('OUT', ack);
+        this.output.send(ack);
+      }
+    }
   }
 
   _onReceiveError(e) {

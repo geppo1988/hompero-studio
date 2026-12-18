@@ -166,6 +166,21 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
    **Report a bug**: landing (nav + footer), app menu, About, README -> `issues/new?template=bug.yml`
    (`.github/ISSUE_TEMPLATE/bug.yml`: pedal, firmware, app, version, connection). Released as **0.1.2** (versionCode 3).
 
+15. **Bluetooth works (2026-12-18).** The Stage takes plain BLE-MIDI (CC 60 turned the tuner on) and answers our SysEx over
+   BLE once two things change, both only when `dev.bluetooth` (USB untouched):
+   - **serId (byte 5) counts 1..126 per message.** The Stage drops a message whose serId equals the previous one (a resend),
+     so with a fixed 0 only the first message after connecting got through (that was CONNECT). Measured with
+     `ble_hotone*.py` probes: same request with serId 0 after a serId-0 session = silence, serId 5 = answer.
+   - **No USB start-up** (CONNECT + 5x handshake): Hotone's phone app starts straight with the firmware request.
+   - The pedal confirms every message with kind **0x14** (same serId, offset = total, no data) and may ask to resend from an
+     offset with **0x13**: both are kept out of the reassembler. We confirm each complete answer with 0x14 (echo of its
+     module byte, offset = total).
+   Checked: Windows app -> picker -> Bluetooth -> "9CORE SOLDANO", "Live, V1.7.0". Not yet tested over BLE: live edits,
+   save, backups, uploads. Source: Hotone's official Android app V1.2.2 (res.hotoneaudio.com, owner OK), decompiled with
+   blutter outside the repo (`C:\Users\d.dandrea\re_tools`); only behaviour noted here, no Hotone code copied. Their app
+   writes with response, one whole frame per write (MTU 517, 240 stream bytes per frame, ~100 ms between chunks), checksum
+   byte = `(cmd >> 16) & 0xFF`; the Stage also accepted our 20-byte BLE-MIDI packets, write without response and our checksum.
+
 **Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
 leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.
 

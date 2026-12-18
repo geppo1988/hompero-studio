@@ -29,7 +29,7 @@ function dialog() {
 export function failText(e, ports) {
   if (!/timeout|no answer/i.test(e?.message ?? '')) return e?.message ?? String(e);
   return ports?.bluetooth
-    ? 'The pedal accepted the Bluetooth connection but does not answer the app. On the Ampero II Stage this does not work yet: the pedal wants something more over Bluetooth that we have not worked out. Use the USB cable for now.'
+    ? 'The pedal accepted the Bluetooth connection but does not answer. Close the Hotone phone app (only one app at a time), switch Bluetooth > CONTROL off and on at the pedal, then press Rescan. Or use the USB cable.'
     : 'The pedal does not answer. Close the Hotone software (only one program can talk to the pedal), then switch the pedal off and on and press Rescan.';
 }
 
@@ -74,7 +74,7 @@ export function pickDevice({ bt = false, open = null } = {}) {
 
   async function bluetooth() {
     const n = ++scanning;
-    note.textContent = 'On the pedal: Bluetooth > CONTROL on (it switches off at every power-up). Bluetooth is still being worked out: the Stage connects but does not answer yet. USB works.';
+    note.textContent = 'On the pedal: Bluetooth > CONTROL on (it switches off at every power-up). Close the Hotone phone app first.';
     if (!bleAvailable()) { list.replaceChildren(h('p', { class: 'picker-empty' }, 'Bluetooth is not available here. Use Chrome or Edge, or the Windows or Android app.')); return; }
     if (!win) { // the browser's or Android's own list
       list.replaceChildren(h('p', { class: 'picker-empty' }, globalThis.HomperoBle ? 'Android shows the Bluetooth pedals it finds.' : 'Your browser shows its own list of Bluetooth devices: choose your pedal there.'),

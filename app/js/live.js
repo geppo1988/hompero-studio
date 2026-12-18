@@ -1,7 +1,7 @@
 // Live edit messages for the Stage: [command, payload]. Only forms captured on a Stage (RE/docs/stage_commands.md). They change the
 // edit buffer of the active patch; nothing is stored until the patch is saved, and saving is not in this list.
 import { PatchEditor } from './edit.js';
-import { SLOTS, FLAGS, isSlotFunction } from './stage.js';
+import { SLOTS, isSlotFunction } from './stage.js';
 
 export const SET = { SCENE: 0x03000001, MODEL: 0x01040002, PARAM: 0x01040003, POWER: 0x01090004, VOLUME: 0x01090001, TEMPO: 0x01090002, SCENE_NAME: 0x01090007,
   ORDER: 0x01040001, QUICK: 0x01020001, FS: 0x01030001, FS_SLOTS: 0x01070001, EXP_TARGET: 0x01060002, EXP_RANGE: 0x01060003,
@@ -50,14 +50,18 @@ export class NotLive extends Error {}
 
 /** PatchEditor that also writes down what to send. Param messages act on the scene the pedal is in, so scene must be that one. */
 export class LiveEditor extends PatchEditor {
-  constructor(raw, scene) { super(raw); this.scene = scene; this.out = new Map(); this.quiet = false; this.reread = false; }
+  constructor(raw, scene) {
+    super(raw); this.scene = scene; this.out = new Map(); this.quiet = false; this.reread = false;
+    // the live messages are known on the Stage only: an Ampero II patch is never changed on the pedal (profile.js, live: false)
+    if (!this.profile.live) throw new NotLive(`${this.profile.name}: changes on the pedal are not known yet`);
+  }
   #send(key, message) { if (!this.quiet) { this.out.delete(key); this.out.set(key, message); } }
   #here(scenes) { if (!this.quiet && (scenes.length !== 1 || scenes[0] !== this.scene)) throw new NotLive('only the scene that is playing can be changed'); }
   param(scenes, pos, id, v) { this.#here(scenes); super.param(scenes, pos, id, v); this.#send(`p${this.slot(pos)}.${id}`, live.param(this.slot(pos), id, v)); }
   power(scenes, pos, on) {
     this.#here(scenes); super.power(scenes, pos, on);
     const n = this.scene, b = this.sc.b;
-    this.#send('power', live.power(n, Array.from({ length: SLOTS }, (_, s) => b[6000 + SLOTS * ((b[FLAGS.POWER + s] >> n) & 1 ? 0 : n) + s])));
+    this.#send('power', live.power(n, Array.from({ length: SLOTS }, (_, s) => b[this.L.ON + SLOTS * ((b[this.L.POWER + s] >> n) & 1 ? 0 : n) + s])));
   }
   volume(scenes, v) { this.#here(scenes); super.volume(scenes, v); this.#send('volume', live.volume(this.scene, Math.round(v))); }
   tempo(scenes, v) { this.#here(scenes); super.tempo(scenes, v); this.#send('tempo', live.tempo(this.scene, Math.round(v))); }
@@ -71,9 +75,9 @@ export class LiveEditor extends PatchEditor {
 
   // ---- jobs of the controls
   quick(i, pos, param) { super.quick(i, pos, param); this.#send(`q${i}`, live.quick(i, pos, this.#fx(pos), param)); }
-  footswitch(i, code) { super.footswitch(i, code); this.#send('fs', live.footswitches([...this.fs.b.subarray(0, 7)])); }
+  footswitch(i, code) { super.footswitch(i, code); this.#send('fs', live.footswitches([...this.fs.b.subarray(0, this.profile.footswitches)])); }
   footswitchSlot(i, pos, on) { super.footswitchSlot(i, pos, on); this.#sendSlots(i); }
-  #sendSlots(i) { this.#send(`fs${i}`, live.footswitchSlots(i, Array.from(this.ct.b.subarray(7 + SLOTS * i, 19 + SLOTS * i), (v) => v === 1))); }
+  #sendSlots(i) { this.#send(`fs${i}`, live.footswitchSlots(i, Array.from(this.ct.b.subarray(this.profile.ctrl(i), this.profile.ctrl(i) + SLOTS), (v) => v === 1))); }
   #sendTarget(e, t) { const i = e * 4 + t, pos = this.ex.b[2 + i]; this.#send(`et${i}`, live.expTarget(e, t, pos, this.#fx(pos), this.ex.b[14 + i])); if (pos <= 13) this.#sendRange(e, t); }
   #sendRange(e, t) { const f = (o) => this.ex.d.getFloat32(o + 4 * (e * 4 + t), true); this.#send(`er${e * 4 + t}`, live.expRange(e, t, f(26), f(74), f(122), f(170) !== 0, f(218))); }
   target(e, t, ...a) { super.target(e, t, ...a); this.#sendTarget(e, t); }
@@ -84,7 +88,7 @@ export class LiveEditor extends PatchEditor {
   swap(a, b) {
     this.#silent(() => super.swap(a, b)); this.reread = true;
     this.#send('order', live.order([...this.fx.b.subarray(0, SLOTS)]));
-    for (let i = 0; i < 7; i++) if (isSlotFunction(this.fs.b[i]) && this.ct.b[7 + SLOTS * i + a] !== this.ct.b[7 + SLOTS * i + b]) this.#sendSlots(i);
+    for (let i = 0; i < this.profile.footswitches; i++) if (isSlotFunction(this.fs.b[i]) && this.ct.b[this.profile.ctrl(i) + a] !== this.ct.b[this.profile.ctrl(i) + b]) this.#sendSlots(i);
     for (let i = 0; i < 3; i++) if ([a, b].includes(this.knobs.b[i])) this.#send(`q${i}`, live.quick(i, this.knobs.b[i], this.#fx(this.knobs.b[i]), this.knobs.b[3 + i]));
     for (let i = 0; i < 12; i++) if ([a, b].includes(this.ex.b[2 + i])) this.#sendTarget(i >> 2, i & 3);
   }

@@ -188,6 +188,7 @@ assert.equal(sent.length, before, 'saving and reset stay blocked while editing')
   { const x = new LiveEditor(demo.original(0), 0), y = new LiveEditor(demo.original(1), 0); assert.equal(undoOn(x, demo.original(1), 0) === 'exact' || undoOn(y, demo.original(0), 0), false, 'another patch is not an undo'); }
   console.log('undo ok');
 }
+await import('./profile.mjs');
 await import('./uploads.mjs');
 await import('./t3k.mjs');
 await import('./ble.mjs');

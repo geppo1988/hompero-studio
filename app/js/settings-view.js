@@ -42,7 +42,7 @@ function warning(s, v) {
   if (s.name === 'BYPASS MODE' && v === 0) return 'The phones and the XLR outputs are silent while the pedal is bypassed.';
   return null;
 }
-export const settingWarnings = (pages) => SETTINGS.map((g) => g.rows.filter((s) => warning(s, rawValue(s, pages))).length);
+export const settingWarnings = (pages, list = SETTINGS) => list.map((g) => g.rows.filter((s) => warning(s, rawValue(s, pages))).length);
 
 /** What the current value means, in one line. */
 function meaning(s, v) {
@@ -85,7 +85,7 @@ function card(s, ctx, again) {
     s.tip && h('p', { class: 'tip' }, s.tip),
     idle && h('p', { class: 'small' }, s.when.at === 15 ? 'Used only while GLOBAL TEMPO is on.' : `Used only when EXP/CTRL ${s.when.at + 1} is set to ${s.when.is === 1 ? 'Single FS' : 'Dual FS'}.`),
     shows && v !== null && h('p', { class: 'small' }, 'The app only shows this one. Change it on the pedal.'),
-    v !== null && s.page && !s.sure && (ctx.locked || ctx.real) && h('p', { class: 'small' }, 'Not confirmed on a Stage yet. Compare this value with the pedal.'),
+    v !== null && s.page && !s.sure && (ctx.locked || ctx.real) && h('p', { class: 'small' }, `Not confirmed on ${ctx.device ?? 'a Stage'} yet. Compare this value with the pedal.`),
     list && h('button', { type: 'button', class: 'link', 'aria-expanded': String(isOpen), 'data-ctl': `more-${id}`, onclick: () => { open[isOpen ? 'delete' : 'add'](id); again(); } }, isOpen ? 'Hide the values' : 'What each value does'));
 }
 
@@ -139,9 +139,9 @@ function eqPanel(ctx, again) {
       h('p', {}, h('b', {}, `${x.name}. `), BAND_HELP[x.name] ?? 'Raises or lowers the area around this frequency.', ' Q is the width: low is wide and gentle, high is narrow.')));
 }
 
-/** Draws the chosen group into box. ctx = {pages, extra, locked, onLocked}. */
+/** Draws the chosen group into box. ctx = {pages, extra, locked, onLocked, list (settingsFor), device}. */
 export function drawSettings(box, group, ctx) {
-  const g = SETTINGS[group], ids = g.rows.filter((s) => s.options || ['channel', 'fs'].includes(s.kind)).map(idOf), all = ids.length > 0 && ids.every((i) => open.has(i));
+  const g = (ctx.list ?? SETTINGS)[group], ids = g.rows.filter((s) => s.options || ['channel', 'fs'].includes(s.kind)).map(idOf), all = ids.length > 0 && ids.every((i) => open.has(i));
   const again = () => { const f = document.activeElement?.dataset?.ctl; drawSettings(box, group, ctx); if (f) box.querySelector(`[data-ctl="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); };
   box.replaceChildren(h('div', { class: 'set-title' }, h('div', {}, h('h1', {}, g.title), h('p', {}, g.about)), ids.length ? h('button', { type: 'button', onclick: () => { ids.forEach((i) => open[all ? 'delete' : 'add'](i)); again(); } }, all ? 'Hide all values' : 'Explain all values') : ''),
     g.eq && ctx.pages ? eqPanel(ctx, again) : '', h('ul', { class: 'cards' }, g.rows.map((s) => card(s, ctx, again))));

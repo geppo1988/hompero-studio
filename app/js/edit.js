@@ -1,6 +1,7 @@
 // Changes to a Stage patch image (layout: RE/docs/chain_view_design.md). Works on a copy in memory; nothing here talks to the pedal.
 // Used by the demo and, through LiveEditor (live.js), by the pedal.
-import { SLOTS, PARAMS, SCENES, EMPTY, FLAGS, isSlotFunction } from './stage.js';
+import { SLOTS, PARAMS, EMPTY, isSlotFunction } from './stage.js';
+import { STAGE, profileOf } from './profile.js';
 
 const SLOT_CODE = [12, 32, 33, 34, 35, 36, 37];
 const enc = new TextEncoder();
@@ -15,13 +16,15 @@ export class PatchEditor {
       o += 8 + len;
     }
     [this.info, this.knobs, this.fs, this.fx, this.sc, this.rt, this.ex, this.ct] = [1, 2, 3, 4, 5, 6, 7, 8].map((t) => this.map.get(t));
+    /** Stage or Ampero II (profile.js): where the scene table and the footswitch areas are. */
+    this.profile = profileOf(this.raw) ?? STAGE; this.L = this.profile.sc;
   }
   slot(pos) { return this.fx.b[pos]; }
 
   // ---- names, volume, tempo
   #text(area, off, size, s) { const b = new Uint8Array(size); b.set(enc.encode(s.replace(/[^\x20-\x7e]/g, '')).slice(0, size - 1)); area.b.set(b, off); }
   name(s) { this.#text(this.info, 4, 17, s); }
-  sceneName(n, s) { this.#text(this.sc, 6399 + 8 * n, 8, s); }
+  sceneName(n, s) { this.#text(this.sc, this.L.NAMES + 8 * n, 8, s); }
   /** Like the pedal: a value equal to scene 1 makes the scene follow scene 1 again, another value makes it its own. */
   #scene(scenes, flag, read, write, back = true) {
     for (const n of scenes) {
@@ -29,34 +32,34 @@ export class PatchEditor {
       if (!n) continue;
       const own = read(n) !== read(0);
       if (own) this.sc.b[flag] &= ~(1 << n); else if (back) this.sc.b[flag] |= 1 << n;
-      if (own) this.sc.b[FLAGS.TOUCHED + n] = 1;
+      if (own) this.sc.b[this.L.TOUCHED + n] = 1;
     }
   }
-  volume(scenes, v) { const d = this.sc.d; this.#scene(scenes, FLAGS.VOLUME, (n) => d.getUint16(6060 + 2 * n, true), (n) => d.setUint16(6060 + 2 * n, Math.round(v), true)); }
-  tempo(scenes, v) { const d = this.sc.d; this.#scene(scenes, FLAGS.TEMPO, (n) => d.getUint16(6070 + 2 * n, true), (n) => d.setUint16(6070 + 2 * n, Math.round(v), true)); }
+  volume(scenes, v) { const d = this.sc.d; const o = this.L.VOL; this.#scene(scenes, this.L.F_VOLUME, (n) => d.getUint16(o + 2 * n, true), (n) => d.setUint16(o + 2 * n, Math.round(v), true)); }
+  tempo(scenes, v) { const d = this.sc.d; const o = this.L.TEMPO; this.#scene(scenes, this.L.F_TEMPO, (n) => d.getUint16(o + 2 * n, true), (n) => d.setUint16(o + 2 * n, Math.round(v), true)); }
 
   // ---- blocks
   param(scenes, pos, id, v) {
     const s = this.slot(pos), d = this.sc.d, at = (n) => 4 * ((n * SLOTS + s) * PARAMS + id);
-    this.#scene(scenes, FLAGS.PARAM + s * PARAMS + id, (n) => d.getFloat32(at(n), true), (n) => d.setFloat32(at(n), v, true));
+    this.#scene(scenes, this.L.PARAM + s * PARAMS + id, (n) => d.getFloat32(at(n), true), (n) => d.setFloat32(at(n), v, true));
   }
   power(scenes, pos, on) {
-    const s = this.slot(pos), b = this.sc.b;
-    this.#scene(scenes, FLAGS.POWER + s, (n) => b[6000 + SLOTS * n + s], (n) => { b[6000 + SLOTS * n + s] = on ? 1 : 0; }, false); // on / off stays its own once changed
+    const s = this.slot(pos), b = this.sc.b, o = this.L.ON;
+    this.#scene(scenes, this.L.POWER + s, (n) => b[o + SLOTS * n + s], (n) => { b[o + SLOTS * n + s] = on ? 1 : 0; }, false); // on / off stays its own once changed
   }
   /** Puts an effect in a position, with its factory values in all scenes. params = [{id, def}]. */
   effect(pos, code, category, params) {
     const s = this.slot(pos);
     this.fx.b[SLOTS + s] = category; this.fx.d.setUint32(24 + 4 * s, code >>> 0, true);
-    this.sc.b[FLAGS.POWER + s] = 255; this.sc.b.fill(255, FLAGS.PARAM + s * PARAMS, FLAGS.PARAM + (s + 1) * PARAMS); // every scene follows scene 1
+    this.sc.b[this.L.POWER + s] = 255; this.sc.b.fill(255, this.L.PARAM + s * PARAMS, this.L.PARAM + (s + 1) * PARAMS); // every scene follows scene 1
     // the pedal sets the values the new model does not use to 0 (tested 2026-12-18: Ping-Pong replaced by Green Drive)
-    for (let n = 0; n < SCENES; n++) for (let id = 0; id < PARAMS; id++) this.sc.d.setFloat32(4 * ((n * SLOTS + s) * PARAMS + id), 0, true);
+    for (let n = 0; n < this.profile.scenes; n++) for (let id = 0; id < PARAMS; id++) this.sc.d.setFloat32(4 * ((n * SLOTS + s) * PARAMS + id), 0, true);
     for (const p of params) this.param([0], pos, p.id, p.def);
     this.power([0], pos, true); this.#forget(pos);
   }
   remove(pos) {
     this.effect(pos, EMPTY, 255, Array.from({ length: PARAMS }, (_, id) => ({ id, def: 0 })));
-    for (let i = 0; i < 7; i++) if (this.ct.b[7 + SLOTS * i + pos] === 1) this.ct.b[7 + SLOTS * i + pos] = 0;
+    for (let i = 0; i < this.profile.footswitches; i++) { const o = this.profile.ctrl(i) + pos; if (this.ct.b[o] === 1) this.ct.b[o] = 0; }
   }
   /** Quick knobs and expression targets of a replaced effect are cleared, as on the pedal. */
   #forget(pos) {
@@ -69,7 +72,7 @@ export class PatchEditor {
     this.fx.b[a] = this.fx.b[b]; this.fx.b[b] = t;
     for (let i = 0; i < 3; i++) this.knobs.b[i] = f(this.knobs.b[i]);
     for (let i = 0; i < 12; i++) this.ex.b[2 + i] = f(this.ex.b[2 + i]);
-    for (let i = 0; i < 7; i++) { const o = 7 + SLOTS * i, v = this.ct.b[o + a]; this.ct.b[o + a] = this.ct.b[o + b]; this.ct.b[o + b] = v; }
+    for (let i = 0; i < this.profile.footswitches; i++) { const o = this.profile.ctrl(i), v = this.ct.b[o + a]; this.ct.b[o + a] = this.ct.b[o + b]; this.ct.b[o + b] = v; }
   }
 
   // ---- routing
@@ -96,7 +99,7 @@ export class PatchEditor {
 
   // ---- controls
   footswitch(i, code) { this.fs.b[i] = code === 'slots' ? SLOT_CODE[i] : code; }
-  footswitchSlot(i, pos, on) { if (!isSlotFunction(this.fs.b[i])) this.footswitch(i, 'slots'); this.ct.b[7 + SLOTS * i + pos] = on ? 1 : 0; }
+  footswitchSlot(i, pos, on) { if (!isSlotFunction(this.fs.b[i])) this.footswitch(i, 'slots'); this.ct.b[this.profile.ctrl(i) + pos] = on ? 1 : 0; }
   quick(i, pos, param) { this.knobs.b[i] = pos; this.knobs.b[3 + i] = param; }
   target(e, t, pos, param, min, max) { const i = e * 4 + t; this.ex.b[2 + i] = pos; this.ex.b[14 + i] = param; this.ex.d.setFloat32(26 + 4 * i, min, true); this.ex.d.setFloat32(74 + 4 * i, max, true); }
   targetRange(e, t, end, v) { this.ex.d.setFloat32((end ? 74 : 26) + 4 * (e * 4 + t), v, true); }

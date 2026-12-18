@@ -18,6 +18,7 @@ export function aboutBody(conn) {
   return [
     h('div', { class: 'about-head' }, logo || '', h('p', { class: 'about-ver' }, `Version ${VERSION} · made for firmware V1.7.0`)),
     h('p', {}, 'Hompero Studio shows what your Hotone Ampero II Stage is doing and makes it easier to use: chains drawn the way the pedal builds them, every effect with a picture and what it is based on, scenes, footswitches and all settings explained, backups, NAM models and IRs (also straight from TONE3000).'),
+    h('p', {}, 'An Ampero II (MP-350, the floor model with the built-in pedal) is recognised too. It opens for reading only, until its live messages are tested on a real pedal. Try it without a pedal with ?demo=ampero2.'),
     h('p', {}, 'With a pedal connected you hear each change at once; it stays on the pedal only when you press Save. In the demo you can try everything.'),
     h('p', { class: 'about-state' }, state),
     h('h3', {}, 'Free and open source'),

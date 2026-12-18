@@ -1,9 +1,12 @@
 // Decoder of an Ampero II Stage patch (layout: RE/docs/chain_view_design.md). Pure functions, no DOM, no MIDI.
 import { tlvSplit, cString, rd32 } from './engine/protocol.js';
+import { STAGE, profileOf } from './profile.js';
 
+// SCENES and FLAGS are the Stage's values; code that may see an Ampero II takes them from profileOf(raw) (profile.js).
 export const PATCHES = 300, SCENES = 5, SLOTS = 12, PARAMS = 25, EMPTY = 0xffffffff;
 export const posName = (p) => (p < 6 ? 'A' : 'B') + ((p % 6) + 1);
-export const patchLabel = (i) => `A${String(Math.floor(i / 5) + 1).padStart(2, '0')}-${(i % 5) + 1}`;
+/** A01-1 … A60-5 on the Stage, A01-1 … A75-4 on the Ampero II. */
+export const patchLabel = (i, profile) => (profile?.label ? profile : STAGE).label(i); // safe in .map(patchLabel)
 
 export const IN_SOURCES = ['Input', 'FX RTN', 'USB 3/4', 'USB 5/6', 'USB 7/8', 'Chain A', 'None'];
 export const OUT_TARGETS = ['All outputs', 'FX SND', 'Chain B', 'None', 'Unbalanced', 'Balanced & Phones'];
@@ -20,37 +23,42 @@ for (let i = 0; i < 5; i++) { FS.set(22 + i, `Patch ${i + 1}`); FS.set(27 + i, `
 export const isSlotFunction = (c) => c === 12 || (c >= 32 && c <= 37);
 export const fsName = (c) => (isSlotFunction(c) ? 'Effect slots' : FS.get(c) ?? `Code ${c}`);
 
-/** Bare TLV chain (USB image without its u32 index, or a .prst) -> section map. Throws when it is not a Stage patch. */
+/** Bare TLV chain (USB image without its u32 index, or a .prst) -> section map. Throws when it is neither a Stage nor an Ampero II patch. */
 export function sections(raw) {
   const map = new Map(tlvSplit(raw).map((t) => [t.tag, t.data]));
-  for (const [tag, len] of [[1, [101]], [2, [6]], [3, [15]], [4, [72]], [5, [6439, 6399]], [6, [540]], [7, [266, 170]], [8, [91]]]) {
-    const n = map.get(tag)?.length;
-    if (!len.includes(n)) throw new Error(`not an Ampero II Stage patch (section ${tag}: ${n ?? 'missing'} bytes)`);
+  if (profileOf(raw)) return map;
+  for (const [tag, len] of Object.entries(STAGE.lengths)) { // the message names the first section that differs from a Stage patch
+    const n = map.get(+tag)?.length;
+    if (+tag !== 9 && !len.includes(n)) throw new Error(`not an Ampero II Stage patch (section ${tag}: ${n ?? 'missing'} bytes)`);
   }
-  return map;
+  throw new Error('not an Ampero II Stage or Ampero II patch');
 }
 
 /**
  * Scenes 2 to 5 follow scene 1 until a value is changed in them. One byte per value (power: per slot), bit n = scene n + 1 follows.
  * The stored number of a scene that follows can be old: the pedal copies it only when the scene is opened. Found on a Stage, 2026-12-17.
+ * Stage offsets; the Ampero II ones (4 scenes) are in profileOf(raw).sc.
  */
-export const FLAGS = { TOUCHED: 6080, VOLUME: 6085, TEMPO: 6086, POWER: 6087, PARAM: 6099 };
+export const FLAGS = { TOUCHED: STAGE.sc.TOUCHED, VOLUME: STAGE.sc.F_VOLUME, TEMPO: STAGE.sc.F_TEMPO, POWER: STAGE.sc.POWER, PARAM: STAGE.sc.PARAM };
+/** Profile of a patch image; throws like sections() when there is none. */
+export const profileFor = (raw) => { const p = profileOf(raw); if (!p) sections(raw); return p; };
 
 export function decodePatch(raw) {
-  const s = sections(raw), view = (t) => new DataView(s.get(t).buffer, s.get(t).byteOffset, s.get(t).byteLength);
+  const pr = profileFor(raw), L = pr.sc, N = pr.scenes, s = sections(raw), view = (t) => new DataView(s.get(t).buffer, s.get(t).byteOffset, s.get(t).byteLength);
   const info = s.get(1), fx = s.get(4), sc = s.get(5), dSc = view(5), rt = s.get(6), dRt = view(6);
-  const hasNames = sc.length === 6439;
+  const hasNames = sc.length === L.SIZE;
   const from = (n, flag) => (n && (sc[flag] >> n) & 1 ? 0 : n); // the scene whose stored value counts
+  const F = { VOLUME: L.F_VOLUME, TEMPO: L.F_TEMPO, POWER: L.POWER, PARAM: L.PARAM };
   const order = Array.from(fx.subarray(0, SLOTS));
   if ([...order].sort((a, b) => a - b).some((v, i) => v !== i)) throw new Error('damaged patch (chain order)');
-  const scenes = Array.from({ length: SCENES }, (_, n) => ({
-    name: (hasNames && cString(sc, sc.length - 40 + 8 * n, 8)) || `Scene ${n + 1}`,
-    volume: dSc.getUint16(6060 + 2 * from(n, FLAGS.VOLUME), true), tempo: dSc.getUint16(6070 + 2 * from(n, FLAGS.TEMPO), true),
+  const scenes = Array.from({ length: N }, (_, n) => ({
+    name: (hasNames && cString(sc, sc.length - 8 * N + 8 * n, 8)) || `Scene ${n + 1}`,
+    volume: dSc.getUint16(L.VOL + 2 * from(n, F.VOLUME), true), tempo: dSc.getUint16(L.TEMPO + 2 * from(n, F.TEMPO), true),
   }));
   const blocks = order.map((slot, pos) => ({
     pos, slot, category: fx[SLOTS + slot], code: rd32(fx, 24 + 4 * slot), empty: rd32(fx, 24 + 4 * slot) === EMPTY,
-    on: scenes.map((_, n) => sc[6000 + SLOTS * from(n, FLAGS.POWER + slot) + slot] !== 0),
-    values: scenes.map((_, n) => Array.from({ length: PARAMS }, (_, p) => dSc.getFloat32(4 * ((from(n, FLAGS.PARAM + slot * PARAMS + p) * SLOTS + slot) * PARAMS + p), true))),
+    on: scenes.map((_, n) => sc[L.ON + SLOTS * from(n, F.POWER + slot) + slot] !== 0),
+    values: scenes.map((_, n) => Array.from({ length: PARAMS }, (_, p) => dSc.getFloat32(4 * ((from(n, F.PARAM + slot * PARAMS + p) * SLOTS + slot) * PARAMS + p), true))),
   }));
   const io = (out, chain) => {
     const source = dRt.getInt16((out ? 4 : 0) + 2 * chain, true);
@@ -64,22 +72,24 @@ export function decodePatch(raw) {
     in: [io(false, 0), io(false, 1)], out: [io(true, 0), io(true, 1)] };
   routing.serial = routing.mix === null && routing.in[1].source === 5;
   const fs = s.get(3), ctrl = s.get(8), midi = s.get(9), kn = s.get(2), ex = s.get(7), dEx = view(7);
-  const msg = (i) => (midi?.length === 81 ? { ch: midi[3 * i], cmd: midi[3 * i + 1], data: midi[3 * i + 2] } : null);
+  const msg = (i) => (midi?.length === pr.lengths[9][0] ? { ch: midi[3 * i], cmd: midi[3 * i + 1], data: midi[3 * i + 2] } : null);
   const full = ex.length === 266;
-  return {
+  return withProfile(pr, {
     name: cString(info, 4, 17), scenes, blocks, routing,
-    footswitches: Array.from({ length: 7 }, (_, i) => ({ code: fs[i],
-      positions: isSlotFunction(fs[i]) ? Array.from(ctrl.subarray(7 + 12 * i, 19 + 12 * i)).flatMap((v, p) => (v === 1 ? [p] : [])) : [],
+    footswitches: Array.from({ length: pr.footswitches }, (_, i) => ({ code: fs[i],
+      positions: isSlotFunction(fs[i]) ? Array.from(ctrl.subarray(pr.ctrl(i), pr.ctrl(i) + 12)).flatMap((v, p) => (v === 1 ? [p] : [])) : [],
       midi: [0, 1, 2].map((r) => msg(3 * i + r)).filter((m) => m && m.ch !== 0xff) })),
     quick: [0, 1, 2].map((i) => ({ pos: kn[i], param: kn[3 + i] })),
     exp: [0, 1, 2].map((e) => ({ targets: [0, 1, 2, 3].map((t) => {
       const i = e * 4 + t, f = (o) => dEx.getFloat32(o + 4 * i, true);
       return { pos: ex[2 + i], param: ex[14 + i], min: f(26), max: f(74), curve: f(122), autoOff: full && f(170) !== 0, offTime: full ? f(218) : null };
     }) })),
-    patchMidi: [0, 1, 2, 3, 4, 5].map((r) => msg(21 + r)).filter((m) => m && m.ch !== 0xff),
+    patchMidi: [0, 1, 2, 3, 4, 5].map((r) => msg(pr.patchMidi + r)).filter((m) => m && m.ch !== 0xff),
     olderFile: !hasNames || !midi,
-  };
+  });
 }
+/** The profile rides along without being part of the data (JSON, deepEqual and the checks do not see it). */
+const withProfile = (pr, o) => Object.defineProperty(o, 'profile', { value: pr, enumerable: false });
 
 export const midiText = (m) => `Channel ${m.ch + 1}, ${m.cmd === 128 ? 'PC' : `CC ${m.cmd}`}, value ${m.data}`;
 

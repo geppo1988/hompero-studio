@@ -1,10 +1,11 @@
 // User interface: a display (scene + chain), a plate with the controls of the selected thing, and the pedal itself.
 // The demo can be changed in every way. A real pedal is only read.
 import { loadLibrary, getLibrary, effect, valueText, asRead, NOTE_DEFAULT, categoryName, categories, allEffects, loadEffectInfo, effectInfo } from './library.js';
-import { posName, patchLabel, decodePatch, describeRouting, analyseRouting, checkPatch, fsName, isSlotFunction, midiText, lr, db, IN_CH, IN_SOURCES, OUT_TARGETS, SIDE_CHAIN } from './stage.js';
+import { posName, decodePatch, describeRouting, analyseRouting, checkPatch, fsName, isSlotFunction, midiText, lr, db, IN_CH, IN_SOURCES, OUT_TARGETS, SIDE_CHAIN } from './stage.js';
 import { PatchEditor } from './edit.js';
+import { STAGE, AMPERO2 } from './profile.js';
 import { knob, fader, toggle, keys, stomp, treadle, select as pickList } from './controls.js';
-import { SETTINGS } from './settings.js';
+import { settingsFor } from './settings.js';
 import { eqMessage } from './globals.js';
 import { drawSettings, settingWarnings } from './settings-view.js';
 import { drawChain, colourOf, iconOf } from './chain.js';
@@ -120,9 +121,13 @@ function render() {
 
 // ---------------------------------------------------------------- editing: the demo, a backup, or the edit buffer of the pedal (never saved)
 
+/** Stage or Ampero II (profile.js): the patch open now, else the device connected. */
+const dev = () => st.patch?.profile ?? st.link?.profile ?? STAGE;
+/** A01-1 … A60-5 on the Stage, A01-1 … A75-4 on the Ampero II. */
+const patchLabel = (i, p) => (p?.label ? p : dev()).label(i);
 const onPedal = () => Boolean(st.link && !st.link.demo && st.link.editing);
 const canEdit = () => Boolean((st.link?.demo || onPedal()) && !st.fileName);
-const locked = () => ({ locked: !canEdit(), onLocked: () => toast(st.fileName ? 'A file opens for reading only.' : 'Read only.') });
+const locked = () => ({ locked: !canEdit(), onLocked: () => toast(st.fileName ? 'A file opens for reading only.' : !dev().live && st.link && !st.link.demo ? `${dev().name}: read only for now.` : 'Read only.') });
 let toastTimer, frame;
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
 
@@ -216,7 +221,7 @@ function renderChecks() {
 }
 const flagged = () => new Set(hints.filter((c) => c.level !== 'info' && c.pos !== undefined && c.scenes.includes(st.scene)).map((c) => c.pos));
 function openChecks() {
-  const where = (c) => (c.scenes.length === 5 ? 'All scenes' : `${c.scenes.length > 1 ? 'Scenes' : 'Scene'} ${c.scenes.map((i) => i + 1).join(', ')}`);
+  const where = (c) => (c.scenes.length === dev().scenes ? 'All scenes' : `${c.scenes.length > 1 ? 'Scenes' : 'Scene'} ${c.scenes.map((i) => i + 1).join(', ')}`);
   sheet('Things to check', h('ul', { class: 'checks' }, hints.filter((c) => c.level !== 'info').map((c) => h('li', {}, h('span', { class: `mark ${c.level}`, 'aria-hidden': 'true' }, '!'),
     h('div', {}, h('b', {}, c.level === 'bad' ? 'Can be silent' : 'May sound wrong'), h('p', {}, c.text), h('span', { class: 'quiet' }, where(c))),
     c.pos !== undefined && !st.patch.blocks[c.pos].empty && h('button', { type: 'button', onclick: () => { $('sheet').close(); st.tab = 'chain'; st.scene = c.scenes[0]; st.sel = `block:${c.pos}`; render(); } }, 'Show')))));
@@ -360,13 +365,15 @@ function targetParam(pos, param) {
   return p ? asRead(p, b.values[st.scene]) : null;
 }
 
-const JOBS = [['', [['255', 'Nothing'], ['slots', 'Blocks on / off'], ['13', 'Tap tempo'], ['41', 'EXP 1 / 2'], ['18', 'Tuner'], ['17', 'Looper']]],
-  ['Scenes', [27, 28, 29, 30, 31].map((c) => [String(c), fsName(c)])], ['Patches', [16, 15, 39, 38].map((c) => [String(c), fsName(c)])]];
+const JOBS = () => [['', [['255', 'Nothing'], ['slots', 'Blocks on / off'], ['13', 'Tap tempo'], ['41', 'EXP 1 / 2'], ['18', 'Tuner'], ['17', 'Looper']]],
+  ['Scenes', Array.from({ length: dev().scenes }, (_, n) => 27 + n).map((c) => [String(c), fsName(c)])], ['Patches', [16, 15, 39, 38].map((c) => [String(c), fsName(c)])]];
+/** Footswitch codes 27.. go to scene 1..; the Stage has five scenes, the Ampero II four. */
+const sceneOf = (c) => (c >= 27 && c < 27 + st.patch.scenes.length ? c - 27 : -1);
 function fsPlate(n) {
   if (st.foot === 'patch') { plate('steel', STEEL, { title: `Footswitch ${n + 1}`, tag: 'Patch Mode', note: footPatch(n), body: [] }); return; }
   const p = st.patch, f = p.footswitches[n], slots = isSlotFunction(f.code);
   plate('steel', STEEL, { title: `Footswitch ${n + 1}`, tag: 'Stomp Mode', note: slots ? 'The lit blocks go on and off with this switch.' : FS_TEXT(f.code), body: [
-    wide('Job', pickList({ ...locked(), id: 'job', label: 'Job', groups: JOBS, value: slots ? 'slots' : f.code, onInput: (v) => edit((e) => e.footswitch(n, v === 'slots' ? v : +v)) })),
+    wide('Job', pickList({ ...locked(), id: 'job', label: 'Job', groups: JOBS(), value: slots ? 'slots' : f.code, onInput: (v) => edit((e) => e.footswitch(n, v === 'slots' ? v : +v)) })),
     slots && wide('Blocks', h('div', { class: 'keys' }, p.blocks.filter((b) => !b.empty).map((b) => { const on = f.positions.includes(b.pos); return h('button', { type: 'button', style: `--k:${colourOf(b.category)}`, 'aria-pressed': String(on), 'data-ctl': `slot-${b.pos}`, onclick: () => edit((e) => e.footswitchSlot(n, b.pos, !on)) }, blockName(b)); }))),
     f.midi.length > 0 && wide('Also sends MIDI', f.midi.map((m) => h('p', {}, midiText(m))))] });
 }
@@ -417,16 +424,17 @@ function renderDetail() {
 
 const FS_TEXT = (c) => {
   if (c === 0xff) return 'Does nothing in this patch.';
-  if (c >= 27 && c <= 31) return `Goes to ${st.patch.scenes[c - 27].name} without a gap in the sound.`;
+  if (sceneOf(c) >= 0) return `Goes to ${st.patch.scenes[sceneOf(c)].name} without a gap in the sound.`;
   if (c < 12) return `Turns ${posName(c)} on and off.`;
-  return { 13: 'Tap the tempo with your foot.', 15: 'Next bank of five patches.', 16: 'Previous bank of five patches.', 17: 'Opens and closes the looper.', 18: 'Opens and closes the tuner.', 38: 'Next patch.', 39: 'Previous patch.', 41: 'Changes the expression pedal between EXP 1 and EXP 2.' }[c] ?? `${fsName(c)}.`;
+  return { 13: 'Tap the tempo with your foot.', 15: `Next bank of ${BANK()} patches.`, 16: `Previous bank of ${BANK()} patches.`, 17: 'Opens and closes the looper.', 18: 'Opens and closes the tuner.', 38: 'Next patch.', 39: 'Previous patch.', 41: 'Changes the expression pedal between EXP 1 and EXP 2.' }[c] ?? `${fsName(c)}.`;
 };
 
 // ---------------------------------------------------------------- pedal: press it, turn it, rock it
 
-function bankPatch(i) { const n = Math.floor((st.index ?? 0) / 5) * 5 + i; return { n, name: st.fileName ? '' : st.names[n] || (n === st.index ? st.patch.name : ''), here: !st.fileName && n === st.index }; }
+const BANK = () => (dev().perBank === 5 ? 'five' : 'four');
+function bankPatch(i) { const per = dev().perBank, n = Math.floor((st.index ?? 0) / per) * per + i; return { n, name: st.fileName ? '' : st.names[n] || (n === st.index ? st.patch.name : ''), here: !st.fileName && n === st.index }; }
 function footPatch(i) {
-  if (i > 4) return i === 5 ? 'Previous bank of five patches.' : 'Next bank of five patches.';
+  if (i >= dev().perBank) return i === dev().perBank ? `Previous bank of ${BANK()} patches.` : `Next bank of ${BANK()} patches.`;
   const b = bankPatch(i);
   return b.here ? 'This patch is loaded. What a second press does is the setting PATCH FS FUNC.' : `Loads ${patchLabel(b.n)}${b.name ? `, ${b.name}` : ''}.`;
 }
@@ -434,16 +442,16 @@ let taps = [];
 /** What the foot does. In the demo the switch works; with a pedal connected it only shows its job. */
 function press(i) {
   if (!canEdit()) { select(`fs:${i}`); return; }
-  const jump = (n) => openPatch((n + 300) % 300);
-  if (st.foot === 'patch') { if (i > 4) jump(st.index + (i === 5 ? -5 : 5)); else if (!bankPatch(i).here) jump(bankPatch(i).n); return; }
+  const all = dev().patches, per = dev().perBank, jump = (n) => openPatch((n + all) % all);
+  if (st.foot === 'patch') { if (i >= per) jump(st.index + (i === per ? -per : per)); else if (!bankPatch(i).here) jump(bankPatch(i).n); return; }
   const { code, positions } = st.patch.footswitches[i], blocks = (isSlotFunction(code) ? positions : code < 12 ? [code] : []).map((q) => st.patch.blocks[q]).filter((b) => !b.empty);
   if (blocks.length) edit((e) => blocks.forEach((b) => e.power([st.scene], b.pos, !b.on[st.scene])));
-  else if (code >= 27 && code <= 31) toScene(code - 27);
+  else if (sceneOf(code) >= 0) toScene(sceneOf(code));
   else if (code === 13) {
     const t = performance.now(); taps = (t - (taps.at(-1) ?? 0) < 2000 ? taps : []).concat(t).slice(-5);
     const bpm = taps.length > 1 ? Math.round(60000 / ((t - taps[0]) / (taps.length - 1))) : 0;
     if (bpm >= 40 && bpm <= 300) edit((e) => e.tempo([st.scene], bpm), { undo: taps.length === 2 });
-  } else if (code === 41) { st.expSel = 1 - st.expSel; renderPedal(); } else if (code === 15 || code === 16) jump(st.index + (code === 15 ? 5 : -5)); else if (code === 38 || code === 39) jump(st.index + (code === 38 ? 1 : -1));
+  } else if (code === 41) { st.expSel = 1 - st.expSel; renderPedal(); } else if (code === 15 || code === 16) jump(st.index + (code === 15 ? per : -per)); else if (code === 38 || code === 39) jump(st.index + (code === 38 ? 1 : -1));
   else { select(`fs:${i}`); if (code === 17 || code === 18) toast('The tuner and the looper are not part of the demo.'); }
 }
 /** A quick knob of the pedal, with the real value behind it. */
@@ -475,21 +483,23 @@ function renderPedal() {
     let job, lit, c = 'var(--lime)', tap = false;
     if (stompMode) {
       const f = p.footswitches[i], pos = isSlotFunction(f.code) ? f.positions.filter((q) => !p.blocks[q].empty) : f.code < 12 ? [f.code] : [];
-      job = f.code === 0xff ? '' : f.code >= 27 && f.code <= 31 ? p.scenes[f.code - 27].name : switchJob(f); tap = f.code === 13;
-      lit = pos.length ? pos.some((q) => p.blocks[q].on[st.scene]) : f.code - 27 === st.scene || tap || (f.code === 41 && st.expSel === 1);
+      job = f.code === 0xff ? '' : sceneOf(f.code) >= 0 ? p.scenes[sceneOf(f.code)].name : switchJob(f); tap = f.code === 13;
+      lit = pos.length ? pos.some((q) => p.blocks[q].on[st.scene]) : sceneOf(f.code) === st.scene || tap || (f.code === 41 && st.expSel === 1);
       c = tap ? '#5a96ff' : pos.length === 1 ? colourOf(p.blocks[pos[0]].category) : pos.length > 1 ? '#ff9440' : '#f3f5f9';
-    } else { const b = i < 5 ? bankPatch(i) : null; job = b ? b.name || patchLabel(b.n) : i === 5 ? 'Bank −' : 'Bank +'; lit = b?.here; }
+    } else { const per = dev().perBank, b = i < per ? bankPatch(i) : null; job = b ? b.name || patchLabel(b.n, dev()) : i === per ? 'Bank −' : 'Bank +'; lit = b?.here; }
     const s = stomp({ lit, color: c, mark: i + 1, label: `Footswitch ${i + 1}: ${job || 'off'}`, id: `fs${i}`, onPress: () => press(i) });
     if (tap) { s.classList.add('tap'); s.style.setProperty('--beat', `${60 / p.scenes[st.scene].tempo}s`); }
     return h('div', { class: `sw fs${i + 1}` }, s, label(`fs:${i}`, job));
   };
   const flip = () => { st.foot = stompMode ? 'patch' : 'stomp'; renderPedal(); if (st.sel.startsWith('fs')) renderDetail(); };
-  $('floor').replaceChildren(h('div', { class: 'sw mode' }, stomp({ lit: stompMode, color: 'var(--lime)', mark: 'M', label: 'MODE: Stomp Mode or Patch Mode', id: 'mode', onPress: flip }), h('span', { class: 'job mode-name' }, stompMode ? 'Stomp Mode' : 'Patch Mode')),
-    h('div', { class: 'quick' }, p.quick.map((q, i) => { const t = target(q.pos, q.param), d = quickDial(q, i); d.append(label(`knob:${i}`, t ? t.where || 'Patch' : `Knob ${i + 1}`)); return d; })), ...[0, 1, 2, 3, 4, 5, 6].map(sw));
+  const d = dev(); // the Ampero II has no MODE switch and no quick knobs (profile.js)
+  $('floor').classList.toggle('four', p.footswitches.length === 4);
+  $('floor').replaceChildren(...[d.modeSwitch && h('div', { class: 'sw mode' }, stomp({ lit: stompMode, color: 'var(--lime)', mark: 'M', label: 'MODE: Stomp Mode or Patch Mode', id: 'mode', onPress: flip }), h('span', { class: 'job mode-name' }, stompMode ? 'Stomp Mode' : 'Patch Mode')),
+    d.quickKnobs > 0 && h('div', { class: 'quick' }, p.quick.map((q, i) => { const t = target(q.pos, q.param), d = quickDial(q, i); d.append(label(`knob:${i}`, t ? t.where || 'Patch' : `Knob ${i + 1}`)); return d; })), ...p.footswitches.map((_, i) => sw(i))].filter(Boolean));
   const pedal = (n, head) => h('div', { class: 'exp' }, head, treadle({ id: `tread${n}`, label: `Expression pedal ${n + 1}`, value: st.tread[n], ...locked(), onInput: (v) => rock(n, v), onEnd: done }),
     label(`exp:${n}`, expTargets(p.exp[n]).map((x) => (x.t.where === x.t.what ? x.t.what : `${x.t.where} ${x.t.what}`.trim())).join(', ')));
   const swap = (v) => { st.expSel = v; if (st.sel.startsWith('exp')) st.sel = `exp:${v}`; paint(); };
-  $('exp').replaceChildren(pedal(st.expSel, keys({ id: 'expsel', label: 'Expression pedal', items: [[0, 'EXP 1'], [1, 'EXP 2']], value: st.expSel, onInput: swap })), pedal(2, h('span', { class: 'exp-name' }, 'EXP 3')));
+  $('exp').replaceChildren(pedal(st.expSel, keys({ id: 'expsel', label: 'Expression pedal', items: [[0, 'EXP 1'], [1, 'EXP 2']], value: st.expSel, onInput: swap })), pedal(2, h('span', { class: 'exp-name' }, d.builtInPedal ? 'EXP 3 (jack)' : 'EXP 3')));
   $('midi').hidden = !p.patchMidi.length;
   $('midi').textContent = `Sends MIDI when loaded: ${p.patchMidi.map(midiText).join('; ')}`;
 }
@@ -500,10 +510,11 @@ function renderList() {
   const q = $('search').value.trim().toLowerCase(), box = $('patches');
   if (!st.names.length) { box.replaceChildren(h('li', { class: 'quiet pad' }, 'Your patches appear here when the pedal or the demo is open.')); return; }
   const isEmpty = (n) => !n || /^empty( patch)?$/i.test(n.trim());
-  const item = (i) => h('li', {}, h('button', { type: 'button', class: 'patch', 'aria-current': String(!st.fileName && i === st.index), onclick: () => openPatch(i) }, h('i', {}, (i % 5) + 1), h('span', { class: isEmpty(st.names[i]) ? 'none' : '' }, st.names[i] || 'No name')));
+  const item = (i) => h('li', {}, h('button', { type: 'button', class: 'patch', 'aria-current': String(!st.fileName && i === st.index), onclick: () => openPatch(i) }, h('i', {}, (i % dev().perBank) + 1), h('span', { class: isEmpty(st.names[i]) ? 'none' : '' }, st.names[i] || 'No name')));
   const out = [];
-  for (let bank = 0; bank < 60; bank++) {
-    const ids = [0, 1, 2, 3, 4].map((k) => bank * 5 + k), label = patchLabel(ids[0]).split('-')[0];
+  const per = dev().perBank;
+  for (let bank = 0; bank < dev().banks; bank++) {
+    const ids = Array.from({ length: per }, (_, k) => bank * per + k), label = patchLabel(ids[0]).split('-')[0];
     const hits = q ? ids.filter((i) => st.names[i].toLowerCase().includes(q) || patchLabel(i).toLowerCase().includes(q)) : ids;
     if (!hits.length) continue;
     out.push(h('li', { class: 'bank' }, label), ...hits.map(item));
@@ -535,12 +546,13 @@ function pedalSettings() {
     eqCheck: (f) => write(async () => { st.pages[3] = await st.link.writeEq(f); }) };
 }
 async function renderSettings() {
-  const warn = settingWarnings(st.pages);
-  $('groups').replaceChildren(...SETTINGS.map((g, i) => h('li', {}, h('button', { type: 'button', 'aria-current': String(i === st.group), onclick: () => { st.group = i; renderSettings(); scrollTo(0, 0); } }, g.title, warn[i] > 0 && h('span', { class: 'mark', 'aria-label': `${warn[i]} to check` }, '!')))));
+  const list = settingsFor(dev()), warn = settingWarnings(st.pages, list);
+  if (st.group >= list.length) st.group = 0;
+  $('groups').replaceChildren(...list.map((g, i) => h('li', {}, h('button', { type: 'button', 'aria-current': String(i === st.group), onclick: () => { st.group = i; renderSettings(); scrollTo(0, 0); } }, g.title, warn[i] > 0 && h('span', { class: 'mark', 'aria-label': `${warn[i]} to check` }, '!')))));
   if (phone.matches) $('groups').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  const shared = { pages: st.pages, extra: st.extra, real: Boolean(st.link?.copy || onPedal()) };
+  const shared = { pages: st.pages, extra: st.extra, real: Boolean(st.link?.copy || onPedal() || (st.link && !st.link.demo)), list, device: dev() === STAGE ? 'a Stage' : `an ${dev().name}` };
   const quiet = (t) => ({ locked: true, onLocked: () => toast(t) });
-  drawSettings($('settings-body'), st.group, { ...shared, ...(st.link?.demo ? {} : st.link ? pedalSettings() : quiet('Open the demo to try the settings.')) });
+  drawSettings($('settings-body'), st.group, { ...shared, ...(st.link?.demo ? {} : st.link && !dev().live ? quiet(`${dev().name}: change the settings on the pedal. The app only shows them.`) : st.link ? pedalSettings() : quiet('Open the demo to try the settings.')) });
   $('settings-hint').hidden = Boolean(st.link);
   if (st.link && !st.pages && !st.busy) {
     await run('Reading the settings…', async () => { const pages = {}; for (const n of [1, 2, 3, 6, 7, 8, 10]) pages[n] = await st.link.globalPage(n); st.pages = pages; });
@@ -730,9 +742,9 @@ async function openFile(file) {
 await loadLibrary();
 loadEffectInfo();
 T3K.loadConfig().then(() => { if (st.tab === 'files') renderFiles(); });
-const demo = () => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary())); }, connect = async (bt = false) => { if (st.busy) return; const ports = await pickDevice({ bt: bt === true }); if (ports) await attach(async () => { const link = await StageLink.connect((t) => console.debug(t), ports); link.editing = true; st.scene = await link.currentScene(); toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; }); };
+const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary(), profile)); }, connect = async (bt = false) => { if (st.busy) return; const ports = await pickDevice({ bt: bt === true }); if (ports) await attach(async () => { const link = await StageLink.connect((t) => console.debug(t), ports); link.editing = true; st.scene = await link.currentScene(); if (!link.profile.live) { toast(`${link.profile.name} found: read only for now. Changes on this pedal are not known yet.`); return link; } toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; }); };
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));
-on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', demo); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout);
+on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout);
 on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#patch-open', () => { if (phone.matches) go('list'); });
 document.querySelectorAll('button[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; });
@@ -741,13 +753,13 @@ phone.addEventListener('change', () => { if (!phone.matches && st.tab !== 'setti
 addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'z' && st.patch && e.target.tagName !== 'INPUT') { e.preventDefault(); undo(); return; }
   if (!st.patch || st.tab === 'settings' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (/^[1-5]$/.test(e.key)) toScene(e.key - 1);
+  if (/^[1-9]$/.test(e.key) && +e.key <= st.patch.scenes.length) toScene(e.key - 1);
   const m = /^block:(\d+)$/.exec(st.sel), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6 }[e.key];
   if (m && d && +m[1] + d >= 0 && +m[1] + d < 12) { e.preventDefault(); select(`block:${+m[1] + d}`); }
 });
 if (!navigator.requestMIDIAccess) { $('no-midi').hidden = false; document.querySelectorAll('[data-connect]').forEach((b) => { b.disabled = true; }); }
 render();
-if (new URLSearchParams(location.search).has('demo')) demo();
+if (new URLSearchParams(location.search).has('demo')) demo(new URLSearchParams(location.search).get('demo') === 'ampero2' ? AMPERO2 : STAGE);
 
 // Windows / Android apps: "a new version is available" (update.js); nothing happens in a browser.
 startUpdateChecks((r, a) => {

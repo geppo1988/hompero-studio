@@ -1,12 +1,14 @@
 // Backup to one ZIP file: 300 patches, global pages, name lists. Requests only, nothing is written to the pedal.
 import { encodePrst } from './engine/prst.js';
 import { crc32, makeZip } from './engine/zip.js';
-import { decodePatch, patchLabel, PATCHES } from './stage.js';
+import { decodePatch, patchLabel } from './stage.js';
+import { STAGE } from './profile.js';
 import { PAGES } from './globals.js';
 
 const safe = (s) => s.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim() || 'unnamed';
 
-export async function makeBackup(link, { progress = () => {}, signal, count = PATCHES } = {}) {
+export async function makeBackup(link, { progress = () => {}, signal, count = (link.profile ?? STAGE).patches } = {}) {
+  const pr = link.profile ?? STAGE; // Stage: A01-1 … A60-5, Ampero II: A01-1 … A75-4 (300 patches on both)
   const files = [], failed = [], patches = [], lists = {}, active = await link.currentIndex();
   const read = async (what, fn) => {
     try { return await fn(); } catch (e) {
@@ -27,11 +29,11 @@ export async function makeBackup(link, { progress = () => {}, signal, count = PA
   try {
     for (let i = 0; i < count; i++) {
       if (signal?.aborted) throw new Error('cancelled');
-      const raw = await read(patchLabel(i), () => link.readPatch(i));
+      const raw = await read(patchLabel(i, pr), () => link.readPatch(i));
       if (raw) {
-        const { name } = decodePatch(raw), file = `patches/${patchLabel(i)}-${safe(name)}.prst`;
+        const { name } = decodePatch(raw), file = `patches/${patchLabel(i, pr)}-${safe(name)}.prst`;
         files.push({ name: file, data: encodePrst(raw) });
-        patches.push({ index: i, label: patchLabel(i), name, file, size: raw.length, crc32: crc32(raw) });
+        patches.push({ index: i, label: patchLabel(i, pr), name, file, size: raw.length, crc32: crc32(raw) });
       }
       progress(i + 1, count);
     }
@@ -39,10 +41,10 @@ export async function makeBackup(link, { progress = () => {}, signal, count = PA
     await link.readPatch(active).catch(() => {}); // reading selects: back to the patch that was active
   }
   const now = new Date(), p2 = (v) => String(v).padStart(2, '0');
-  const manifest = { format: 'ampero2-stage-backup', version: 1, created: now.toISOString(), firmware: link.firmware, demo: link.demo && !link.copy, active, patches, lists, failed,
+  const manifest = { format: 'ampero2-stage-backup', version: 1, created: now.toISOString(), firmware: link.firmware, demo: link.demo && !link.copy, ...(pr !== STAGE && { device: pr.code }), active, patches, lists, failed,
     notIncluded: ['user IR files', 'NAM files', 'Sound Clone files', 'user chain templates'],
     note: 'Restore is not available yet. Import of these .prst files in the Hotone software is not tested.' };
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 2) });
   const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}`;
-  return { blob: makeZip(files, now), fileName: `AmperoStage_Backup_${stamp}${link.copy ? '_EDITED' : link.demo ? '_DEMO' : ''}.zip`, manifest };
+  return { blob: makeZip(files, now), fileName: `${pr === STAGE ? 'AmperoStage' : 'AmperoII'}_Backup_${stamp}${link.copy ? '_EDITED' : link.demo ? '_DEMO' : ''}.zip`, manifest };
 }

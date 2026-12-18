@@ -4,6 +4,7 @@
 import { AmperoDevice, requestMidi, listPorts } from './engine/device.js';
 import { KIND_GET, cString, rd32 } from './engine/protocol.js';
 import { PATCHES, sections } from './stage.js';
+import { STAGE, profileOf } from './profile.js';
 import { settingMessage, eqMessage, isSettingMessage, settingChanges } from './globals.js';
 import { LIVE, SAVE, WRITE, SET, live, LiveEditor } from './live.js';
 
@@ -39,7 +40,8 @@ export class StageLink extends EventTarget {
     try {
       await link.dev.open();
       link.index = await link.currentIndex();
-      link.first = await link.readPatch(link.index); // refuses anything that is not a Stage
+      link.first = await link.readPatch(link.index); // refuses anything that is not a Stage or an Ampero II
+      link.profile = profileOf(link.first); // an Ampero II stays read-only: see the editing setter
     } catch (e) {
       link.dev.close();
       throw e;
@@ -52,7 +54,7 @@ export class StageLink extends EventTarget {
   constructor(dev) {
     super();
     this.dev = dev;
-    this.demo = false; this.pending = new Map(); this.pumping = null;
+    this.demo = false; this.pending = new Map(); this.pumping = null; this.profile = STAGE;
   }
 
   get firmware() { return this.dev.firmware; }
@@ -69,7 +71,8 @@ export class StageLink extends EventTarget {
 
   // ---- live editing: the edit buffer of the active patch only, nothing is saved
   get editing() { return this.dev.editing === true; }
-  set editing(on) { this.dev.editing = on; if (!on) this.pending.clear(); }
+  /** Only on a device whose changes are known (profile.live): on an Ampero II editing stays off, so every set message is blocked. */
+  set editing(on) { this.dev.editing = Boolean(on) && this.profile.live; if (!this.dev.editing) this.pending.clear(); }
   editor(raw, scene) { return new LiveEditor(raw, scene); }
   /** Sends the newest value of every control, one message at a time, at a pace the pedal can follow. */
   push(messages) {
@@ -96,6 +99,7 @@ export class StageLink extends EventTarget {
   /** Writes a whole patch from a backup into place index and reads it back. The pedal ends on that patch. */
   async restorePatch(index, raw) {
     const s = sections(raw);
+    if (!this.profile.live || profileOf(raw) !== this.profile) throw new Error('this patch comes from another firmware or device');
     if (raw.length !== 7701 || s.get(5).length !== 6439) throw new Error('this patch comes from another firmware or device');
     if (!Number.isInteger(index) || index < 0 || index >= PATCHES) throw new Error(`unexpected patch number ${index}`);
     await this.push([]);
@@ -151,10 +155,14 @@ export class StageLink extends EventTarget {
     return i;
   }
 
-  async currentScene() { const p = await this.get(GET.SCENE); return p[0] < 5 ? p[0] : 0; }
+  async currentScene() { const p = await this.get(GET.SCENE); return p[0] < this.profile.scenes ? p[0] : 0; }
 
   /** Asking for another patch makes the pedal switch to it. */
-  async readPatch(i) { const raw = await this.dev.readPreset(i); sections(raw); return raw; }
+  async readPatch(i) {
+    const raw = await this.dev.readPreset(i); sections(raw);
+    if (this.first && profileOf(raw) !== this.profile) throw new Error('this patch is from another device model');
+    return raw;
+  }
 
   async names(cmd, count, size, from = 0) {
     const p = await this.get(cmd, NONE, 5000);

@@ -1,0 +1,1569 @@
+{
+  "notes": [
+    "Digital Delay HQ: Hotone only says \"popular 11-mode digital reverb/delay pedal\" without naming it, so basedOn null and original look.",
+    "Vintage Rack: 80s rack delay unnamed by Hotone (maybe Korg SDD-3000 or similar, unverified); basedOn null, generic rack look.",
+    "Tape Delay M/S and Multitap Echo: Hotone names no unit (Multitap is probably Roland RE-201-style); basedOn null, original tape looks.",
+    "Tube Spring / Combo Spring: Hotone names no unit (Tube Spring likely a Fender 6G15-style standalone unit); basedOn null, original looks; Tube Spring uses DWELL/TONE labels as generic spring-unit terms.",
+    "Sweetie: Hotone describes the wine-red pedal with REPEAT RATE, which is the Boss DM-2; set basedOn \"Boss DM-2\" from that description.",
+    "Maxon AD80 / AD900 / AD999 colours and knob labels are from memory and uncertain, marked (?).",
+    "EHX Deluxe Memory Man early Blue Face: colours uncertain (?); controls limited to the 3 our model has (Level knob omitted, our Level param is absent).",
+    "EMT 140 is a large plate cabinet, not a rack; rendered as a grey rack front standing in for it (?).",
+    "Room reverbs (Studio/Club/Concert/Arena) and plates (Small/Large) are Hotone originals, each with its own original look; plates use rack enclosures as studio-style units.",
+    "Pics with enclosure \"none\" carry only enclosure/name/basedOnLook.",
+    "Review 2026-12-18 (gear-expert pass): Sweetie = Boss DM-2, Recaller = early EHX Deluxe Memory Man, Ekopress = Maxon AD80/AD900/AD999, 2290 = TC 2290, 140 Plate = EMT 140 all OK. Text fixes: 140 Plate tip (Hi Damp dampens highs, so more = darker; old tip was reversed), Recaller tip (DMM's chorus is on the repeats), Combo Spring (Hotone says solid-state module), Small Plate wording, Volume tip. Still unknown: Digital Delay HQ source pedal ('11-mode reverb/delay', not identified), Vintage Rack (maybe Korg SDD-3000), Multitap Echo (likely RE-201 style) - kept null."
+  ],
+  "effects": {
+    "Analog Delay M": {
+      "basedOn": null,
+      "about": "Mono analog-style delay with warm, slightly dark repeats that soften as they fade, like an old bucket-brigade echo box.",
+      "tip": "Turn Sync on to follow tap tempo; Time then picks the note division.",
+      "pic": "analog_delay"
+    },
+    "Analog Delay S": {
+      "basedOn": null,
+      "about": "Stereo version of the analog-style delay: the same warm, darkening repeats, with a separate right-side time and stereo spread.",
+      "tip": "Raise Spread for a wider stereo image.",
+      "pic": "analog_delay"
+    },
+    "BBD Delay M": {
+      "basedOn": null,
+      "about": "Mono delay modelled on a BBD-chip analog echo: rounded, smooth repeats with limited bandwidth that sit behind the dry note.",
+      "pic": "bbd_delay"
+    },
+    "BBD Delay S": {
+      "basedOn": null,
+      "about": "Stereo version of the BBD-style delay, with rounded, smooth repeats plus right-side time offset and stereo spread.",
+      "pic": "bbd_delay"
+    },
+    "Digital Delay M": {
+      "basedOn": null,
+      "about": "Mono digital delay with clean, accurate repeats that keep the tone of the dry signal.",
+      "pic": "digital_delay"
+    },
+    "Digital Delay S": {
+      "basedOn": null,
+      "about": "Stereo clean digital delay, with an offset time for the right side and adjustable stereo spread.",
+      "pic": "digital_delay"
+    },
+    "Digital Delay HQ": {
+      "basedOn": null,
+      "about": "High-quality clean digital delay taken from the delay voice of a popular multi-mode digital reverb/delay pedal. Only mix, time and feedback to set.",
+      "tip": "A good default delay when you just want clear repeats.",
+      "pic": "digital_delay_hq"
+    },
+    "Tape Delay M": {
+      "basedOn": null,
+      "about": "Mono tape-echo model with wobbly pitch, worn high end, tape hiss and saturation; Wow & Flutter, Age, Scrape and Drive set how old the machine sounds.",
+      "tip": "Raise Age for darker repeats, Drive for grit.",
+      "pic": "tape_delay"
+    },
+    "Tape Delay S": {
+      "basedOn": null,
+      "about": "Stereo version of the tape-echo model, with the same wow, flutter, wear and drive controls plus right-side time and spread.",
+      "pic": "tape_delay"
+    },
+    "Multitap Echo": {
+      "basedOn": null,
+      "about": "Recreates a multi-head tape echo: several playback heads give rhythmic repeat patterns chosen with Mode, with tape-style tone, modulation and drive.",
+      "tip": "Try different Mode settings for galloping head patterns.",
+      "pic": "multitap_echo"
+    },
+    "Dual Delay": {
+      "basedOn": null,
+      "about": "Two independent delays, one per side, each with its own time and feedback into itself and into the other side, plus shared low and high cut.",
+      "tip": "Set different times per side for wide rhythmic patterns.",
+      "pic": "dual_delay"
+    },
+    "Ping-Pong": {
+      "basedOn": null,
+      "about": "Stereo delay whose repeats bounce between the left and right outputs.",
+      "tip": "Needs a stereo output to hear the bounce.",
+      "pic": "ping_pong"
+    },
+    "Sweep Delay": {
+      "basedOn": null,
+      "about": "Delay with a moving filter on the repeats only, so the echoes sweep while the dry note stays clean. Rate and time can follow tempo.",
+      "pic": "sweep_delay"
+    },
+    "Tremolo Delay": {
+      "basedOn": null,
+      "about": "Delay with tremolo applied only to the repeats, giving pulsing echoes for ambient or eerie textures.",
+      "tip": "Sync both time and rate to tempo for rhythmic pulses.",
+      "pic": "tremolo_delay"
+    },
+    "Lo-Fi Delay": {
+      "basedOn": null,
+      "about": "Delay with a bitcrusher on the repeats: downsampling and bit reduction make the echoes grainy and lo-fi.",
+      "pic": "lofi_delay"
+    },
+    "Ring Delay": {
+      "basedOn": null,
+      "about": "Delay with a ring modulator on the repeats only, adding metallic, out-of-tune tones to the echoes.",
+      "tip": "Lower Ring Mix to keep some normal repeats.",
+      "pic": "ring_delay"
+    },
+    "Reverse Delay": {
+      "basedOn": null,
+      "about": "Plays chunks of your playing backwards as the repeats, like a tape run in reverse.",
+      "tip": "Set Mix high for a backwards-solo effect.",
+      "pic": "reverse_delay"
+    },
+    "Infidelay 1": {
+      "basedOn": null,
+      "about": "Four delay lines with their own time, level and pan, fed through a feedback matrix for dense, shimmering stereo echoes. Version 1 of two tonal variations.",
+      "pic": "infidelay"
+    },
+    "Infidelay 2": {
+      "basedOn": null,
+      "about": "Second tonal variation of the four-line feedback-matrix delay, with the same per-tap time, level and pan controls.",
+      "pic": "infidelay"
+    },
+    "Glitch Delay": {
+      "basedOn": null,
+      "about": "Random, stuttering repeats like a skipping CD player, for ambient and experimental playing.",
+      "pic": "glitch_delay"
+    },
+    "Icy Delay": {
+      "basedOn": null,
+      "about": "Mixes normal delay repeats with pitch-shifted slices of the signal for cold, sparkling textures.",
+      "tip": "Pitch an octave up for shimmer-like echoes.",
+      "pic": "icy_delay"
+    },
+    "Bloodless Delay": {
+      "basedOn": null,
+      "about": "Two streams of pitch-shifted slices, each with its own pitch, slice size and direction, spread left and right for dreamy stereo textures.",
+      "pic": "bloodless_delay"
+    },
+    "Ambience 1": {
+      "basedOn": null,
+      "about": "Multi-tap delay that adds room and width around your playing rather than distinct echoes. Version 1 of two tonal variations.",
+      "pic": "ambience"
+    },
+    "Ambience 2": {
+      "basedOn": null,
+      "about": "Second tonal variation of the multi-tap ambience delay, for extra space and width around the dry signal.",
+      "pic": "ambience"
+    },
+    "Sweetie": {
+      "basedOn": "Boss DM-2",
+      "about": "Based on the classic red compact analog delay with a Repeat Rate knob: warm, soft BBD repeats that darken with each echo.",
+      "tip": "Push Feedback high for warm runaway echoes.",
+      "pic": "sweetie"
+    },
+    "Recaller": {
+      "basedOn": "Electro-Harmonix Deluxe Memory Man",
+      "about": "Based on the early four-knob Deluxe Memory Man analog delay: lush, warm repeats with a slight smear, a classic for big lead and rhythm echoes.",
+      "tip": "The real unit has chorus on the repeats; a light chorus after it gets close.",
+      "pic": "recaller"
+    },
+    "Ekopress 80": {
+      "basedOn": "Maxon AD80",
+      "about": "Based on an early Maxon AD80 analog delay: smooth, organic repeats with good touch response and a slightly lo-fi edge.",
+      "pic": "ekopress_80"
+    },
+    "Ekopress 900": {
+      "basedOn": "Maxon AD900",
+      "about": "Based on the Maxon AD900 analog delay: clean, rich repeats that follow your picking dynamics closely.",
+      "pic": "ekopress_900"
+    },
+    "Ekopress 999": {
+      "basedOn": "Maxon AD999",
+      "about": "Based on the Maxon AD999 analog delay: warm repeats with some dynamic grit, and a characteristic self-oscillation when feedback is pushed.",
+      "tip": "Crank Feedback for oscillation, then ride Time for pitch swoops.",
+      "pic": "ekopress_999"
+    },
+    "2290 Mod": {
+      "basedOn": "TC Electronic 2290",
+      "about": "Based on the delay of the TC 2290 rack processor: pristine digital repeats with chorus-style modulation, phase reverse and low/high cut.",
+      "tip": "Gentle Mod Depth gives the classic 80s lead delay shimmer.",
+      "pic": "tc2290"
+    },
+    "2290 Ducker": {
+      "basedOn": "TC Electronic 2290",
+      "about": "Ducking delay based on the TC 2290: repeats drop in level while you play hard and swell back when you stop, keeping fast lines clear.",
+      "tip": "Set Sens so your normal picking ducks the echoes.",
+      "pic": "tc2290"
+    },
+    "Vintage Rack": {
+      "basedOn": null,
+      "about": "Captures an unnamed 1980s rack delay: digital repeats with slightly reduced sample rate, plus modulation and tone.",
+      "pic": "vintage_rack"
+    },
+    "Studio": {
+      "basedOn": null,
+      "about": "Room reverb that recreates the space of a recording studio: short, tight and natural.",
+      "pic": "rvb_studio"
+    },
+    "Club": {
+      "basedOn": null,
+      "about": "Room reverb with the size of a small club: more body than a studio, still fairly short.",
+      "pic": "rvb_club"
+    },
+    "Concert": {
+      "basedOn": null,
+      "about": "Hall reverb modelled on a concert hall: wide and smooth with a longer tail.",
+      "pic": "rvb_concert"
+    },
+    "Arena": {
+      "basedOn": null,
+      "about": "Very large reverb modelled on a live arena, with a long, spacious tail.",
+      "tip": "Add Pre Delay so the notes stay clear before the tail.",
+      "pic": "rvb_arena"
+    },
+    "Small Plate": {
+      "basedOn": null,
+      "about": "Simulates a small plate reverb: bright, dense and quick to build. Good on clean parts and vocals.",
+      "pic": "plate_small"
+    },
+    "Large Plate": {
+      "basedOn": null,
+      "about": "Simulates a large plate reverb: dense, bright and smooth with a longer decay than the small plate.",
+      "pic": "plate_large"
+    },
+    "140 Plate HQ": {
+      "basedOn": "EMT 140",
+      "about": "High-quality model of the EMT 140, the classic studio steel-plate reverb: smooth, dense and bright, with a mode setting.",
+      "tip": "Raise Hi Damp for a darker, vintage plate.",
+      "pic": "140_plate"
+    },
+    "Combo Spring": {
+      "basedOn": null,
+      "about": "Simulates the solid-state spring reverb module of a combo amp: bouncy, a bit bright, with that drip on hard notes.",
+      "pic": "combo_spring"
+    },
+    "Tube Spring": {
+      "basedOn": null,
+      "about": "Simulates a vintage tube-driven standalone spring reverb unit: thick, splashy drip that surf players love.",
+      "tip": "High Mix and Decay for surf drip.",
+      "pic": "tube_spring"
+    },
+    "Shimmer 1": {
+      "basedOn": null,
+      "about": "Lush reverb with pitch-shifted, sparkling tail for ambient pads. Version 1 of two sound variations.",
+      "pic": "shimmer"
+    },
+    "Shimmer 2": {
+      "basedOn": null,
+      "about": "Second variation of the shimmer reverb: lush, airy tail with pitched sparkle.",
+      "pic": "shimmer"
+    },
+    "Cloud": {
+      "basedOn": null,
+      "about": "Huge, thick reverb for washes and pads, like a soft cloud behind your playing.",
+      "pic": "cloud"
+    },
+    "Silver Linings": {
+      "basedOn": null,
+      "about": "Huge, lush ambient reverb with a bright, glowing edge on the tail.",
+      "pic": "silver_linings"
+    },
+    "Velvet Verb HQ": {
+      "basedOn": null,
+      "about": "High-quality, clean and smooth reverb with separate early and late reflection levels, filters and modulation.",
+      "tip": "Balance Early Ref and Late Ref to move from room to hall.",
+      "pic": "velvet_verb"
+    },
+    "FX Loop Send": {
+      "basedOn": null,
+      "about": "Sends the signal at this point of the chain out of the FX Loop Send jack, with a send level and a level for the signal that continues inside.",
+      "pic": "fx_loop"
+    },
+    "FX Loop Return": {
+      "basedOn": null,
+      "about": "Brings the signal from the FX Loop Return jack back into the chain at this point, with a return level and mix.",
+      "pic": "fx_loop"
+    },
+    "FX Loop": {
+      "basedOn": null,
+      "about": "Inserts external pedals through the Send and Return jacks at this point of the chain, with send and return levels and a mix with the dry signal.",
+      "tip": "Use Mix below 100 for parallel loops (e.g. an external delay).",
+      "pic": "fx_loop"
+    },
+    "Volume": {
+      "basedOn": null,
+      "about": "Simple volume control. Assign Volume to an expression pedal and it works as a volume pedal.",
+      "tip": "Before drives it works like the guitar volume knob; at the end of the chain it only sets level.",
+      "pic": "volume"
+    },
+    "Sound Clone 1": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 1": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 2": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 2": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 3": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 3": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 4": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 4": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 5": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 5": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 6": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 6": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 7": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 7": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 8": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 8": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 9": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 9": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 10": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 10": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 11": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 11": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 12": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 12": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 13": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 13": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 14": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 14": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 15": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 15": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 16": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 16": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 17": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 17": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 18": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 18": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 19": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 19": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 20": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 20": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 21": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 21": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 22": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 22": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 23": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 23": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 24": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 24": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 25": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 25": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 26": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 26": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 27": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 27": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 28": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 28": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 29": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 29": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    },
+    "Sound Clone 30": {
+      "basedOn": null,
+      "about": "Slot for a Sound Clone file (.clo): a capture of an amp or pedal made with Hotone's own PC capture software. Load files into the 30 slots with the Sound Clone manager.",
+      "tip": "Gain, Volume and the 3-band EQ shape the loaded capture.",
+      "pic": "sound_clone"
+    },
+    "NAM Slot 30": {
+      "basedOn": null,
+      "about": "Slot for a Neural Amp Modeler capture in A2 Lite format, loaded with the editor's NAM manager. Captures can come from libraries such as TONE3000.",
+      "tip": "Use Input to match the level the capture expects.",
+      "pic": "nam_slot"
+    }
+  },
+  "pics": {
+    "analog_delay": {
+      "enclosure": "standard",
+      "color": "#2F5D3A",
+      "finish": "hammered",
+      "ink": "#F1E9D2",
+      "knob": "chicken",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#C9A227"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Analog Delay",
+      "basedOnLook": "Original look: dark green hammered box, cream labels, gold stripe, 4 black pointer knobs"
+    },
+    "bbd_delay": {
+      "enclosure": "standard",
+      "color": "#6B3E8E",
+      "finish": "gloss",
+      "ink": "#FFFFFF",
+      "knob": "classic",
+      "knobColor": "#111111",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "band",
+        "color": "#1C1C1C"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "BBD Delay",
+      "basedOnLook": "Original look: glossy purple box, black band, white labels, 4 black knobs"
+    },
+    "digital_delay": {
+      "enclosure": "compact",
+      "color": "#D9DDE2",
+      "finish": "brushed",
+      "ink": "#1B1B1B",
+      "knob": "chrome",
+      "knobColor": "#C0C4C8",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#2A7FD4"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Digital Delay",
+      "basedOnLook": "Original look: brushed aluminium compact box, blue stripe, chrome knobs"
+    },
+    "digital_delay_hq": {
+      "enclosure": "standard",
+      "color": "#20262E",
+      "finish": "matte",
+      "ink": "#7FD3FF",
+      "knob": "chrome",
+      "knobColor": "#B8BEC4",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#2E3A46"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Digital Delay HQ",
+      "basedOnLook": "Original look (source pedal unnamed by Hotone): matte charcoal box, light-blue labels, 3 chrome knobs"
+    },
+    "tape_delay": {
+      "enclosure": "tape",
+      "color": "#A3442F",
+      "finish": "wrinkle",
+      "ink": "#F3E6C8",
+      "knob": "davies",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "WOW & FLUTTER",
+        "AGE",
+        "SCRAPE",
+        "DRIVE",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "plate",
+        "color": "#C9C2B0"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Tape Delay",
+      "basedOnLook": "Original look (generic tape echo, no unit named): rust-red wrinkle box, cream silkscreen, metal tape-cover plate, Davies knobs"
+    },
+    "multitap_echo": {
+      "enclosure": "tape",
+      "color": "#1E1E1E",
+      "finish": "matte",
+      "ink": "#E8E8E8",
+      "knob": "chicken",
+      "knobColor": "#2A2A2A",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "TONE",
+        "MODE",
+        "MOD",
+        "GAIN",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#3B6E4F"
+      },
+      "footswitches": 1,
+      "led": "green",
+      "name": "Multitap Echo",
+      "basedOnLook": "Original look for a multi-head tape echo: black box, green control panel, mode selector, white labels"
+    },
+    "dual_delay": {
+      "enclosure": "large",
+      "color": "#1D3B5C",
+      "finish": "metallic",
+      "ink": "#FFFFFF",
+      "knob": "classic",
+      "knobColor": "#111111",
+      "controls": [
+        "MIX",
+        "TIME L",
+        "FB L TO R",
+        "TIME R",
+        "FB R TO L",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#E04A3A"
+      },
+      "footswitches": 2,
+      "led": "red",
+      "name": "Dual Delay",
+      "basedOnLook": "Original look: metallic navy wide box, red centre stripe, 6 black knobs, 2 footswitches"
+    },
+    "ping_pong": {
+      "enclosure": "standard",
+      "color": "#F2F2F2",
+      "finish": "gloss",
+      "ink": "#E0472E",
+      "knob": "classic",
+      "knobColor": "#E0472E",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "SPREAD"
+      ],
+      "accent": {
+        "kind": "band",
+        "color": "#E0472E"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Ping-Pong",
+      "basedOnLook": "Original look: glossy white box, red band and red knobs"
+    },
+    "sweep_delay": {
+      "enclosure": "standard",
+      "color": "#0E8A8A",
+      "finish": "sparkle",
+      "ink": "#FFFFFF",
+      "knob": "classic",
+      "knobColor": "#101010",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "SWEEP RATE",
+        "SWEEP DEPTH",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "none",
+        "color": "#000000"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Sweep Delay",
+      "basedOnLook": "Original look: teal sparkle box, white labels, black knobs"
+    },
+    "tremolo_delay": {
+      "enclosure": "standard",
+      "color": "#C76A1D",
+      "finish": "gloss",
+      "ink": "#1A1A1A",
+      "knob": "classic",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "TREM RATE",
+        "TREM DEPTH",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#1A1A1A"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Tremolo Delay",
+      "basedOnLook": "Original look: glossy orange box, black stripe and labels"
+    },
+    "lofi_delay": {
+      "enclosure": "standard",
+      "color": "#8FA35B",
+      "finish": "matte",
+      "ink": "#202020",
+      "knob": "chicken",
+      "knobColor": "#F0F0F0",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "DOWNSAMPLING",
+        "BIT REDUCTION",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#5C6B37"
+      },
+      "footswitches": 1,
+      "led": "green",
+      "name": "Lo-Fi Delay",
+      "basedOnLook": "Original look: matte olive box, darker panel, white pointer knobs"
+    },
+    "ring_delay": {
+      "enclosure": "standard",
+      "color": "#4A4F57",
+      "finish": "hammered",
+      "ink": "#FFD23F",
+      "knob": "chrome",
+      "knobColor": "#C8CCD0",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "RING FREQ",
+        "RING MIX",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#FFD23F"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Ring Delay",
+      "basedOnLook": "Original look: grey hammered box, yellow labels and stripe, chrome knobs"
+    },
+    "reverse_delay": {
+      "enclosure": "standard",
+      "color": "#7A1E5C",
+      "finish": "metallic",
+      "ink": "#FFFFFF",
+      "knob": "classic",
+      "knobColor": "#111111",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "band",
+        "color": "#2A2A2A"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Reverse Delay",
+      "basedOnLook": "Original look: metallic magenta box, mirrored lettering idea, black knobs"
+    },
+    "infidelay": {
+      "enclosure": "large",
+      "color": "#14141C",
+      "finish": "matte",
+      "ink": "#B9A6FF",
+      "knob": "chrome",
+      "knobColor": "#BFC3C8",
+      "controls": [
+        "MIX",
+        "FEEDBACK",
+        "TIME 1",
+        "TIME 2",
+        "TIME 3",
+        "TIME 4"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#2B2350"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Infidelay",
+      "basedOnLook": "Original look: matte black wide box, violet panel and labels, chrome knobs"
+    },
+    "glitch_delay": {
+      "enclosure": "standard",
+      "color": "#E8E8E8",
+      "finish": "matte",
+      "ink": "#000000",
+      "knob": "classic",
+      "knobColor": "#00C2A8",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "LATCH",
+        "CUT"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#FF3EA5"
+      },
+      "footswitches": 1,
+      "led": "green",
+      "name": "Glitch Delay",
+      "basedOnLook": "Original look: matte off-white box, pink stripe, teal knobs"
+    },
+    "icy_delay": {
+      "enclosure": "standard",
+      "color": "#BFE4F2",
+      "finish": "metallic",
+      "ink": "#0F3A55",
+      "knob": "chrome",
+      "knobColor": "#E6EEF2",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "PITCH",
+        "SLICE",
+        "BLEND"
+      ],
+      "accent": {
+        "kind": "none",
+        "color": "#000000"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Icy Delay",
+      "basedOnLook": "Original look: icy pale-blue metallic box, dark-blue labels, chrome knobs"
+    },
+    "bloodless_delay": {
+      "enclosure": "large",
+      "color": "#F4F1EC",
+      "finish": "matte",
+      "ink": "#8C1C24",
+      "knob": "classic",
+      "knobColor": "#8C1C24",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "PITCH 1",
+        "PITCH 2",
+        "CROSSFEED"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#8C1C24"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Bloodless Delay",
+      "basedOnLook": "Original look: pale bone-white wide box, dark red labels and knobs"
+    },
+    "ambience": {
+      "enclosure": "standard",
+      "color": "#3E6E8E",
+      "finish": "gloss",
+      "ink": "#FFFFFF",
+      "knob": "classic",
+      "knobColor": "#F2F2F2",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "MOD",
+        "TONE",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "band",
+        "color": "#244761"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Ambience",
+      "basedOnLook": "Original look: glossy steel-blue box, darker band, white knobs"
+    },
+    "sweetie": {
+      "enclosure": "boss",
+      "color": "#7A1F2B",
+      "finish": "gloss",
+      "ink": "#FFFFFF",
+      "knob": "boss",
+      "knobColor": "#111111",
+      "controls": [
+        "REPEAT RATE",
+        "ECHO",
+        "INTENSITY"
+      ],
+      "accent": {
+        "kind": "plate",
+        "color": "#1A1A1A"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Sweetie",
+      "basedOnLook": "Boss DM-2: wine-red Boss compact, 3 black knobs (Repeat Rate, Echo, Intensity), black lower label plate"
+    },
+    "recaller": {
+      "enclosure": "large",
+      "color": "#C9CDD1",
+      "finish": "brushed",
+      "ink": "#FFFFFF",
+      "knob": "chrome",
+      "knobColor": "#2A2A2A",
+      "controls": [
+        "BLEND",
+        "FEEDBACK",
+        "DELAY"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#1F5AA6"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Recaller",
+      "basedOnLook": "EHX Deluxe Memory Man early Blue Face: wide aluminium box with blue graphic face, white lettering, black knobs (?)"
+    },
+    "ekopress_80": {
+      "enclosure": "large",
+      "color": "#B9B6AE",
+      "finish": "hammered",
+      "ink": "#1A1A1A",
+      "knob": "classic",
+      "knobColor": "#111111",
+      "controls": [
+        "BLEND",
+        "REPEAT",
+        "DELAY TIME"
+      ],
+      "accent": {
+        "kind": "band",
+        "color": "#2A2A2A"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Ekopress 80",
+      "basedOnLook": "Maxon AD80: wide grey metal box, black band, 3 black knobs (?)"
+    },
+    "ekopress_900": {
+      "enclosure": "large",
+      "color": "#5A7FA6",
+      "finish": "gloss",
+      "ink": "#FFFFFF",
+      "knob": "classic",
+      "knobColor": "#111111",
+      "controls": [
+        "DELAY TIME",
+        "BLEND",
+        "REPEAT"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#E6E6E6"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Ekopress 900",
+      "basedOnLook": "Maxon AD900: wide pedal, blue body with light panel, 3 knobs (?)"
+    },
+    "ekopress_999": {
+      "enclosure": "large",
+      "color": "#2B2F33",
+      "finish": "matte",
+      "ink": "#E8E8E8",
+      "knob": "classic",
+      "knobColor": "#111111",
+      "controls": [
+        "DELAY TIME",
+        "BLEND",
+        "REPEAT"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#C23B2A"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Ekopress 999",
+      "basedOnLook": "Maxon AD999: wide dark pedal, light lettering, 3 knobs (?)"
+    },
+    "tc2290": {
+      "enclosure": "rack",
+      "color": "#1A1A1A",
+      "finish": "matte",
+      "ink": "#E8E8E8",
+      "knob": "classic",
+      "knobColor": "#CFCFCF",
+      "controls": [
+        "MIX",
+        "DELAY",
+        "FEEDBACK",
+        "MOD RATE",
+        "MOD DEPTH",
+        "LOW CUT",
+        "HIGH CUT",
+        "LEVEL"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#3A3A3A"
+      },
+      "footswitches": 0,
+      "led": "red",
+      "name": "2290",
+      "basedOnLook": "TC Electronic 2290: black 1U rack, red LED display, light-grey push buttons, white lettering"
+    },
+    "vintage_rack": {
+      "enclosure": "rack",
+      "color": "#2A2C30",
+      "finish": "brushed",
+      "ink": "#F0F0F0",
+      "knob": "classic",
+      "knobColor": "#D8D8D8",
+      "controls": [
+        "MIX",
+        "TIME",
+        "FEEDBACK",
+        "MOD",
+        "TONE"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#D23C2E"
+      },
+      "footswitches": 0,
+      "led": "red",
+      "name": "Vintage Rack",
+      "basedOnLook": "Original look for an 80s rack delay (unit unnamed by Hotone): dark brushed 1U panel, red stripe, LED display, small knobs"
+    },
+    "rvb_studio": {
+      "enclosure": "standard",
+      "color": "#4C5B4A",
+      "finish": "matte",
+      "ink": "#F2EFE6",
+      "knob": "classic",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "none",
+        "color": "#000000"
+      },
+      "footswitches": 1,
+      "led": "green",
+      "name": "Studio",
+      "basedOnLook": "Original look: matte sage green box, cream labels, black knobs"
+    },
+    "rvb_club": {
+      "enclosure": "standard",
+      "color": "#5B2A4A",
+      "finish": "gloss",
+      "ink": "#F5D0E5",
+      "knob": "classic",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "none",
+        "color": "#000000"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Club",
+      "basedOnLook": "Original look: glossy plum box, pink labels, black knobs"
+    },
+    "rvb_concert": {
+      "enclosure": "standard",
+      "color": "#8A2E2E",
+      "finish": "metallic",
+      "ink": "#F4E3B5",
+      "knob": "chrome",
+      "knobColor": "#C9A227",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#C9A227"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Concert",
+      "basedOnLook": "Original look: metallic deep red box, gold stripe and knobs"
+    },
+    "rvb_arena": {
+      "enclosure": "standard",
+      "color": "#26313F",
+      "finish": "metallic",
+      "ink": "#FFFFFF",
+      "knob": "chrome",
+      "knobColor": "#C8CCD0",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "band",
+        "color": "#F28C28"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Arena",
+      "basedOnLook": "Original look: metallic dark slate box, orange band, chrome knobs"
+    },
+    "plate_small": {
+      "enclosure": "rack",
+      "color": "#B7BCC2",
+      "finish": "brushed",
+      "ink": "#1A1A1A",
+      "knob": "classic",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#2F6FB0"
+      },
+      "footswitches": 0,
+      "led": "green",
+      "name": "Small Plate",
+      "basedOnLook": "Original look for a studio plate unit: brushed aluminium 1U rack, blue stripe"
+    },
+    "plate_large": {
+      "enclosure": "rack",
+      "color": "#2B2E33",
+      "finish": "brushed",
+      "ink": "#E8E8E8",
+      "knob": "classic",
+      "knobColor": "#D8D8D8",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#2F6FB0"
+      },
+      "footswitches": 0,
+      "led": "green",
+      "name": "Large Plate",
+      "basedOnLook": "Original look for a studio plate unit: dark brushed 2U rack, blue stripe"
+    },
+    "140_plate": {
+      "enclosure": "rack",
+      "color": "#8E9398",
+      "finish": "hammered",
+      "ink": "#111111",
+      "knob": "classic",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD",
+        "MODE"
+      ],
+      "accent": {
+        "kind": "plate",
+        "color": "#D6D2C4"
+      },
+      "footswitches": 0,
+      "led": "none",
+      "name": "140 Plate HQ",
+      "basedOnLook": "EMT 140: large grey steel plate cabinet with a small remote decay panel; shown as a grey rack front (?)"
+    },
+    "combo_spring": {
+      "enclosure": "large",
+      "color": "#1C1C1C",
+      "finish": "matte",
+      "ink": "#E8E8E8",
+      "knob": "chicken",
+      "knobColor": "#E8E8E8",
+      "controls": [
+        "MIX",
+        "DECAY",
+        "HI DAMP",
+        "PRE DELAY"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#B3B3B3"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Combo Spring",
+      "basedOnLook": "Original look: black spring-tank style box with silver control panel, white pointer knobs"
+    },
+    "tube_spring": {
+      "enclosure": "large",
+      "color": "#6B4A2E",
+      "finish": "matte",
+      "ink": "#F2E6CC",
+      "knob": "classic",
+      "knobColor": "#F2EEE4",
+      "controls": [
+        "DWELL",
+        "MIX",
+        "TONE",
+        "DECAY"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#C9B48A"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Tube Spring",
+      "basedOnLook": "Original look for a 60s tube spring reverb unit (unit unnamed by Hotone): brown tolex box, wheat grille panel, white knobs; DWELL = Decay, TONE = Hi Damp"
+    },
+    "shimmer": {
+      "enclosure": "standard",
+      "color": "#E9E4F5",
+      "finish": "sparkle",
+      "ink": "#4B3A8C",
+      "knob": "chrome",
+      "knobColor": "#E6E6EE",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "none",
+        "color": "#000000"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Shimmer",
+      "basedOnLook": "Original look: pearly lavender sparkle box, violet labels, chrome knobs"
+    },
+    "cloud": {
+      "enclosure": "standard",
+      "color": "#8FB6D9",
+      "finish": "matte",
+      "ink": "#FFFFFF",
+      "knob": "classic",
+      "knobColor": "#FFFFFF",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "none",
+        "color": "#000000"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Cloud",
+      "basedOnLook": "Original look: matte sky-blue box, white labels and knobs"
+    },
+    "silver_linings": {
+      "enclosure": "standard",
+      "color": "#3A3F4A",
+      "finish": "metallic",
+      "ink": "#D8DDE3",
+      "knob": "chrome",
+      "knobColor": "#D8DDE3",
+      "controls": [
+        "MIX",
+        "PRE DELAY",
+        "DECAY",
+        "LOW DAMP",
+        "HI DAMP",
+        "MOD"
+      ],
+      "accent": {
+        "kind": "stripe",
+        "color": "#C0C6CE"
+      },
+      "footswitches": 1,
+      "led": "blue",
+      "name": "Silver Linings",
+      "basedOnLook": "Original look: storm-grey metallic box, silver stripe and knobs"
+    },
+    "velvet_verb": {
+      "enclosure": "large",
+      "color": "#4A1830",
+      "finish": "matte",
+      "ink": "#E9C9D6",
+      "knob": "chrome",
+      "knobColor": "#CFC6CA",
+      "controls": [
+        "MIX",
+        "DECAY",
+        "EARLY REF",
+        "LATE REF",
+        "HI DAMP",
+        "MOD DEPTH"
+      ],
+      "accent": {
+        "kind": "panel",
+        "color": "#2E0F1E"
+      },
+      "footswitches": 1,
+      "led": "red",
+      "name": "Velvet Verb HQ",
+      "basedOnLook": "Original look: wide matte burgundy box (velvet feel), darker panel, chrome knobs"
+    },
+    "fx_loop": {
+      "enclosure": "none",
+      "name": "FX Loop",
+      "basedOnLook": "No picture: hardware loop jacks"
+    },
+    "volume": {
+      "enclosure": "volume",
+      "color": "#1E1E1E",
+      "finish": "matte",
+      "ink": "#E8E8E8",
+      "knob": "classic",
+      "knobColor": "#1A1A1A",
+      "controls": [
+        "VOLUME"
+      ],
+      "accent": {
+        "kind": "none",
+        "color": "#000000"
+      },
+      "footswitches": 0,
+      "led": "none",
+      "name": "Volume",
+      "basedOnLook": "Original look: plain black volume treadle with rubber tread"
+    },
+    "sound_clone": {
+      "enclosure": "none",
+      "name": "Sound Clone",
+      "basedOnLook": "No picture: user capture slot"
+    },
+    "nam_slot": {
+      "enclosure": "none",
+      "name": "NAM Slot",
+      "basedOnLook": "No picture: user NAM capture slot"
+    }
+  }
+}

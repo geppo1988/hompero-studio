@@ -1,0 +1,171 @@
+// Read-only link to the pedal, on top of the dtnprt transport. A "set" message (kind 0x12) is refused here unless
+// editing is on and the command is in LIVE (live.js).
+// All requests below are in the Stage captures of jpfaria/hotone-ampero-2 (see RE/docs/stage_commands.md).
+import { AmperoDevice, requestMidi, listPorts } from './engine/device.js';
+import { KIND_GET, cString, rd32 } from './engine/protocol.js';
+import { PATCHES, sections } from './stage.js';
+import { settingMessage, eqMessage, isSettingMessage, settingChanges } from './globals.js';
+import { LIVE, SAVE, WRITE, SET, live, LiveEditor } from './live.js';
+
+export const GET = { PATCH: 0x01000000, INDEX: 0x00090000, SCENE: 0x03000001, FIRMWARE: 0x03000005, PATCH_NAMES: 0x01080000,
+  IR_NAMES: 0x04000003, NAM_NAMES: 0x08000003, CLONE_NAMES: 0x07000003 };
+export const UPLOAD = { NAM: 0x08000000, IR: 0x04000000 }; // payloads in engine/protocol.js namPayload / irPayload
+const SLOW = new Set([SET.MODEL, SET.ORDER, SET.IN_SOURCE, SET.OUT_SOURCE, SET.SPLIT, SET.MIX, SET.SPLIT_MODE]); // the pedal rebuilds the chain
+const NONE = new Uint8Array(0);
+
+class ReadOnlyDevice extends AmperoDevice {
+  saveTo = null; writeTo = null; uploadTo = null; // uploadTo = [cmd, offset, value]: one upload into one slot
+  _send(cmd, payload, kind) {
+    if (kind !== KIND_GET && !(this.editing && (LIVE.has(cmd) || isSettingMessage(cmd, payload) || (cmd === SAVE && this.saveTo !== null && rd32(payload, 0) === this.saveTo) || (cmd === WRITE && this.writeTo !== null && rd32(payload, 0) === this.writeTo) || (this.uploadTo && cmd === this.uploadTo[0] && rd32(payload, this.uploadTo[1]) === this.uploadTo[2])))) throw new Error('blocked: this version only reads from the pedal');
+    return super._send(cmd, payload, kind);
+  }
+}
+
+/** Equal apart from four bytes that the pedal itself rewrites in patches that were never edited: a state in tag 1, the parameter of unused quick knobs. */
+export function samePatch(a, b) {
+  const x = sections(a), y = sections(b), own = (t, i) => (t === 1 && i === 0) || (t === 2 && i > 2 && x.get(2)[i - 3] === 255);
+  return a.length === b.length && [...x].every(([t, s]) => y.get(t)?.length === s.length && s.every((v, i) => v === y.get(t)[i] || own(t, i)));
+}
+
+export class StageLink extends EventTarget {
+  /** USB (Web MIDI) by default; `ports` = {input, output} from ble.js for Bluetooth. */
+  static async connect(log, ports = null) {
+    const { input, output } = ports ?? listPorts(await requestMidi());
+    if (!input || !output) throw new Error('No Ampero MIDI port found. Check the USB cable and that the pedal is on.');
+    const link = new StageLink(new ReadOnlyDevice(input, output));
+    link.bluetooth = Boolean(ports);
+    if (ports) link.dev.frameDelayMs = 8; // Bluetooth: a short gap between frames, like the CFW pacer
+    link.dev.addEventListener('log', (e) => log(e.detail));
+    try {
+      await link.dev.open();
+      link.index = await link.currentIndex();
+      link.first = await link.readPatch(link.index); // refuses anything that is not a Stage
+    } catch (e) {
+      link.dev.close();
+      throw e;
+    }
+    link.dev.addEventListener('close', () => link.dispatchEvent(new Event('close')));
+    link.dev.addEventListener('notify', (e) => link.onNotify(e.detail));
+    return link;
+  }
+
+  constructor(dev) {
+    super();
+    this.dev = dev;
+    this.demo = false; this.pending = new Map(); this.pumping = null;
+  }
+
+  get firmware() { return this.dev.firmware; }
+
+  /** The pedal sends the whole patch by itself when it is changed with the footswitches. */
+  onNotify({ cmd, payload }) {
+    if (cmd === 0x03000003 && payload.length) { this.dispatchEvent(new CustomEvent('dirty', { detail: payload[0] === 1 })); return; } // 1 = edited, 0 = as stored
+    if (cmd !== GET.PATCH || payload.length < 8) return;
+    const raw = payload.slice(4);
+    try { sections(raw); } catch { return; }
+    this.pending.clear(); // meant for the patch that was active before
+    this.dispatchEvent(new CustomEvent('patch', { detail: { index: rd32(payload, 0), raw } }));
+  }
+
+  // ---- live editing: the edit buffer of the active patch only, nothing is saved
+  get editing() { return this.dev.editing === true; }
+  set editing(on) { this.dev.editing = on; if (!on) this.pending.clear(); }
+  editor(raw, scene) { return new LiveEditor(raw, scene); }
+  /** Sends the newest value of every control, one message at a time, at a pace the pedal can follow. */
+  push(messages) {
+    for (const [k, m] of messages) { this.pending.delete(k); this.pending.set(k, m); }
+    return (this.pumping ??= this.#pump().finally(() => { this.pumping = null; }));
+  }
+  async #pump() {
+    while (this.pending.size && this.editing) {
+      const [k, m] = this.pending.entries().next().value;
+      this.pending.delete(k); await this.dev.send(...m); await new Promise((r) => setTimeout(r, SLOW.has(m[0]) ? 300 : 40));
+    }
+  }
+  /** Stores the edit buffer in the active patch, under this name. No other patch number is possible. */
+  async savePatch(index, name) {
+    const message = live.save(index, name);
+    await this.push([]);
+    if (await this.currentIndex() !== index) throw new Error('the pedal is on another patch');
+    this.dev.saveTo = index;
+    try { await this.dev.send(...message); await new Promise((r) => setTimeout(r, 900)); } finally { this.dev.saveTo = null; }
+    const now = await this.readPatch(index), stored = (await this.patchNames())[index];
+    if (stored !== cString(message[1], 4, 17)) throw new Error(`the pedal did not confirm the save (name in the list: ${stored})`);
+    return now;
+  }
+  /** Writes a whole patch from a backup into place index and reads it back. The pedal ends on that patch. */
+  async restorePatch(index, raw) {
+    const s = sections(raw);
+    if (raw.length !== 7701 || s.get(5).length !== 6439) throw new Error('this patch comes from another firmware or device');
+    if (!Number.isInteger(index) || index < 0 || index >= PATCHES) throw new Error(`unexpected patch number ${index}`);
+    await this.push([]);
+    this.dev.writeTo = index;
+    try { await this.dev.writePreset(index, raw); } finally { this.dev.writeTo = null; }
+    await new Promise((r) => setTimeout(r, 400));
+    const now = await this.readPatch(index);
+    if (!samePatch(raw, now)) throw new Error('the pedal holds something else than the backup: compare the patch before you go on');
+    return now;
+  }
+  /** Puts a NAM model (NAMB bytes) or an IR (2048 samples) into slot 0.. of the pedal, then reads the list back. */
+  async uploadFile(kind, slot, name, data) {
+    const nam = kind === 'nam';
+    if (!Number.isInteger(slot) || slot < 0 || slot >= (nam ? 30 : 50)) throw new Error(`unexpected slot ${slot}`);
+    await this.push([]);
+    this.dev.uploadTo = nam ? [UPLOAD.NAM, 4, slot] : [UPLOAD.IR, 0, 30 + slot];
+    try { await (nam ? this.dev.uploadNam(slot, name, data) : this.dev.uploadIr(slot, name, data)); } finally { this.dev.uploadTo = null; }
+    await new Promise((r) => setTimeout(r, 300));
+    const list = nam ? await this.namNames() : await this.irNames();
+    if (list[slot] !== name) throw new Error(`the pedal did not confirm the file (the list shows "${list[slot] || 'empty'}")`);
+    return list;
+  }
+  /** Writes one setting, reads its page back and returns it. The pedal keeps settings at once, without a save. */
+  async writeSetting(page, at, v) {
+    await this.push([['setting', settingMessage(page, at, v)]]); await new Promise((r) => setTimeout(r, 150));
+    const now = await this.globalPage(page);
+    if (now[at] !== v) throw new Error(`the pedal did not take the setting (it holds ${now[at]})`);
+    return now;
+  }
+  /** Writes fields of the Global EQ, {field: value}, and reads the page back. */
+  async writeEq(fields) {
+    const list = Object.entries(fields).map(([i, v]) => [`eq:${i}`, eqMessage(+i, v)]);
+    await this.push(list); await new Promise((r) => setTimeout(r, 150));
+    const now = await this.globalPage(3), d = new DataView(now.buffer, now.byteOffset, now.byteLength);
+    if (Object.entries(fields).some(([i, v]) => d.getFloat32(4 * (+i + 1), true) !== Math.fround(v))) throw new Error('the pedal did not take the Global EQ value');
+    return now;
+  }
+  async settingPages() { const pages = {}; for (const n of [1, 2, 3, 6, 7, 8, 10]) pages[n] = await this.globalPage(n); return pages; }
+  /** Puts the settings of a backup back, one at a time, only those that differ and can be written. */
+  async restoreSettings(want) {
+    const { list, eq, skipped } = settingChanges(await this.settingPages(), want);
+    for (const x of list) await this.writeSetting(x.page, x.at, x.v);
+    if (Object.keys(eq).length) await this.writeEq(eq);
+    return { changed: list.length + Object.keys(eq).length, skipped };
+  }
+  async goScene(n) { await this.push([]); await this.push([['scene', live.scene(n)]]); await new Promise((r) => setTimeout(r, 150)); }
+
+  get(cmd, payload = NONE, timeout = 3000) { return this.dev.request(cmd, payload, { timeout, retries: 1 }); }
+
+  async currentIndex() {
+    const i = rd32(await this.get(GET.INDEX), 0);
+    if (i >= PATCHES) throw new Error(`unexpected patch number ${i}`);
+    return i;
+  }
+
+  async currentScene() { const p = await this.get(GET.SCENE); return p[0] < 5 ? p[0] : 0; }
+
+  /** Asking for another patch makes the pedal switch to it. */
+  async readPatch(i) { const raw = await this.dev.readPreset(i); sections(raw); return raw; }
+
+  async names(cmd, count, size, from = 0) {
+    const p = await this.get(cmd, NONE, 5000);
+    return Array.from({ length: count }, (_, i) => (p[from + size * i] === 0xff ? '' : cString(p, from + size * i, size)));
+  }
+
+  patchNames() { return this.names(GET.PATCH_NAMES, PATCHES, 17, 600); }
+  irNames() { return this.names(GET.IR_NAMES, 50, 32); }
+  namNames() { return this.names(GET.NAM_NAMES, 30, 17); }
+  cloneNames() { return this.names(GET.CLONE_NAMES, 30, 17); }
+  /** No payload: that is the form used on a Stage (the Stomp tools add a page number). */
+  globalPage(n) { return this.get(n << 16); }
+  close() { this.dev.close(); }
+}

@@ -1,0 +1,582 @@
+{
+  "notes": [
+    "Group DRV (cat 3, 39 effects) + MOD (cat 9, 30 effects). Facts from Hotone's effect list, text rewritten.",
+    "basedOn guessed where Hotone names no brand: Yellow Drive = Boss OD-1 (Hotone: 'first overdrive'), Super Drive = Boss SD-1 (asymmetric clipping), Smooth Dist = Boss DS-1 (late-70s distortion loved by modders), Metaland = Boss MT-2, Bass OD = Boss ODB-3 (yellow bass driver), Fryman Dist = Friedman BE-OD, Grand Choruium / Grand Vibrato = Boss CE-1, Bass Chorus = Boss CEB-3, Liquid C = Boss Dimension C DC-2, Pulser = Boss VB-2, Green Phaser = Boss PH-1 (weakest guess), Screamood = modded Tube Screamer (which mod unknown).",
+    "Panama Lead: Hotone cites an amp ('brown sound'), not a pedal, so basedOn null and an original look.",
+    "Hotone originals with an original look: 3D Chorus, Flanger, Bass Flanger, Neg Flanger, Trem Flanger, Vibrato, Vibrato T, Notch Phaser, Pan Phaser, Custom Trem, Solid Steel, Panama Lead, Sweller, Freeze, Feedback, the three stereo tools (rack).",
+    "Colours marked (?) in basedOnLook are from memory and need a check by eye: especially Swarm Drive, Zen Garden, Direct Touch, Amore Eterno, Precise Attack, Magic T, Prince of Drive, Crunchist, Rebel, Pleximaker, Fryman Dist, the Marshall 90s pedals, Behemoth M, Basshammer, Aozora, Liquid Dream, Minivibe, Liquid C, Pulser, Green Phaser, Face Fuzz Ge.",
+    "Liquid C: the real unit has 4 push buttons, not knobs; controls list them as 1-4.",
+    "Grand Choruium and Grand Vibrato share one pic (both are modes of the same unit). No M/S pairs exist in these two categories.",
+    "Review 2026-12-18 (gear-expert pass): basedOn checked against Hotone's list; Green Phaser = Boss PH-1 is consistent with Hotone's '1977, sharp, wide speed range' (PH-1 came out 1977) but still not named by Hotone. Text fixes: Force Drive (OCD HP/LP switch), Amore Eterno (wording), Pleximaker (Vintage/Modern mode). Still uncertain: Screamood (which TS mod), Green Phaser, Face Fuzz silicon vs germanium (Hotone does not say which transistors the plain Face Fuzz uses)."
+  ],
+  "effects": {
+    "Green Drive": {
+      "basedOn": "Ibanez TS808 Tube Screamer",
+      "about": "Warm vintage overdrive with the famous mid hump. Smooth and round, it tightens the low end and pushes an amp into sweet breakup.",
+      "tip": "Low gain and high volume in front of a crunchy amp is the classic use.",
+      "pic": "ts808"
+    },
+    "Green 9": {
+      "basedOn": "Ibanez TS9 Tube Screamer",
+      "about": "The later version of the green screamer. Mid-focused, smooth overdrive that keeps picking detail, with a slightly brighter edge than the 808.",
+      "pic": "ts9"
+    },
+    "Yellow Drive": {
+      "basedOn": "Boss OD-1 OverDrive",
+      "about": "One of the very first compact overdrives. Thick, creamy breakup with good dynamics and no tone knob: only drive and level.",
+      "tip": "Roll back the guitar volume to clean it up.",
+      "pic": "od1"
+    },
+    "Swarm Drive": {
+      "basedOn": "Providence SOV-2 Stampede OD",
+      "about": "Natural overdrive that keeps the character of your guitar. Covers crunchy rhythm parts up to sustained lead lines.",
+      "pic": "sov2"
+    },
+    "Super Drive": {
+      "basedOn": "Boss SD-1 Super OverDrive",
+      "about": "Asymmetric clipping overdrive with a tube-like feel. A bit brighter and edgier than a Tube Screamer, with a wide tone range.",
+      "pic": "sd1"
+    },
+    "Screamood": {
+      "basedOn": "Ibanez Tube Screamer (modded)",
+      "about": "A Tube Screamer style overdrive with a popular modification. Two extra switches, Fat and Air, add low end and top sparkle.",
+      "tip": "Fat on for single coils, Air on for darker humbuckers.",
+      "pic": "screamood"
+    },
+    "Dr. Blues": {
+      "basedOn": "Boss BD-2 Blues Driver",
+      "about": "Open, touch-sensitive blues overdrive, including the sound of a known mod. Goes from light grit to a warm, almost fuzzy distortion. Also works on bass.",
+      "pic": "bd2"
+    },
+    "Force Drive": {
+      "basedOn": "Fulltone OCD",
+      "about": "Strong overdrive that sounds like a cranked vintage amp. Mode switches between the hotter HP voice and the smoother, more vintage LP voice.",
+      "pic": "ocd"
+    },
+    "Tube Clipper": {
+      "basedOn": "B.K. Butler Tube Driver",
+      "about": "Model of a pedal with a real 12AX7 tube inside. Singing, violin-like lead tones with bass and treble controls.",
+      "tip": "Neck pickup and high gain for smooth legato leads.",
+      "pic": "tube_driver"
+    },
+    "Blues Butter": {
+      "basedOn": "Marshall Bluesbreaker",
+      "about": "Low to medium gain British overdrive. Sweet, open crunch for blues; with low gain it works as a clean boost.",
+      "pic": "bluesbreaker"
+    },
+    "Grand Driver": {
+      "basedOn": "Marshall Drive Master",
+      "about": "British amp overdrive in a pedal with a 3-band EQ. Like plugging into a second, crunchy British amp.",
+      "pic": "drivemaster"
+    },
+    "Zen Garden": {
+      "basedOn": "Hermida Zendrive",
+      "about": "Dynamic, touch-sensitive overdrive voiced like an expensive boutique amp. The Voice knob shapes the midrange character.",
+      "pic": "zendrive"
+    },
+    "Direct Touch": {
+      "basedOn": "Barber Direct Drive",
+      "about": "Clear tube-style overdrive where every note stays defined. The Harmonics control adds or removes upper bite.",
+      "pic": "direct_drive"
+    },
+    "Faun Drive": {
+      "basedOn": "Klon Centaur",
+      "about": "Amp-like overdrive with full mids, never harsh or boomy. With gain at minimum it becomes a transparent clean boost.",
+      "tip": "Stack it in front of another drive for extra push.",
+      "pic": "klon"
+    },
+    "Amore Eterno": {
+      "basedOn": "Lovepedal Eternity",
+      "about": "Overdrive derived from the Tube Screamer but more open. Its Glass control (Tone here) lets it work as a drive or as a clean boost.",
+      "pic": "eternity"
+    },
+    "Precise Attack": {
+      "basedOn": "Horizon Devices Precision Drive",
+      "about": "Modern boost and overdrive for tight high-gain metal and extended range guitars. Attack tightens the lows; a built-in gate keeps palm mutes clean.",
+      "tip": "Low gain, high volume into a high-gain amp.",
+      "pic": "precision_drive"
+    },
+    "Magic T": {
+      "basedOn": "Paul Cochrane Timmy (V2)",
+      "about": "Early transparent overdrive. Adds drive while keeping the guitar and amp character; bass and treble act as cut controls.",
+      "pic": "timmy"
+    },
+    "Prince of Drive": {
+      "basedOn": "Analog.Man Prince of Tone",
+      "about": "Transparent overdrive with three modes: boost, overdrive and distortion. HF Trim tames the top end.",
+      "pic": "prince_of_tone"
+    },
+    "Noble Drive": {
+      "basedOn": "Nobels ODR-1",
+      "about": "Natural overdrive popular with session players. The Spectrum knob shifts the tone from warm to bright.",
+      "pic": "odr1"
+    },
+    "Big Pie": {
+      "basedOn": "Electro-Harmonix Big Muff Pi",
+      "about": "Classic 70s fuzz with huge sustain, between fuzz and distortion. The Tone knob goes from smooth and dark to sharp and aggressive.",
+      "pic": "big_muff"
+    },
+    "Face Fuzz": {
+      "basedOn": "Dallas-Arbiter Fuzz Face",
+      "about": "Vintage two-transistor fuzz. Creamy, very dynamic, and cleans up a lot with the guitar volume knob.",
+      "tip": "Place it first in the chain for best cleanup.",
+      "pic": "fuzz_face"
+    },
+    "Face Fuzz Ge": {
+      "basedOn": "Dunlop Fuzz Face (germanium)",
+      "about": "Germanium version of the round fuzz: warmer and softer than silicon, with smooth sustain.",
+      "pic": "fuzz_face_ge"
+    },
+    "Bend Fuzz": {
+      "basedOn": "Sola Sound Tone Bender MkII",
+      "about": "Classic 60s British fuzz with a thick, smooth, singing tone heard on many rock records.",
+      "pic": "tone_bender"
+    },
+    "Plustortion": {
+      "basedOn": "MXR Distortion+",
+      "about": "Small vintage distortion with soft germanium diode clipping. Two knobs; heard on many classic hard rock albums.",
+      "pic": "dist_plus"
+    },
+    "Smooth Dist": {
+      "basedOn": "Boss DS-1 Distortion",
+      "about": "Classic late-70s distortion. Goes from light grit to loud, saturated tones and follows your picking dynamics.",
+      "pic": "ds1"
+    },
+    "Black Tail": {
+      "basedOn": "ProCo RAT2",
+      "about": "Raw distortion from overdrive to thick fuzz-like crunch. The Filter knob cuts highs when turned up.",
+      "tip": "Low gain RAT is a great dirty rhythm sound.",
+      "pic": "rat2"
+    },
+    "Governor": {
+      "basedOn": "Marshall Guv'Nor",
+      "about": "British stack distortion in a pedal, like a Marshall at full volume, with a 3-band EQ.",
+      "pic": "guvnor"
+    },
+    "Shredder": {
+      "basedOn": "Marshall Shred Master",
+      "about": "High-gain distortion from the early 90s. The Contour knob scoops or boosts the mids for walls of distortion.",
+      "pic": "shredmaster"
+    },
+    "Crunchist": {
+      "basedOn": "MI Audio Crunch Box",
+      "about": "High-gain British amp crunch in a simple three-knob pedal.",
+      "pic": "crunch_box"
+    },
+    "Metaland": {
+      "basedOn": "Boss MT-2 Metal Zone",
+      "about": "Very heavy metal distortion with a strong EQ, including a sweepable mid. Thick lows, cutting highs.",
+      "tip": "Go easy on Middle and Gain to avoid a fizzy sound.",
+      "pic": "mt2"
+    },
+    "Rebel": {
+      "basedOn": "Suhr Riot",
+      "about": "High-gain distortion that stays touch-sensitive. A mode switch changes the clipping for tighter or looser riffs.",
+      "pic": "riot"
+    },
+    "Pleximaker": {
+      "basedOn": "Wampler Plextortion",
+      "about": "Hot-rodded British lead amp tones in a pedal, with a 3-band EQ and a Vintage/Modern mode switch.",
+      "pic": "plextortion"
+    },
+    "Panama Lead": {
+      "basedOn": null,
+      "about": "Distortion inspired by the famous 'brown sound' amps of 80s hard rock. Tight switch firms up the low end.",
+      "pic": "panama_lead"
+    },
+    "Fryman Dist": {
+      "basedOn": "Friedman BE-OD",
+      "about": "Boutique British-style high-gain distortion. Bass, treble, presence and a Tight control for a modern, focused low end.",
+      "pic": "be_od"
+    },
+    "Solid Steel": {
+      "basedOn": null,
+      "about": "Bass drive with three voicings selected by Mode. Blend mixes in the clean signal to keep the low end solid.",
+      "pic": "solid_steel"
+    },
+    "Bass OD": {
+      "basedOn": "Boss ODB-3 Bass OverDrive",
+      "about": "Versatile bass overdrive with clean blend and 2-band EQ, from light growl to heavy drive.",
+      "pic": "odb3"
+    },
+    "Behemoth M": {
+      "basedOn": "Darkglass Microtubes B7K",
+      "about": "Bass preamp and overdrive for modern aggressive bass. Keeps clarity at high gain; 4-band EQ plus Attack for pick definition.",
+      "tip": "Use Blend to keep the clean low end under the drive.",
+      "pic": "b7k"
+    },
+    "Basshammer": {
+      "basedOn": "Aguilar Tone Hammer",
+      "about": "Bass preamp with a sweepable mid. Clean tone shaping with an extra drive stage when needed.",
+      "pic": "tone_hammer"
+    },
+    "Bass Grinder HQ": {
+      "basedOn": "Tech 21 SansAmp Bass Driver DI",
+      "about": "High-quality model of a classic bass preamp. Wide dynamic range, from punchy clean to heavy distortion.",
+      "pic": "sansamp_bddi"
+    },
+    "Aozora Chorus": {
+      "basedOn": "Arion SCH-1 Stereo Chorus",
+      "about": "Classic 80s stereo chorus. From light shimmer to deep, rotary-like swirl. Mono in, stereo out.",
+      "tip": "Turn Sync on to follow tap tempo.",
+      "pic": "sch1"
+    },
+    "Grand Choruium": {
+      "basedOn": "Boss CE-1 Chorus Ensemble",
+      "about": "Chorus mode of a big 70s chorus unit. Warm, wide, dreamy analog chorus. Mono in, stereo out.",
+      "pic": "ce1"
+    },
+    "Grand Vibrato": {
+      "basedOn": "Boss CE-1 Chorus Ensemble",
+      "about": "Vibrato mode of the same 70s chorus unit: pure pitch wobble with warm analog character. Mono in, stereo out.",
+      "pic": "ce1"
+    },
+    "Liquid C": {
+      "basedOn": "Boss Dimension C DC-2",
+      "about": "Four preset modes of subtle stereo widening rather than an obvious chorus. Adds space without a clear wobble. Mono in, stereo out.",
+      "tip": "Great on clean parts and as a stereo widener.",
+      "pic": "dc2"
+    },
+    "Bass Chorus": {
+      "basedOn": "Boss CEB-3 Bass Chorus",
+      "about": "Vintage-voiced chorus tuned for bass, with its own effect level control. Mono in, stereo out.",
+      "pic": "ceb3"
+    },
+    "Liquid Dream": {
+      "basedOn": "Voodoo Lab Analog Chorus",
+      "about": "Warm, organic analog chorus. Two controls cover subtle doubling up to a rich, rotating sound. Mono in, stereo out.",
+      "pic": "vl_analog_chorus"
+    },
+    "3D Chorus": {
+      "basedOn": null,
+      "about": "Chorus with separate depth for left, centre and right, plus a filter. Very wide on a stereo rig. Mono in, stereo out.",
+      "pic": "chorus_3d"
+    },
+    "Flanger": {
+      "basedOn": null,
+      "about": "Classic flanger in the style of the old two-tape-machine trick. Pre Delay and Feedback set the jet sweep. Mono in, stereo out.",
+      "pic": "flanger"
+    },
+    "Bass Flanger": {
+      "basedOn": null,
+      "about": "Classic flanger voiced for bass, keeping the low end solid under the sweep. Mono in, stereo out.",
+      "pic": "bass_flanger"
+    },
+    "Neg Flanger": {
+      "basedOn": null,
+      "about": "Flanger with negative feedback: a hollow, underwater kind of sweep. Mono in, stereo out.",
+      "pic": "neg_flanger"
+    },
+    "Trem Flanger": {
+      "basedOn": null,
+      "about": "Flanger and tremolo in one block, each with its own depth, rate and sync. Mono in, stereo out.",
+      "pic": "trem_flanger"
+    },
+    "Pulser": {
+      "basedOn": "Boss VB-2 Vibrato",
+      "about": "Model of a rare analog vibrato pedal. Warm pitch modulation from a light shimmer to a strong wobble. Mono in, stereo out.",
+      "pic": "vb2"
+    },
+    "Vibrato": {
+      "basedOn": null,
+      "about": "Plain pitch vibrato with a wide range: Depth sets how far the pitch moves, Rate how fast. Mono in, stereo out.",
+      "pic": "vibrato"
+    },
+    "Vibrato T": {
+      "basedOn": null,
+      "about": "Touch-sensitive vibrato: the harder you play, the deeper the pitch modulation. Sens sets the response. Mono in, stereo out.",
+      "pic": "vibrato_t"
+    },
+    "90 Phaser": {
+      "basedOn": "MXR Phase 90",
+      "about": "The classic one-knob orange phaser from 1974. Warm, rich swoosh that fits almost anything. Mono in, stereo out.",
+      "tip": "Slow speed for chords, faster for funky rhythm.",
+      "pic": "phase90"
+    },
+    "Green Phaser": {
+      "basedOn": "Boss PH-1 Phaser",
+      "about": "Late-70s phaser with a sharp, clear sweep and a wide speed range. Mono in, stereo out.",
+      "pic": "ph1"
+    },
+    "Stone Phaser": {
+      "basedOn": "Electro-Harmonix Small Stone",
+      "about": "Vintage 70s analog phaser heard on many rock records. The Color switch makes the sweep stronger and more vocal. Mono in, stereo out.",
+      "pic": "small_stone"
+    },
+    "Notch Phaser": {
+      "basedOn": null,
+      "about": "Phaser with three adjustable notches, so you can shape it from vintage and warm to modern and sharp. Mono in, stereo out.",
+      "pic": "notch_phaser"
+    },
+    "Pan Phaser": {
+      "basedOn": null,
+      "about": "Phaser plus auto-pan, each with its own depth, rate and sync. Bright phasing moving across the stereo field. Mono in, stereo out.",
+      "pic": "pan_phaser"
+    },
+    "Minivibe": {
+      "basedOn": "Voodoo Lab Micro Vibe",
+      "about": "Compact take on the 60s photocell vibe. Throbbing, rotary-like pulse for psychedelic parts. Mono in, stereo out.",
+      "pic": "micro_vibe"
+    },
+    "Revolver": {
+      "basedOn": "Shin-ei Uni-Vibe",
+      "about": "The original 60s vibe, meant to copy a rotary speaker but loved for its own throbbing sound. Mode picks chorus or vibrato. Mono in, stereo out.",
+      "tip": "Chorus mode with slow rate is the classic sound.",
+      "pic": "univibe"
+    },
+    "Helicopter": {
+      "basedOn": "Demeter TRM-1 Tremulator",
+      "about": "Deep optical tremolo like the one in vintage amps, but with more speed and depth range. Mono in, stereo out.",
+      "pic": "trm1"
+    },
+    "Custom Trem": {
+      "basedOn": null,
+      "about": "Flexible tremolo with four waveforms. Shape, Bias and Color tune the pulse from soft amp throb to hard chop. Mono in, stereo out.",
+      "pic": "custom_trem"
+    },
+    "Rotary": {
+      "basedOn": "Leslie rotary speaker",
+      "about": "Rotating speaker cabinet with separate horn and bass rotor speeds and intensities, balance, pan and tone. Mono in, stereo out.",
+      "tip": "Assign a footswitch to change speeds like a real slow/fast switch.",
+      "pic": "rotary"
+    },
+    "Classic Stereolizer": {
+      "basedOn": null,
+      "about": "Stereo widener using the precedence effect: one side is delayed slightly so the sound spreads. Stereo in and out.",
+      "pic": "stereolizer_classic"
+    },
+    "Modern Stereolizer": {
+      "basedOn": null,
+      "about": "Modern stereo widener without the phasing problems of delay tricks. Low and high cut keep the extremes centred. Stereo in and out.",
+      "tip": "Use on a full stereo signal, not on one side of a stereo block.",
+      "pic": "stereolizer_modern"
+    },
+    "Stereo Expander": {
+      "basedOn": null,
+      "about": "Widens the stereo image of what comes before it. Best placed after stereo delays and reverbs. Stereo in and out.",
+      "pic": "stereo_expander"
+    },
+    "Sweller": {
+      "basedOn": null,
+      "about": "Automatic volume swell that removes the pick attack for violin-like notes. Attack and Curve set how the sound fades in.",
+      "pic": "sweller"
+    },
+    "Freeze": {
+      "basedOn": null,
+      "about": "Holds the sound playing at the moment you activate it, for an endless drone. Can be latching or momentary on a footswitch.",
+      "tip": "Freeze a chord, then solo over it.",
+      "pic": "freeze"
+    },
+    "Feedback": {
+      "basedOn": null,
+      "about": "Simulates controlled amp feedback and howl on held notes. Trigger it from a footswitch, latching or momentary.",
+      "pic": "feedback"
+    }
+  },
+  "pics": {
+    "ts808": { "enclosure": "standard", "color": "#3E8E4C", "finish": "gloss", "ink": "#F4F1E4", "knob": "classic", "knobColor": "#111111",
+      "controls": ["OVERDRIVE", "TONE", "LEVEL"], "accent": {"kind": "plate", "color": "#1B1B1B"}, "footswitches": 1, "led": "red",
+      "name": "Green Drive", "basedOnLook": "Ibanez TS808, green box, cream print, 3 black knobs, wide rectangular footswitch" },
+    "ts9": { "enclosure": "standard", "color": "#2F9A4E", "finish": "gloss", "ink": "#F4F4F4", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DRIVE", "TONE", "LEVEL"], "accent": {"kind": "band", "color": "#1B1B1B"}, "footswitches": 1, "led": "red",
+      "name": "Green 9", "basedOnLook": "Ibanez TS9, green box, white print, black label band, 3 black knobs, wide footswitch" },
+    "od1": { "enclosure": "boss", "color": "#F2C81B", "finish": "gloss", "ink": "#111111", "knob": "boss", "knobColor": "#111111",
+      "controls": ["LEVEL", "OVER DRIVE"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Yellow Drive", "basedOnLook": "Boss OD-1, yellow compact, black label panel, 2 knobs" },
+    "sov2": { "enclosure": "standard", "color": "#2C3B2E", "finish": "matte", "ink": "#E8D9A8", "knob": "classic", "knobColor": "#1A1A1A",
+      "controls": ["GAIN", "TONE", "VOLUME"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "green",
+      "name": "Swarm Drive", "basedOnLook": "Providence SOV-2 Stampede OD (?), dark green box, cream print, 3 knobs" },
+    "sd1": { "enclosure": "boss", "color": "#F5D21C", "finish": "gloss", "ink": "#111111", "knob": "boss", "knobColor": "#111111",
+      "controls": ["LEVEL", "TONE", "DRIVE"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Super Drive", "basedOnLook": "Boss SD-1, yellow compact, black label panel, 3 knobs" },
+    "screamood": { "enclosure": "standard", "color": "#3A8A48", "finish": "gloss", "ink": "#F4F1E4", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["DRIVE", "TONE", "LEVEL", "FAT", "AIR"], "accent": {"kind": "stripe", "color": "#D4AF37"}, "footswitches": 1, "led": "blue",
+      "name": "Screamood", "basedOnLook": "modded Tube Screamer (?), green box with a gold stripe, 3 knobs and 2 toggle switches (FAT, AIR), blue LED" },
+    "bd2": { "enclosure": "boss", "color": "#2C6FC4", "finish": "gloss", "ink": "#FFFFFF", "knob": "boss", "knobColor": "#111111",
+      "controls": ["LEVEL", "TONE", "GAIN"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Dr. Blues", "basedOnLook": "Boss BD-2, blue compact, black label panel, 3 knobs" },
+    "ocd": { "enclosure": "standard", "color": "#EDE6D3", "finish": "gloss", "ink": "#151515", "knob": "classic", "knobColor": "#151515",
+      "controls": ["VOLUME", "DRIVE", "TONE", "HP/LP"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Force Drive", "basedOnLook": "Fulltone OCD, cream/off-white box, black print, 3 black knobs + HP/LP toggle" },
+    "tube_driver": { "enclosure": "large", "color": "#1E1E1E", "finish": "wrinkle", "ink": "#E6E6E6", "knob": "chrome", "knobColor": "#BFBFBF",
+      "controls": ["OUT LEVEL", "HI", "LO", "TUBE DRIVE"], "accent": {"kind": "plate", "color": "#B8B8B8"}, "footswitches": 1, "led": "red",
+      "name": "Tube Clipper", "basedOnLook": "B.K. Butler / Chandler Tube Driver (?), wide black box, silver plate, 4 knobs" },
+    "bluesbreaker": { "enclosure": "wedge", "color": "#2F5FA8", "finish": "gloss", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["VOLUME", "TONE", "GAIN"], "accent": {"kind": "plate", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Blues Butter", "basedOnLook": "Marshall Bluesbreaker (90s), blue sloped cast box (?), black footswitch pad, 3 knobs" },
+    "drivemaster": { "enclosure": "wedge", "color": "#C8A24A", "finish": "gloss", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["LEVEL", "GAIN", "BASS", "MIDDLE", "TREBLE"], "accent": {"kind": "plate", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Grand Driver", "basedOnLook": "Marshall Drive Master (90s), sloped cast box, colour unsure (?) gold/tan, black footswitch pad, 5 knobs" },
+    "zendrive": { "enclosure": "standard", "color": "#1C1C1C", "finish": "matte", "ink": "#E8E0C8", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["VOLUME", "TONE", "VOICE", "GAIN"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Zen Garden", "basedOnLook": "Hermida Zendrive (?), black box, light print, 4 knobs" },
+    "direct_drive": { "enclosure": "compact", "color": "#6B4A2E", "finish": "hammered", "ink": "#F0E6D0", "knob": "classic", "knobColor": "#111111",
+      "controls": ["GAIN", "TONE", "LEVEL"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Direct Touch", "basedOnLook": "Barber Direct Drive (?), small brown box, 3 knobs (Harmonics is internal on the real unit)" },
+    "klon": { "enclosure": "standard", "color": "#C9A646", "finish": "brushed", "ink": "#1A1A1A", "knob": "classic", "knobColor": "#1A1A1A",
+      "controls": ["GAIN", "TREBLE", "OUTPUT"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Faun Drive", "basedOnLook": "Klon Centaur, gold box, black print, 3 black knobs (no centaur drawing)" },
+    "eternity": { "enclosure": "compact", "color": "#F2F2EE", "finish": "gloss", "ink": "#B02030", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DRIVE", "GLASS", "VOLUME"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Amore Eterno", "basedOnLook": "Lovepedal Eternity (?), small white box, red print, 3 knobs" },
+    "precision_drive": { "enclosure": "standard", "color": "#161616", "finish": "matte", "ink": "#FFFFFF", "knob": "classic", "knobColor": "#2A2A2A",
+      "controls": ["VOLUME", "ATTACK", "BRIGHT", "DRIVE", "GATE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "blue",
+      "name": "Precise Attack", "basedOnLook": "Horizon Devices Precision Drive (?), matte black box, white print, 4 knobs + small gate knob" },
+    "timmy": { "enclosure": "standard", "color": "#7FB2D9", "finish": "gloss", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["VOLUME", "BASS", "TREBLE", "GAIN"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Magic T", "basedOnLook": "Paul Cochrane Timmy (?), light blue box, 4 small knobs + clipping toggle" },
+    "prince_of_tone": { "enclosure": "compact", "color": "#7A2F8C", "finish": "gloss", "ink": "#F2E6A0", "knob": "chicken", "knobColor": "#111111",
+      "controls": ["VOL", "TONE", "DRIVE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Prince of Drive", "basedOnLook": "Analog.Man Prince of Tone (?), small purple box, 3 knobs + 3-way mode toggle" },
+    "odr1": { "enclosure": "standard", "color": "#4F8F3A", "finish": "gloss", "ink": "#FFFFFF", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DRIVE", "SPECTRUM", "LEVEL"], "accent": {"kind": "band", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Noble Drive", "basedOnLook": "Nobels ODR-1, green box, white print, 3 black knobs" },
+    "big_muff": { "enclosure": "large", "color": "#C9CBCD", "finish": "brushed", "ink": "#C0262D", "knob": "classic", "knobColor": "#111111",
+      "controls": ["VOLUME", "TONE", "SUSTAIN"], "accent": {"kind": "panel", "color": "#151515"}, "footswitches": 1, "led": "red",
+      "name": "Big Pie", "basedOnLook": "Big Muff Pi (NYC), wide silver box, red and black print, 3 black knobs" },
+    "fuzz_face": { "enclosure": "round", "color": "#C2232B", "finish": "hammered", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["VOLUME", "FUZZ"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "none",
+      "name": "Face Fuzz", "basedOnLook": "Dallas-Arbiter Fuzz Face, round red housing, 2 black knobs, no LED" },
+    "fuzz_face_ge": { "enclosure": "round", "color": "#8D9196", "finish": "hammered", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["VOLUME", "FUZZ"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Face Fuzz Ge", "basedOnLook": "Dunlop Fuzz Face germanium reissue (?), round grey housing, 2 knobs" },
+    "tone_bender": { "enclosure": "wedge", "color": "#7E8288", "finish": "hammered", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["ATTACK", "LEVEL"], "accent": {"kind": "plate", "color": "#D8D8D8"}, "footswitches": 1, "led": "none",
+      "name": "Bend Fuzz", "basedOnLook": "Sola Sound Tone Bender MkII, grey hammertone sloped box, 2 knobs, no LED" },
+    "dist_plus": { "enclosure": "mxr", "color": "#F3D31F", "finish": "gloss", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["OUTPUT", "DISTORTION"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Plustortion", "basedOnLook": "MXR Distortion+, small yellow box, black print, 2 knobs" },
+    "ds1": { "enclosure": "boss", "color": "#F07A1A", "finish": "gloss", "ink": "#111111", "knob": "boss", "knobColor": "#111111",
+      "controls": ["LEVEL", "TONE", "DIST"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Smooth Dist", "basedOnLook": "Boss DS-1, orange compact, black label panel, 3 knobs" },
+    "rat2": { "enclosure": "standard", "color": "#1A1A1A", "finish": "wrinkle", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DISTORTION", "FILTER", "VOLUME"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Black Tail", "basedOnLook": "ProCo RAT2, black wrinkle box, white print, 3 knobs" },
+    "guvnor": { "enclosure": "wedge", "color": "#1C1C1C", "finish": "gloss", "ink": "#D4B26A", "knob": "classic", "knobColor": "#111111",
+      "controls": ["LEVEL", "GAIN", "BASS", "MIDDLE", "TREBLE"], "accent": {"kind": "plate", "color": "#2A2A2A"}, "footswitches": 1, "led": "red",
+      "name": "Governor", "basedOnLook": "Marshall Guv'Nor (90s), black sloped cast box, gold print (?), 5 knobs" },
+    "shredmaster": { "enclosure": "wedge", "color": "#2B2B2E", "finish": "gloss", "ink": "#E8E8E8", "knob": "classic", "knobColor": "#111111",
+      "controls": ["GAIN", "BASS", "CONTOUR", "TREBLE", "VOLUME"], "accent": {"kind": "plate", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Shredder", "basedOnLook": "Marshall Shred Master (90s), dark grey/black sloped cast box (?), 5 knobs" },
+    "crunch_box": { "enclosure": "compact", "color": "#A8201E", "finish": "gloss", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["GAIN", "TONE", "VOLUME"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Crunchist", "basedOnLook": "MI Audio Crunch Box (?), small red box, white print, 3 knobs" },
+    "mt2": { "enclosure": "boss", "color": "#2A2A2C", "finish": "gloss", "ink": "#E8E8E8", "knob": "boss", "knobColor": "#111111",
+      "controls": ["LEVEL", "HIGH", "LOW", "DIST", "MIDDLE", "MID FREQ"], "accent": {"kind": "panel", "color": "#111111"}, "footswitches": 1, "led": "red",
+      "name": "Metaland", "basedOnLook": "Boss MT-2, dark grey compact, 2 dual concentric knobs (6 controls), orange-ish accents" },
+    "riot": { "enclosure": "standard", "color": "#8E9196", "finish": "brushed", "ink": "#B01E1E", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DIST", "TONE", "LEVEL", "VOICE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Rebel", "basedOnLook": "Suhr Riot (?), grey metal box, red print, 3 knobs + 3-way voice switch" },
+    "plextortion": { "enclosure": "standard", "color": "#7E1F1F", "finish": "gloss", "ink": "#F0E6C8", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["VOLUME", "GAIN", "BASS", "MIDS", "TREBLE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "blue",
+      "name": "Pleximaker", "basedOnLook": "Wampler Plextortion (?), dark red box, cream print, 5 knobs + mode toggle" },
+    "panama_lead": { "enclosure": "standard", "color": "#6B3A1E", "finish": "sparkle", "ink": "#F2E2B8", "knob": "chicken", "knobColor": "#F0EAD8",
+      "controls": ["GAIN", "TONE", "VOLUME", "TIGHT"], "accent": {"kind": "stripe", "color": "#E2B13C"}, "footswitches": 1, "led": "red",
+      "name": "Panama Lead", "basedOnLook": "Hotone original: brown sparkle box with gold stripe (nod to 'brown sound'), cream chicken-head knobs" },
+    "be_od": { "enclosure": "standard", "color": "#141414", "finish": "matte", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#2A2A2A",
+      "controls": ["VOLUME", "GAIN", "BASS", "TREBLE", "PRES", "TIGHT"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Fryman Dist", "basedOnLook": "Friedman BE-OD (?), black box, white print, 4 knobs + 2 small knobs" },
+    "solid_steel": { "enclosure": "large", "color": "#4A4F55", "finish": "brushed", "ink": "#F5A623", "knob": "big_skirt", "knobColor": "#1A1A1A",
+      "controls": ["GAIN", "TONE", "VOLUME", "MODE", "BLEND"], "accent": {"kind": "band", "color": "#F5A623"}, "footswitches": 1, "led": "green",
+      "name": "Solid Steel", "basedOnLook": "Hotone original bass drive: wide steel-grey brushed box, orange band and print, skirted knobs" },
+    "odb3": { "enclosure": "boss", "color": "#F2C11C", "finish": "gloss", "ink": "#111111", "knob": "boss", "knobColor": "#111111",
+      "controls": ["LEVEL", "BALANCE", "GAIN", "BASS", "TREBLE"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Bass OD", "basedOnLook": "Boss ODB-3, yellow compact, black panel, 2 dual knobs + 1 knob" },
+    "b7k": { "enclosure": "large", "color": "#B9BCC0", "finish": "brushed", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["LEVEL", "BLEND", "DRIVE", "LO MIDS", "HI MIDS", "TREBLE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "blue",
+      "name": "Behemoth M", "basedOnLook": "Darkglass Microtubes B7K (?), wide brushed aluminium box, black print, 6 knobs + switches" },
+    "tone_hammer": { "enclosure": "large", "color": "#2A2A2A", "finish": "matte", "ink": "#E8E8E8", "knob": "chrome", "knobColor": "#C0C0C0",
+      "controls": ["MASTER", "TREBLE", "MID", "FREQ", "BASS", "GAIN"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "blue",
+      "name": "Basshammer", "basedOnLook": "Aguilar Tone Hammer pedal (?), black box, white print, 6 knobs" },
+    "sansamp_bddi": { "enclosure": "large", "color": "#C4C7CA", "finish": "brushed", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["LEVEL", "BLEND", "TREBLE", "BASS", "DRIVE", "PRESENCE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Bass Grinder HQ", "basedOnLook": "Tech 21 SansAmp Bass Driver DI (?), wide brushed steel box, black print, 6 small knobs" },
+    "sch1": { "enclosure": "compact", "color": "#4BA3D6", "finish": "gloss", "ink": "#FFFFFF", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DEPTH", "RATE", "TONE"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Aozora Chorus", "basedOnLook": "Arion SCH-1, small light blue plastic housing (?), 3 small knobs" },
+    "ce1": { "enclosure": "large", "color": "#2F3F5A", "finish": "hammered", "ink": "#E8E8E8", "knob": "boss", "knobColor": "#111111",
+      "controls": ["LEVEL", "INTENSITY", "DEPTH", "RATE"], "accent": {"kind": "plate", "color": "#B8B8B8"}, "footswitches": 2, "led": "red",
+      "name": "Grand Choruium", "basedOnLook": "Boss CE-1 Chorus Ensemble, big floor box, dark blue-grey (?), silver plate, 4 knobs, 2 footswitches" },
+    "dc2": { "enclosure": "boss", "color": "#9EB7C9", "finish": "gloss", "ink": "#111111", "knob": "boss", "knobColor": "#111111",
+      "controls": ["1", "2", "3", "4"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Liquid C", "basedOnLook": "Boss Dimension C DC-2, pale blue-grey compact (?), 4 push buttons instead of knobs" },
+    "ceb3": { "enclosure": "boss", "color": "#55B7C9", "finish": "gloss", "ink": "#111111", "knob": "boss", "knobColor": "#111111",
+      "controls": ["E.LEVEL", "RATE", "DEPTH"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Bass Chorus", "basedOnLook": "Boss CEB-3, light blue/aqua compact, black panel, knobs" },
+    "vl_analog_chorus": { "enclosure": "standard", "color": "#3A2E6E", "finish": "gloss", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DEPTH", "RATE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Liquid Dream", "basedOnLook": "Voodoo Lab Analog Chorus (?), dark purple box, white print, 2 knobs" },
+    "chorus_3d": { "enclosure": "large", "color": "#1F6F8B", "finish": "metallic", "ink": "#E8F6FA", "knob": "chrome", "knobColor": "#CFD8DC",
+      "controls": ["MIX", "RATE", "FILTER", "DEPTH L", "DEPTH C", "DEPTH R"], "accent": {"kind": "stripe", "color": "#7FDBFF"}, "footswitches": 1, "led": "blue",
+      "name": "3D Chorus", "basedOnLook": "Hotone original: wide metallic teal box, light cyan stripe, 6 chrome knobs" },
+    "flanger": { "enclosure": "standard", "color": "#6A2C91", "finish": "metallic", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DEPTH", "RATE", "PRE DELAY", "FEEDBACK"], "accent": {"kind": "band", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Flanger", "basedOnLook": "Hotone original: metallic purple box, black band, 4 knobs" },
+    "bass_flanger": { "enclosure": "standard", "color": "#3C2A6B", "finish": "matte", "ink": "#E0D8F5", "knob": "big_skirt", "knobColor": "#1A1A1A",
+      "controls": ["DEPTH", "RATE", "PRE DELAY", "FEEDBACK"], "accent": {"kind": "stripe", "color": "#F5A623"}, "footswitches": 1, "led": "red",
+      "name": "Bass Flanger", "basedOnLook": "Hotone original: dark indigo matte box, orange stripe, 4 skirted knobs" },
+    "neg_flanger": { "enclosure": "standard", "color": "#14304A", "finish": "metallic", "ink": "#9FE0F0", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["DEPTH", "RATE", "PRE DELAY", "FEEDBACK"], "accent": {"kind": "band", "color": "#0B1A28"}, "footswitches": 1, "led": "blue",
+      "name": "Neg Flanger", "basedOnLook": "Hotone original: deep sea blue metallic box, aqua print, 4 chrome knobs" },
+    "trem_flanger": { "enclosure": "large", "color": "#5A2D82", "finish": "metallic", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["FLG DEPTH", "FLG RATE", "FEEDBACK", "TRM DEPTH", "TRM RATE"], "accent": {"kind": "panel", "color": "#2A8A5E"}, "footswitches": 1, "led": "red",
+      "name": "Trem Flanger", "basedOnLook": "Hotone original: wide purple box, green panel for the tremolo half, 5 knobs" },
+    "vb2": { "enclosure": "boss", "color": "#4C5FA8", "finish": "gloss", "ink": "#FFFFFF", "knob": "boss", "knobColor": "#111111",
+      "controls": ["RATE", "DEPTH"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Pulser", "basedOnLook": "Boss VB-2 Vibrato (?), blue/violet compact, black panel, knobs" },
+    "vibrato": { "enclosure": "standard", "color": "#2E7D7A", "finish": "gloss", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DEPTH", "RATE", "OUTPUT"], "accent": {"kind": "stripe", "color": "#F2F2F2"}, "footswitches": 1, "led": "red",
+      "name": "Vibrato", "basedOnLook": "Hotone original: teal box, white wavy stripe, 3 knobs" },
+    "vibrato_t": { "enclosure": "standard", "color": "#1F5452", "finish": "metallic", "ink": "#F5D76E", "knob": "classic", "knobColor": "#111111",
+      "controls": ["SENS", "RATE", "OUTPUT"], "accent": {"kind": "stripe", "color": "#F5D76E"}, "footswitches": 1, "led": "green",
+      "name": "Vibrato T", "basedOnLook": "Hotone original: dark teal metallic box, yellow stripe, 3 knobs" },
+    "phase90": { "enclosure": "mxr", "color": "#F06A1D", "finish": "gloss", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["SPEED"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "90 Phaser", "basedOnLook": "MXR Phase 90, small orange box, black print, 1 knob" },
+    "ph1": { "enclosure": "boss", "color": "#2E9A5A", "finish": "gloss", "ink": "#111111", "knob": "boss", "knobColor": "#111111",
+      "controls": ["DEPTH", "RATE"], "accent": {"kind": "panel", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Green Phaser", "basedOnLook": "Boss PH-1 Phaser (?), green compact, black panel, 2 knobs" },
+    "small_stone": { "enclosure": "standard", "color": "#C7C9CC", "finish": "brushed", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["RATE", "COLOR"], "accent": {"kind": "panel", "color": "#D02A2A"}, "footswitches": 1, "led": "red",
+      "name": "Stone Phaser", "basedOnLook": "Electro-Harmonix Small Stone, silver box, black and red print, 1 knob + COLOR switch" },
+    "notch_phaser": { "enclosure": "large", "color": "#B4532A", "finish": "metallic", "ink": "#FFF3E0", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["DEPTH", "RATE", "LEVEL", "NOTCH 1", "NOTCH 2", "NOTCH 3"], "accent": {"kind": "band", "color": "#2A1A12"}, "footswitches": 1, "led": "red",
+      "name": "Notch Phaser", "basedOnLook": "Hotone original: wide copper metallic box, dark band, 6 chrome knobs" },
+    "pan_phaser": { "enclosure": "large", "color": "#D97B1F", "finish": "gloss", "ink": "#111111", "knob": "classic", "knobColor": "#111111",
+      "controls": ["PHASER DEPTH", "PHASER RATE", "PAN DEPTH", "PAN RATE"], "accent": {"kind": "panel", "color": "#2B4C7E"}, "footswitches": 1, "led": "red",
+      "name": "Pan Phaser", "basedOnLook": "Hotone original: wide orange box, blue panel for the pan half, 4 knobs" },
+    "micro_vibe": { "enclosure": "standard", "color": "#2E6B3A", "finish": "gloss", "ink": "#F2F2F2", "knob": "classic", "knobColor": "#111111",
+      "controls": ["INTENSITY", "SPEED"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Minivibe", "basedOnLook": "Voodoo Lab Micro Vibe (?), green box, white print, 2 knobs" },
+    "univibe": { "enclosure": "large", "color": "#2B2B2B", "finish": "wrinkle", "ink": "#E8E8E8", "knob": "big_skirt", "knobColor": "#1A1A1A",
+      "controls": ["INTENSITY", "VOLUME", "CHORUS/VIBRATO", "SPEED"], "accent": {"kind": "plate", "color": "#B8B8B8"}, "footswitches": 1, "led": "red",
+      "name": "Revolver", "basedOnLook": "Shin-ei Uni-Vibe, large black/grey console box, silver plate, big skirted knobs, chorus/vibrato switch (speed treadle not shown)" },
+    "trm1": { "enclosure": "compact", "color": "#BFC3C7", "finish": "brushed", "ink": "#1A3A7A", "knob": "classic", "knobColor": "#111111",
+      "controls": ["DEPTH", "SPEED"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 1, "led": "red",
+      "name": "Helicopter", "basedOnLook": "Demeter TRM-1 Tremulator (?), small plain silver box, blue print, 2 knobs" },
+    "custom_trem": { "enclosure": "large", "color": "#8C1C3A", "finish": "sparkle", "ink": "#F7E7C6", "knob": "chicken", "knobColor": "#F0EAD8",
+      "controls": ["DEPTH", "RATE", "VOLUME", "COLOR", "SHAPE", "BIAS"], "accent": {"kind": "stripe", "color": "#D4AF37"}, "footswitches": 1, "led": "red",
+      "name": "Custom Trem", "basedOnLook": "Hotone original: wide burgundy sparkle box, gold stripe, 6 cream chicken-head knobs" },
+    "rotary": { "enclosure": "rotary", "color": "#5A3620", "finish": "gloss", "ink": "#E8D9B8", "knob": "classic", "knobColor": "#111111",
+      "controls": ["MIX", "BASS SPEED", "HORN SPEED", "BALANCE", "PAN", "TONE"], "accent": {"kind": "none", "color": "#000000"}, "footswitches": 0, "led": "none",
+      "name": "Rotary", "basedOnLook": "Leslie 122-style rotary cabinet, dark walnut wood, louvred grilles, no logo" },
+    "stereolizer_classic": { "enclosure": "rack", "color": "#2A2D33", "finish": "brushed", "ink": "#E8E8E8", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["WIDTH", "PHASE REVERSE", "LEVEL L", "LEVEL R", "OUTPUT"], "accent": {"kind": "plate", "color": "#4A90D9"}, "footswitches": 0, "led": "green",
+      "name": "Classic Stereolizer", "basedOnLook": "Hotone original: 1U dark grey studio unit, blue name plate, 5 chrome knobs" },
+    "stereolizer_modern": { "enclosure": "rack", "color": "#D8DADD", "finish": "brushed", "ink": "#111111", "knob": "classic", "knobColor": "#1A1A1A",
+      "controls": ["WIDTH", "DEPTH", "LOW CUT", "HIGH CUT", "OUTPUT"], "accent": {"kind": "plate", "color": "#4A90D9"}, "footswitches": 0, "led": "blue",
+      "name": "Modern Stereolizer", "basedOnLook": "Hotone original: 1U silver studio unit, blue name plate, 5 black knobs" },
+    "stereo_expander": { "enclosure": "rack", "color": "#1A1A1A", "finish": "matte", "ink": "#7FDBFF", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["GAIN", "WIDTH"], "accent": {"kind": "stripe", "color": "#7FDBFF"}, "footswitches": 0, "led": "blue",
+      "name": "Stereo Expander", "basedOnLook": "Hotone original: 1U black studio unit, cyan stripe, 2 chrome knobs" },
+    "sweller": { "enclosure": "compact", "color": "#E8E2D0", "finish": "gloss", "ink": "#3A2A5A", "knob": "classic", "knobColor": "#3A2A5A",
+      "controls": ["ATTACK", "CURVE"], "accent": {"kind": "stripe", "color": "#8E6BBF"}, "footswitches": 1, "led": "blue",
+      "name": "Sweller", "basedOnLook": "Hotone original: small ivory box, violet stripe, 2 knobs" },
+    "freeze": { "enclosure": "standard", "color": "#D9EEF7", "finish": "gloss", "ink": "#1A4A6A", "knob": "chrome", "knobColor": "#C8C8C8",
+      "controls": ["VOLUME", "ATTACK", "RELEASE"], "accent": {"kind": "band", "color": "#5BB8E0"}, "footswitches": 1, "led": "blue",
+      "name": "Freeze", "basedOnLook": "Hotone original: ice-white box, light blue band, 3 chrome knobs" },
+    "feedback": { "enclosure": "standard", "color": "#B8261E", "finish": "hammered", "ink": "#FFE9A8", "knob": "classic", "knobColor": "#111111",
+      "controls": ["VOLUME", "ATTACK", "TYPE", "DRY"], "accent": {"kind": "band", "color": "#1A1A1A"}, "footswitches": 1, "led": "red",
+      "name": "Feedback", "basedOnLook": "Hotone original: red hammertone box, black band, yellow print, 4 knobs" }
+  }
+}

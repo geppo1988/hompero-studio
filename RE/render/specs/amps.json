@@ -1,0 +1,925 @@
+{
+ "notes": [
+  "One entry per app name: the AMP (cat 4) and PRE AMP (cat 5) versions share the name, so they share the entry and the pic.",
+  "Amp pics: model = key of PMR/amp_models.py (reused, 28) or RE/render/ampero_amp_models.py (new, 29). Status per key in RE/render/amps_todo.md.",
+  "Looks from memory, not verified (marked (?) in basedOnLook and in ampero_amp_models.py): pendragon (Grindrod PG20C, weakest), tw_express / tw_liverpool (Trainwreck heads were one-offs), hotcat30, ods (Dumble), scout (Gibson Scout), route66, b15 panel, vibroking panel colour.",
+  "slp1959 (Marshall 1959 Super Lead) is a separate key but uses the same plexi recipe as PMR jtm50: the real heads look almost identical.",
+  "Dizzle VH S / VH+ S get a new silver-panel key vh4_silver (Hotone names a silver-panel version); VH B / VH+ B reuse PMR vh4 (blue).",
+  "Petrus *HQ (Mesa JP-2C) new key jp2c. Fryman = Friedman BE-100 (Hotone does not name it; the BE/HBE channels identify it).",
+  "Alchemy Pre (Alembic F-2B, a rack preamp) and the Hotone-original Power Amp use a pedal look with enclosure 'rack'; the acoustic preamps use 'large' / 'standard'. AC MG and AC PZ share one Hotone-original pic 'ac_dual' (name 'AC Duo').",
+  "Hotone's Petrus Clean HQ preamp text says CH2/crunch (copy error in their list); we follow the AMP-list text: CH1 clean.",
+  "Review 2026-12-18 (gear-expert pass): all basedOn match Hotone's list. Text fixes: Black Vibra (blackface 1x15 Vibroverb is 1964, mid-1960s), Dr. 38 Clean (decade removed, EL84 combo), Ampage Classic (Midrange selector wording). Matchless Chieftain called Class A as Hotone/Matchless do. Fryman = Friedman BE-100 stays an inference."
+ ],
+ "effects": {
+  "Tweed Chap": {
+   "basedOn": "Fender Tweed Champ 5F1",
+   "about": "Tiny 1950s single-ended practice amp with one volume knob. Clean when low, a compressed, boxy crunch when turned up. A studio favourite for small, gritty blues and rock parts.",
+   "tip": "Turn Volume past halfway for the classic small-amp breakup.",
+   "pic": "tweed_champ"
+  },
+  "Tweed Lux": {
+   "basedOn": "Fender Tweed Deluxe 5E3 (Bright channel)",
+   "about": "1950s tweed combo that moves from warm clean to a thick, raw overdrive as you raise the volume. Very touch sensitive; a classic for blues and roots rock.",
+   "tip": "Clean up the drive with your guitar volume instead of the amp.",
+   "pic": "tweed_deluxe"
+  },
+  "Tweed Prince": {
+   "basedOn": "Fender Tweed Princeton 5F2-A",
+   "about": "Small late-1950s tweed amp with volume and tone. Sweet, round clean at low settings and a soft, early breakup when pushed. Good for studio rhythm and blues.",
+   "pic": "tweed_princeton"
+  },
+  "Baseman Norm": {
+   "basedOn": "Fender Bassman 5F6-A (Normal channel)",
+   "about": "Late-1950s tweed amp built for bass but adopted by guitarists. The Normal channel is the darker, rounder side: fat lows, smooth crunch when driven. Blues and early rock.",
+   "pic": "bassman59"
+  },
+  "Baseman Bright": {
+   "basedOn": "Fender Bassman 5F6-A (Bright channel)",
+   "about": "Same late-1950s tweed amp as Baseman Norm, Bright channel: more treble and snap, a twangy top over a big low end. Clean to crunchy blues and rock.",
+   "pic": "bassman59"
+  },
+  "Black Twin": {
+   "basedOn": "Fender '65 Twin Reverb",
+   "about": "Mid-1960s blackface combo with huge clean headroom: bright, sparkling, scooped mids. The reference for loud clean tones in country, funk, jazz and as a pedal platform.",
+   "tip": "Stays clean almost everywhere; add drive with pedals in front.",
+   "pic": "twin65"
+  },
+  "Black Deluxe": {
+   "basedOn": "Fender Deluxe Reverb, blackface (Normal channel)",
+   "about": "1960s blackface combo, Normal channel. Glassy clean with scooped mids that breaks up earlier than a Twin. Clean to light crunch for country, pop and blues.",
+   "pic": "deluxe_reverb_bf"
+  },
+  "Black Deluxe+": {
+   "basedOn": "Fender Deluxe Reverb, blackface (Vibrato channel)",
+   "about": "Same 1960s blackface combo, Vibrato channel: a little brighter and hotter, the channel most players use. Chimey clean that turns into a warm crunch when cranked.",
+   "pic": "deluxe_reverb_bf"
+  },
+  "Black Prince": {
+   "basedOn": "Fender Princeton AA964, blackface",
+   "about": "Small 1960s blackface combo. Clean and chimey at low volume, with a sweet breakup near the top of the dial. A classic recording amp for clean and edge-of-breakup parts.",
+   "pic": "princeton_bf"
+  },
+  "Black Super": {
+   "basedOn": "Fender Super Reverb AB763, blackface",
+   "about": "1960s blackface 4x10 combo: chimey highs, deep lows and lots of headroom. Clean to mild crunch; loved for blues and Texas-style playing.",
+   "pic": "super_reverb_bf"
+  },
+  "Black Vibra": {
+   "basedOn": "Fender Vibroverb AA763, blackface",
+   "about": "Mid-1960s blackface combo with a single 15-inch speaker. Big, round clean that thickens into a fat blues crunch; associated with Texas blues.",
+   "tip": "Pair it with single-coil pickups and push the Volume.",
+   "pic": "vibroverb_bf"
+  },
+  "Brown King Clean": {
+   "basedOn": "Fender Vibro-King (Fat off)",
+   "about": "1990s Fender custom-shop combo in brownface style. Shimmering clean at low volume, touch-sensitive dirt when cranked. This version has the Fat switch off: tighter, brighter.",
+   "pic": "vibroking"
+  },
+  "Brown King Drive": {
+   "basedOn": "Fender Vibro-King (Fat on)",
+   "about": "Same 1990s combo as Brown King Clean with the Fat switch on: more mids and gain, so it breaks up sooner. Thick blues crunch with good dynamics.",
+   "pic": "vibroking"
+  },
+  "Brown Vibra": {
+   "basedOn": "Fender Vibrolux 6G11, brownface",
+   "about": "Early 1960s brownface combo. Warmer and slightly dirtier than the blackface amps; clean to light crunch, suited to fingerstyle rock and blues.",
+   "pic": "vibrolux_brown"
+  },
+  "Brown Concert": {
+   "basedOn": "Fender Concert 6G12, brownface (Vibrato input)",
+   "about": "Early 1960s brownface 4x10 combo. Pure, shimmering clean with plenty of headroom; push it for a mild, warm overdrive.",
+   "pic": "concert_brown"
+  },
+  "Brown Super": {
+   "basedOn": "Fender Super 6G4, brownface",
+   "about": "Early 1960s brownface 2x10 combo. Sweet, touch-sensitive clean that rounds off into light crunch. Vintage blues and rock tones.",
+   "pic": "super_brown"
+  },
+  "Silver Twin": {
+   "basedOn": "Fender Twin Reverb AC568, silverface (Vibrato input)",
+   "about": "1970s silverface Twin with master volume. Very clean and loud with scooped mids, voiced a bit differently from the 1960s Twin. Clean country, funk and pedal-platform use.",
+   "pic": "twin_silver"
+  },
+  "Silver Master": {
+   "basedOn": "Fender Bandmaster, silverface (early AB763)",
+   "about": "Late-1960s silverface head with the blackface-era circuit. Clean, full Fender tone that needs little tweaking; gentle crunch at higher volume.",
+   "pic": "bandmaster_silver"
+  },
+  "Superb Dual Clean": {
+   "basedOn": "Supro Dual-Tone 1624T (CH 1)",
+   "about": "1960s-style American combo, channel 1. Bell-like clean that turns gritty and compressed as you turn up. Vintage blues and classic rock rhythm.",
+   "pic": "supro"
+  },
+  "Superb Dual Drive": {
+   "basedOn": "Supro Dual-Tone 1624T (CH 1+2 linked)",
+   "about": "Same 1960s-style combo with both channels linked in parallel: more gain and a hairy, mid-heavy crunch. Classic 1970s rock rhythm and lead.",
+   "tip": "Use Tone 1 and Tone 2 to balance dark and bright.",
+   "pic": "supro"
+  },
+  "Voxy 15 TB": {
+   "basedOn": "VOX AC15 with Top Boost",
+   "about": "Small 1960s British Class A combo with the Top Boost tone stack. Chimey, jangly clean that grows into a bright, compressed crunch. British Invasion pop and indie.",
+   "pic": "ac15"
+  },
+  "Voxy 30HW Norm": {
+   "basedOn": "VOX AC30HW (Normal channel)",
+   "about": "Hand-wired version of the 1960s British Class A combo, Normal channel: simple, warm and less bright. Clean to crunchy British rock rhythm.",
+   "pic": "ac30hw"
+  },
+  "Voxy 30HW TB": {
+   "basedOn": "VOX AC30HW (Top Boost channel)",
+   "about": "Same British Class A combo, Top Boost channel: brighter, with treble and bass controls. Chimey clean to a jangly, singing crunch; British Invasion to indie rock.",
+   "pic": "ac30hw"
+  },
+  "Hiway 103 Norm": {
+   "basedOn": "Hiwatt DR103 (Normal channel)",
+   "about": "Late-1960s British 100 W head, Normal channel. Loud, clear and punchy with a lot of clean headroom; cranked it gives a firm British overdrive. Classic and prog rock.",
+   "pic": "dr103"
+  },
+  "Watchman": {
+   "basedOn": "Gibson Scout",
+   "about": "Rare 1960s American combo with a smooth, vintage clean. Simple controls; good for warm clean rhythm and light grit when pushed.",
+   "pic": "scout"
+  },
+  "Jazz Clean": {
+   "basedOn": "Roland JC-120 Jazz Chorus",
+   "about": "Solid-state 2x12 combo from the mid-1970s. Very clean, flat and transparent; it stays clean at any level. Jazz, funk, new wave and a clean base for pedals.",
+   "tip": "Add a chorus after it for the classic stereo-chorus clean.",
+   "pic": "jc120"
+  },
+  "Emperor Clean": {
+   "basedOn": "Matchless Chieftain 212 (clean)",
+   "about": "1990s boutique Class A combo, clean sound. Rich harmonics and a quick, sensitive response; a full clean with a touch of sparkle.",
+   "pic": "chieftain"
+  },
+  "Emperor Drive": {
+   "basedOn": "Matchless Chieftain 212 (drive)",
+   "about": "Same 1990s boutique Class A combo with the gain up. Harmonically rich, chewy crunch that follows your picking. Blues-rock and classic rock.",
+   "pic": "chieftain"
+  },
+  "Match 30 Clean": {
+   "basedOn": "Matchless DC-30",
+   "about": "Early-1990s boutique Class A combo with a British voice. Chimey clean with complex harmonics; clean to edge-of-breakup.",
+   "pic": "dc30"
+  },
+  "Tang A30 Clean": {
+   "basedOn": "Orange AD30 (CH 1)",
+   "about": "Modern 30 W British Class A head, channel 1. Glassy chime with Gain low, thick British crunch with Gain up.",
+   "pic": "ad30"
+  },
+  "Tang A30 Drive": {
+   "basedOn": "Orange AD30 (CH 2)",
+   "about": "Same 30 W Class A head, channel 2: more gain and a thick, mid-heavy British crunch. Classic rock and indie rhythm.",
+   "pic": "ad30"
+  },
+  "Superstar Clean": {
+   "basedOn": "Mesa/Boogie Lone Star (clean channel)",
+   "about": "2000s American boutique combo, clean channel. Punchy, shimmering clean with country twang and a solid low end.",
+   "pic": "lonestar"
+  },
+  "Superstar Drive": {
+   "basedOn": "Mesa/Boogie Lone Star (drive channel)",
+   "about": "Same 2000s combo, drive channel. Smooth, balanced American overdrive between vintage and modern. Blues, rock and singing leads.",
+   "pic": "lonestar"
+  },
+  "Glacian Clean": {
+   "basedOn": "Bogner Shiva 20th Anniversary (clean channel)",
+   "about": "Modern boutique amp with KT88 power tubes, clean channel. Wide, hi-fi clean with big headroom and a deep low end.",
+   "pic": "shiva"
+  },
+  "Glacian Drive": {
+   "basedOn": "Bogner Shiva 20th Anniversary (drive channel)",
+   "about": "Same KT88 boutique amp, drive channel. Open, clear overdrive with a strong low end; rock rhythm to smooth leads.",
+   "pic": "shiva"
+  },
+  "Dr. 38 Clean": {
+   "basedOn": "Dr. Z Maz 38 Sr. (clean)",
+   "about": "Boutique EL84 combo, clean sound. Lots of headroom with both American sparkle and British chime; an excellent base for pedals.",
+   "pic": "drz"
+  },
+  "Dr. 38 Drive": {
+   "basedOn": "Dr. Z Maz 38 Sr. (drive)",
+   "about": "Same boutique combo pushed into drive: chimey, Class A flavoured crunch that cleans up well with the guitar volume.",
+   "pic": "drz"
+  },
+  "Dr. 66": {
+   "basedOn": "Dr. Z Route 66",
+   "about": "Boutique head with KT66 power tubes. Thick, creamy tone from clean to medium crunch, with good dynamics and definition.",
+   "pic": "route66"
+  },
+  "Pendragon Clean": {
+   "basedOn": "Grindrod Pendragon PG20C (Normal channel, bright off)",
+   "about": "Modern British boutique combo, Normal channel with Bright off. Warm, expressive clean to light crunch with a classic UK voice.",
+   "pic": "pendragon"
+  },
+  "Pendragon Clean+": {
+   "basedOn": "Grindrod Pendragon PG20C (Normal channel, bright on)",
+   "about": "Same British combo with the Bright switch on: more top end and sparkle. Clean to light crunch.",
+   "pic": "pendragon"
+  },
+  "Pendragon Drive": {
+   "basedOn": "Grindrod Pendragon PG20C (Boost channel)",
+   "about": "Same British combo, Boost channel. Warm, singing British overdrive for classic rock rhythm and leads.",
+   "pic": "pendragon"
+  },
+  "Press Wrecker": {
+   "basedOn": "Trainwreck Express",
+   "about": "Rare 1980s hand-built boutique head. Plexi-style crunch that reacts strongly to pick attack and guitar volume. Classic rock and blues-rock.",
+   "tip": "Roll back the guitar volume for clean; dig in for crunch.",
+   "pic": "tw_express"
+  },
+  "Pool Wrecker": {
+   "basedOn": "Trainwreck Liverpool",
+   "about": "Rare 1980s hand-built boutique head. Plexi-style crunch mixed with Class A chime; very touch sensitive.",
+   "pic": "tw_liverpool"
+  },
+  "Hot Kitty Clean": {
+   "basedOn": "Bad Cat Hot Cat 30 (CH 1)",
+   "about": "Boutique Class A amp, channel 1. Clean voice between British and American, with rich upper harmonics.",
+   "pic": "hotcat30"
+  },
+  "Hot Kitty Drive": {
+   "basedOn": "Bad Cat Hot Cat 30 (CH 2)",
+   "about": "Same boutique Class A amp, channel 2. Medium to high gain with complex mids and tight lows; rock rhythm and leads.",
+   "pic": "hotcat30"
+  },
+  "Dumbell ODS 1": {
+   "basedOn": "Dumble Overdrive Special (overdrive off)",
+   "about": "Rare hand-built American head, overdrive section off. Warm, fat, very dynamic clean for jazz, blues and fusion.",
+   "pic": "ods"
+  },
+  "Dumbell ODS 2": {
+   "basedOn": "Dumble Overdrive Special (overdrive on)",
+   "about": "Same rare head with the overdrive section on. Smooth, vocal, sustaining lead tone; the classic blues and fusion solo sound.",
+   "tip": "Use Input and Gain to balance smoothness and bite.",
+   "pic": "ods"
+  },
+  "Marshell Blues": {
+   "basedOn": "Marshall 1958 18 W combo",
+   "about": "1960s British 18 W combo. Fat, smooth crunch with great dynamics; a classic blues and blues-rock amp.",
+   "pic": "m1958"
+  },
+  "Marshell 45": {
+   "basedOn": "Marshall JTM45 (Normal channel)",
+   "about": "Early-1960s British head, Normal channel: darker and warmer. Clean to bluesy crunch; the start of the British rock sound.",
+   "pic": "jtm45"
+  },
+  "Marshell 45+": {
+   "basedOn": "Marshall JTM45 (High Treble channel)",
+   "about": "Same early-1960s head, High Treble channel: brighter, more cutting crunch. 1960s blues and rock.",
+   "pic": "jtm45"
+  },
+  "Marshell 45 Jump": {
+   "basedOn": "Marshall JTM45 (jumped channels)",
+   "about": "Same early-1960s head with both channels linked, so you blend dark and bright with Volume 1 and Volume 2. Full, warm crunch.",
+   "tip": "Volume 1 adds warmth, Volume 2 adds bite.",
+   "pic": "jtm45"
+  },
+  "Marshell 50": {
+   "basedOn": "Marshall JMP 50 (Normal channel)",
+   "about": "Late-1960s British 50 W plexi head, Normal channel. Warm, punchy crunch; classic rock rhythm.",
+   "pic": "jtm50"
+  },
+  "Marshell 50+": {
+   "basedOn": "Marshall JMP 50 (High Treble channel)",
+   "about": "Same 50 W plexi head, High Treble channel: brighter crunch with more bite. Classic rock riffs and leads.",
+   "pic": "jtm50"
+  },
+  "Marshell 50 Jump": {
+   "basedOn": "Marshall JMP 50 (jumped channels)",
+   "about": "Same 50 W plexi head with both channels linked; blend warmth and brightness. Full classic rock crunch.",
+   "pic": "jtm50"
+  },
+  "Marshell SLP": {
+   "basedOn": "Marshall Super Lead 1959 (Normal channel)",
+   "about": "Late-1960s British 100 W plexi head, Normal channel. Loud, warm crunch with a firm low end. An extra Output control keeps the level in check.",
+   "pic": "slp1959"
+  },
+  "Marshell SLP+": {
+   "basedOn": "Marshall Super Lead 1959 (Bright channel)",
+   "about": "Same 100 W plexi head, Bright channel: more treble and edge. Classic hard rock crunch.",
+   "pic": "slp1959"
+  },
+  "Marshell SLP Jump": {
+   "basedOn": "Marshall Super Lead 1959 (jumped channels)",
+   "about": "Same 100 W plexi head with linked channels; Volume 1 and 2 blend warmth and bite. The big 1970s rock crunch.",
+   "pic": "slp1959"
+  },
+  "Marshell 800": {
+   "basedOn": "Marshall JCM800 2203",
+   "about": "1980s British master-volume head. Aggressive, mid-forward crunch to high gain; the core sound of 1980s hard rock and metal.",
+   "tip": "Put an overdrive pedal in front for tighter lead tones.",
+   "pic": "jcm800"
+  },
+  "Marshell 900": {
+   "basedOn": "Marshall JCM900 4100 (CH B)",
+   "about": "1990s British two-channel head, lead channel. More gain and less noise than the 800; high-gain rock rhythm and leads.",
+   "pic": "jcm900"
+  },
+  "Fryman B": {
+   "basedOn": "Friedman BE-100 (BE channel)",
+   "about": "Modern boutique head built on a hot-rodded British sound, BE channel. High gain with tight lows, sweet mids and rich harmonics. Hard rock.",
+   "pic": "be100"
+  },
+  "Fryman HB": {
+   "basedOn": "Friedman BE-100 (HBE channel)",
+   "about": "Same modern boutique head, HBE channel: more gain and saturation for heavy rhythm and leads.",
+   "pic": "be100"
+  },
+  "Boger XT Blue V": {
+   "basedOn": "Bogner Ecstasy (Blue channel, vintage)",
+   "about": "1990s boutique head, Blue channel in its vintage voice. Plexi-like crunch to medium gain, open and dynamic.",
+   "pic": "ecstasy"
+  },
+  "Boger XT Blue M": {
+   "basedOn": "Bogner Ecstasy (Blue channel, modern)",
+   "about": "Same 1990s boutique head, Blue channel in its modern voice: tighter, with more gain. Rock rhythm.",
+   "pic": "ecstasy"
+  },
+  "Boger XT Red V": {
+   "basedOn": "Bogner Ecstasy (Red channel, vintage)",
+   "about": "Same 1990s boutique head, Red channel with vintage voicing. High gain, smooth and singing; rock leads.",
+   "pic": "ecstasy"
+  },
+  "Boger XT Red M": {
+   "basedOn": "Bogner Ecstasy (Red channel, modern)",
+   "about": "Same 1990s boutique head, Red channel with modern voicing: the most gain and the tightest low end. Hard rock and metal.",
+   "pic": "ecstasy"
+  },
+  "Soloist 100 Clean": {
+   "basedOn": "Soldano SLO-100 (Normal channel, clean)",
+   "about": "Late-1980s American hot-rod head, Normal channel set clean. Full, punchy clean with a firm low end.",
+   "pic": "slo100"
+  },
+  "Soloist 100 Crunch": {
+   "basedOn": "Soldano SLO-100 (Normal channel, crunch)",
+   "about": "Same late-1980s head, Normal channel with the crunch on. Thick, mid-rich rock crunch.",
+   "pic": "slo100"
+  },
+  "Soloist 100 Lead": {
+   "basedOn": "Soldano SLO-100 (Overdrive channel)",
+   "about": "Same late-1980s head, Overdrive channel. Smooth, saturated high-gain lead with long sustain; heard on many rock records.",
+   "pic": "slo100"
+  },
+  "Soloist 100 Clean HQ": {
+   "basedOn": "Soldano SLO-100 (Normal channel, clean)",
+   "about": "Newer, more detailed Hotone model of the late-1980s head's clean sound. Full, dynamic clean; adds a Bright switch and a preamp tube choice.",
+   "pic": "slo100"
+  },
+  "Soloist 100 Crunch HQ": {
+   "basedOn": "Soldano SLO-100 (Normal channel, crunch)",
+   "about": "Newer, more detailed Hotone model of the late-1980s head's crunch. Thick, dynamic rock crunch with a preamp tube choice.",
+   "pic": "slo100"
+  },
+  "Soloist 100 Lead HQ": {
+   "basedOn": "Soldano SLO-100 (Overdrive channel)",
+   "about": "Newer, more detailed Hotone model of the late-1980s head's lead channel. Saturated high gain with long sustain; preamp tube choice.",
+   "pic": "slo100"
+  },
+  "Petrus Clean HQ": {
+   "basedOn": "Mesa/Boogie JP-2C (CH 1)",
+   "about": "Hotone's newer, more detailed model of a 2010s signature head, channel 1. Very clean, glassy tone with lots of headroom.",
+   "pic": "jp2c"
+  },
+  "Petrus Crunch HQ": {
+   "basedOn": "Mesa/Boogie JP-2C (CH 2)",
+   "about": "Same 2010s signature head, channel 2. Tight, aggressive crunch for modern rock rhythm; Pull Gain and Shred add more drive.",
+   "pic": "jp2c"
+  },
+  "Petrus Lead HQ": {
+   "basedOn": "Mesa/Boogie JP-2C (CH 3)",
+   "about": "Same 2010s signature head, channel 3. Huge, clear high-gain lead for fast playing and progressive metal.",
+   "pic": "jp2c"
+  },
+  "Messe IIC+": {
+   "basedOn": "Mesa/Boogie Mark IIC+ (Lead channel)",
+   "about": "Early-1980s American head, lead channel. Tight, focused high gain with a liquid, sustaining lead; heavy rhythm and metal leads.",
+   "pic": "mark2c"
+  },
+  "Messe IV Lead": {
+   "basedOn": "Mesa/Boogie Mark IV (Lead channel)",
+   "about": "1990s American head, lead channel. Thick, vocal high-gain lead that cuts through a mix; rock and fusion solos.",
+   "pic": "mark4"
+  },
+  "Eddie 51": {
+   "basedOn": "Peavey 5150 (Lead channel)",
+   "about": "1990s American high-gain head, lead channel. Raw, aggressive saturation with tight lows; hard rock and metal.",
+   "tip": "Keep Gain moderate for tighter rhythm.",
+   "pic": "5150"
+  },
+  "Engle Saga 1": {
+   "basedOn": "ENGL Savage 120 E610 (CH 4, contour off)",
+   "about": "1990s German high-gain head, channel 4. Fast, punchy modern rock and metal tone.",
+   "pic": "savage120"
+  },
+  "Engle Saga 2": {
+   "basedOn": "ENGL Savage 120 E610 (CH 4, contour on)",
+   "about": "Same German head, channel 4 with the contour on: scooped mids and more low end for heavy rhythm.",
+   "pic": "savage120"
+  },
+  "Powerengle Lead": {
+   "basedOn": "ENGL Powerball II E645/2 (CH 4)",
+   "about": "2000s German high-gain head, lead channel. Tight lows, lots of gain and sharp clarity for modern metal.",
+   "pic": "powerball2"
+  },
+  "Dizzle VH B": {
+   "basedOn": "Diezel VH4, blue panel (CH 3)",
+   "about": "1990s German four-channel head, channel 3 (blue-panel version). Thick, tight high gain for modern rock and metal rhythm.",
+   "pic": "vh4"
+  },
+  "Dizzle VH S": {
+   "basedOn": "Diezel VH4, silver panel (CH 3)",
+   "about": "1990s German four-channel head, channel 3 (silver-panel version). Tight high gain, voiced a little differently from the blue panel.",
+   "pic": "vh4_silver"
+  },
+  "Dizzle VH+ B": {
+   "basedOn": "Diezel VH4, blue panel (CH 4)",
+   "about": "Same German head, channel 4 (blue panel). More gain and mids for singing leads.",
+   "pic": "vh4"
+  },
+  "Dizzle VH+ S": {
+   "basedOn": "Diezel VH4, silver panel (CH 4)",
+   "about": "Same German head, channel 4 (silver panel). High-gain leads with the silver-panel voicing.",
+   "pic": "vh4_silver"
+  },
+  "Rector Dual V": {
+   "basedOn": "Mesa/Boogie Dual Rectifier (CH 3, vintage)",
+   "about": "1990s American high-gain head, channel 3 in vintage mode. Big, saturated and a bit more open; heavy rock.",
+   "pic": "dualrect"
+  },
+  "Rector Dual M": {
+   "basedOn": "Mesa/Boogie Dual Rectifier (CH 3, modern)",
+   "about": "Same 1990s head, channel 3 in modern mode: more gain and a deep, tight low end. The classic modern metal rhythm sound.",
+   "pic": "dualrect"
+  },
+  "Tang R100": {
+   "basedOn": "Orange Rockerverb 100",
+   "about": "2000s British high-gain head. Thick saturation with heavy mids; tied to hard rock, stoner and doom.",
+   "pic": "rockerverb"
+  },
+  "Ampage Classic": {
+   "basedOn": "Ampeg SVT",
+   "about": "Late-1960s all-tube bass head. Big, warm, growling rock bass tone; the Midrange selector takes its five frequencies from newer Ampeg designs.",
+   "pic": "svt"
+  },
+  "Ampage Flip": {
+   "basedOn": "Ampeg B-15 Portaflex",
+   "about": "1960s flip-top bass amp. Round, warm, full clean bass with a soft low end; vintage studio soul and Motown tones.",
+   "pic": "b15"
+  },
+  "Voxy Bass": {
+   "basedOn": "VOX AC100",
+   "about": "Mid-1960s British 100 W head used for bass. Simple controls; warm, mid-rich vintage bass, nice with short-scale basses.",
+   "pic": "ac100"
+  },
+  "Tang Bass": {
+   "basedOn": "Orange AD200B",
+   "about": "British all-tube bass head with four 6550 tubes. Powerful, thick bass from clean to growl.",
+   "pic": "ad200b"
+  },
+  "Messe Bass 400": {
+   "basedOn": "Mesa/Boogie Bass 400",
+   "about": "1980s American all-tube bass head. Deep, warm, punchy bass that also distorts nicely when pushed.",
+   "pic": "bass400"
+  },
+  "Alchemy Pre": {
+   "basedOn": "Alembic F-2B",
+   "about": "1970s two-channel rack tube preamp built for bass. Rich, warm tube colour; also works on guitar for big, smooth clean tones.",
+   "pic": "alembic_f2b"
+  },
+  "Acoustic Pre": {
+   "basedOn": "AER Colourizer 2",
+   "about": "Acoustic preamp that adds body, harmonics and presence to a piezo or mic signal, with a sweepable EQ and an enhancer.",
+   "tip": "Use EQ Freq and Gain to tame boomy or harsh frequencies.",
+   "pic": "aer_colourizer"
+  },
+  "AC Mix CH1": {
+   "basedOn": "AER Dual Mix 2 (CH 1)",
+   "about": "Two-channel acoustic preamp, channel 1. Simple gain, bass and treble to warm up and shape an acoustic pickup.",
+   "pic": "aer_dualmix"
+  },
+  "AC Mix CH2": {
+   "basedOn": "AER Dual Mix 2 (CH 2)",
+   "about": "Same acoustic preamp, channel 2, with an extra low cut to control boom and feedback.",
+   "pic": "aer_dualmix"
+  },
+  "AC MG": {
+   "basedOn": null,
+   "about": "Hotone acoustic preamp channel for soundhole magnetic pickups. Warm and bright; pair it with AC PZ to blend two pickups.",
+   "pic": "ac_dual"
+  },
+  "AC PZ": {
+   "basedOn": null,
+   "about": "Hotone acoustic preamp channel for stick-on piezo pickups, with extra low end. Pair it with AC MG to blend two pickups.",
+   "pic": "ac_dual"
+  },
+  "Power Amp": {
+   "basedOn": null,
+   "about": "Hotone tube power-amp simulator. Choose the tube type and shape sag, presence, depth and feedback; use it after a preamp-only model or a capture.",
+   "tip": "Put it after a PRE AMP block to add power-amp feel.",
+   "pic": "power_amp"
+  }
+ },
+ "pics": {
+  "tweed_deluxe": {
+   "kind": "amp",
+   "model": "tweed_deluxe",
+   "basedOnLook": "Fender 5E3 Tweed Deluxe: tweed, brown/gold cloth, chrome top panel, brown pointer knobs"
+  },
+  "tweed_champ": {
+   "kind": "amp",
+   "model": "tweed_champ",
+   "basedOnLook": "Fender 5F1 Tweed Champ: tiny tweed box, chrome top panel, one brown knob"
+  },
+  "tweed_princeton": {
+   "kind": "amp",
+   "model": "tweed_princeton",
+   "basedOnLook": "Fender 5F2-A Tweed Princeton: small tweed box, chrome top panel, VOLUME + TONE"
+  },
+  "bassman59": {
+   "kind": "amp",
+   "model": "bassman59",
+   "basedOnLook": "Fender 5F6-A Bassman: tweed, chrome top panel, 6 brown knobs, 4 inputs"
+  },
+  "twin65": {
+   "kind": "amp",
+   "model": "twin65",
+   "basedOnLook": "Fender '65 Twin Reverb: black tolex, silver cloth, black panel, skirted numbered knobs"
+  },
+  "deluxe_reverb_bf": {
+   "kind": "amp",
+   "model": "deluxe_reverb_bf",
+   "basedOnLook": "Fender blackface Deluxe Reverb: black tolex, silver cloth, black panel, 9 skirted knobs"
+  },
+  "princeton_bf": {
+   "kind": "amp",
+   "model": "princeton_bf",
+   "basedOnLook": "Fender blackface Princeton: black tolex, black panel, 5 skirted knobs"
+  },
+  "super_reverb_bf": {
+   "kind": "amp",
+   "model": "super_reverb_bf",
+   "basedOnLook": "Fender blackface Super Reverb: black panel, 11 skirted knobs, BRIGHT switches"
+  },
+  "vibroverb_bf": {
+   "kind": "amp",
+   "model": "vibroverb_bf",
+   "basedOnLook": "Fender blackface Vibroverb: black panel, 9 skirted knobs"
+  },
+  "twin_silver": {
+   "kind": "amp",
+   "model": "twin_silver",
+   "basedOnLook": "Fender silverface Twin Reverb (70s, master): brushed silver panel, black labels, skirted knobs"
+  },
+  "bandmaster_silver": {
+   "kind": "amp",
+   "model": "bandmaster_silver",
+   "basedOnLook": "Fender silverface Bandmaster head: silver panel, black labels, skirted knobs"
+  },
+  "vibroking": {
+   "kind": "amp",
+   "model": "vibroking",
+   "basedOnLook": "Fender Vibro-King: blonde tolex, wheat cloth, brown panel (?), FAT switch, reverb + vibrato sections"
+  },
+  "vibrolux_brown": {
+   "kind": "amp",
+   "model": "vibrolux_brown",
+   "basedOnLook": "Fender brownface Vibrolux 6G11: brown tolex, wheat cloth, brown panel, cream knobs"
+  },
+  "concert_brown": {
+   "kind": "amp",
+   "model": "concert_brown",
+   "basedOnLook": "Fender brownface Concert 6G12: brown tolex, wheat cloth, brown panel, 9 cream knobs"
+  },
+  "super_brown": {
+   "kind": "amp",
+   "model": "super_brown",
+   "basedOnLook": "Fender brownface Super 6G4: brown tolex, wheat cloth, brown panel, cream knobs"
+  },
+  "supro": {
+   "kind": "amp",
+   "model": "supro",
+   "basedOnLook": "Supro Dual-Tone 1624T: blue rhino-hide tolex, white piping, black panel, chicken heads"
+  },
+  "ac15": {
+   "kind": "amp",
+   "model": "ac15",
+   "basedOnLook": "VOX AC15 Top Boost: black vinyl, white piping, diamond cloth, copper top panel, cream chicken heads"
+  },
+  "ac30hw": {
+   "kind": "amp",
+   "model": "ac30hw",
+   "basedOnLook": "VOX AC30HW: black vinyl, white piping, diamond cloth, copper panel, cream chicken heads"
+  },
+  "dr103": {
+   "kind": "amp",
+   "model": "dr103",
+   "basedOnLook": "Hiwatt DR103: black vinyl, light grey cloth, black control strip at the BOTTOM with 7 knobs"
+  },
+  "scout": {
+   "kind": "amp",
+   "model": "scout",
+   "basedOnLook": "Gibson Scout 1960s combo (?): dark tolex, silver cloth, brushed panel, black knobs"
+  },
+  "jc120": {
+   "kind": "amp",
+   "model": "jc120",
+   "basedOnLook": "Roland JC-120: black vinyl, black/grey cloth, silver panel strip, black knobs, corners"
+  },
+  "chieftain": {
+   "kind": "amp",
+   "model": "chieftain",
+   "basedOnLook": "Matchless Chieftain 212: black tolex, white piping, black/silver cloth, black panel, chicken heads"
+  },
+  "dc30": {
+   "kind": "amp",
+   "model": "dc30",
+   "basedOnLook": "Matchless DC-30: black tolex, white piping, black/grey cloth, black panel, chicken heads"
+  },
+  "ad30": {
+   "kind": "amp",
+   "model": "ad30",
+   "basedOnLook": "Orange AD30 head: orange tolex, picture frame, beige basket cloth, white panel, 2x4 knobs"
+  },
+  "ad200b": {
+   "kind": "amp",
+   "model": "ad200b",
+   "basedOnLook": "Orange AD200B bass head: orange tolex, picture frame, beige cloth, white panel"
+  },
+  "lonestar": {
+   "kind": "amp",
+   "model": "lonestar",
+   "basedOnLook": "Mesa/Boogie Lone Star: black bronco, beige cloth, black panel, 2 rows of chicken heads"
+  },
+  "shiva": {
+   "kind": "amp",
+   "model": "shiva",
+   "basedOnLook": "Bogner Shiva 20th Anniversary: black tolex, white piping, gold plexi panel"
+  },
+  "drz": {
+   "kind": "amp",
+   "model": "drz",
+   "basedOnLook": "Dr. Z Maz 38 Sr.: blonde tolex, brown/gold cloth, black panel, chicken heads"
+  },
+  "route66": {
+   "kind": "amp",
+   "model": "route66",
+   "basedOnLook": "Dr. Z Route 66 head (?): black tolex, salt & pepper cloth, black panel, chicken heads"
+  },
+  "pendragon": {
+   "kind": "amp",
+   "model": "pendragon",
+   "basedOnLook": "Grindrod Pendragon PG20C (?): look not verified; wine tolex, fawn cloth, cream panel"
+  },
+  "tw_express": {
+   "kind": "amp",
+   "model": "tw_express",
+   "basedOnLook": "Trainwreck Express (?): hand-built head, black tolex, salt & pepper cloth, black panel"
+  },
+  "tw_liverpool": {
+   "kind": "amp",
+   "model": "tw_liverpool",
+   "basedOnLook": "Trainwreck Liverpool (?): hand-built head, brown tolex, wheat cloth, black panel, cream knobs"
+  },
+  "hotcat30": {
+   "kind": "amp",
+   "model": "hotcat30",
+   "basedOnLook": "Bad Cat Hot Cat 30 (?): black tolex, white piping, grey cloth, chrome panel, chicken heads"
+  },
+  "ods": {
+   "kind": "amp",
+   "model": "ods",
+   "basedOnLook": "Dumble Overdrive Special (?): black tolex, grey cloth, black panel, row of mini toggles + 9 knobs"
+  },
+  "m1958": {
+   "kind": "amp",
+   "model": "m1958",
+   "basedOnLook": "Marshall 1958 18 W combo: black levant, white piping, salt & pepper cloth, gold plexi top panel"
+  },
+  "jtm45": {
+   "kind": "amp",
+   "model": "jtm45",
+   "basedOnLook": "Marshall JTM45: black levant, white piping, salt & pepper cloth, gold plexi panel"
+  },
+  "jtm50": {
+   "kind": "amp",
+   "model": "jtm50",
+   "basedOnLook": "Marshall JMP 50 plexi head: gold plexi panel, salt & pepper cloth"
+  },
+  "slp1959": {
+   "kind": "amp",
+   "model": "slp1959",
+   "basedOnLook": "Marshall 1959 Super Lead 100 W: gold plexi panel, salt & pepper cloth (same look as JMP 50)"
+  },
+  "jcm800": {
+   "kind": "amp",
+   "model": "jcm800",
+   "basedOnLook": "Marshall JCM800 2203: brushed gold panel, black/gold cloth, white piping"
+  },
+  "jcm900": {
+   "kind": "amp",
+   "model": "jcm900",
+   "basedOnLook": "Marshall JCM900 4100: gold panel, 10 knobs, channel switch"
+  },
+  "be100": {
+   "kind": "amp",
+   "model": "be100",
+   "basedOnLook": "Friedman BE-100: black tolex, white piping, black cloth, black panel, gold-cap knobs"
+  },
+  "ecstasy": {
+   "kind": "amp",
+   "model": "ecstasy",
+   "basedOnLook": "Bogner Ecstasy 101B: dark grey panel, white chicken heads over white label blocks"
+  },
+  "slo100": {
+   "kind": "amp",
+   "model": "slo100",
+   "basedOnLook": "Soldano SLO-100: chrome panel, black knobs, black cloth"
+  },
+  "jp2c": {
+   "kind": "amp",
+   "model": "jp2c",
+   "basedOnLook": "Mesa/Boogie JP-2C: black bronco, black jute cloth, black panel, 3x6 knobs + two 5-band graphic EQs"
+  },
+  "mark2c": {
+   "kind": "amp",
+   "model": "mark2c",
+   "basedOnLook": "Mesa/Boogie Mark IIC+: black bronco, black jute, black panel, 5-band EQ sliders"
+  },
+  "mark4": {
+   "kind": "amp",
+   "model": "mark4",
+   "basedOnLook": "Mesa/Boogie Mark IV: two rows of knobs, 5-band EQ sliders"
+  },
+  "5150": {
+   "kind": "amp",
+   "model": "5150",
+   "basedOnLook": "Peavey 5150: black tolex, black perforated grille, black panel strip"
+  },
+  "savage120": {
+   "kind": "amp",
+   "model": "savage120",
+   "basedOnLook": "ENGL Savage 120: black panel strip, perforated black grille, chrome corners"
+  },
+  "powerball2": {
+   "kind": "amp",
+   "model": "powerball2",
+   "basedOnLook": "ENGL Powerball II: silver panel strip, perforated black grille"
+  },
+  "vh4": {
+   "kind": "amp",
+   "model": "vh4",
+   "basedOnLook": "Diezel VH4, blue panel: full-front blue faceplate, 4 slanted channel columns, chrome knobs"
+  },
+  "vh4_silver": {
+   "kind": "amp",
+   "model": "vh4_silver",
+   "basedOnLook": "Diezel VH4, silver panel: full-front silver faceplate, 4 slanted channel columns"
+  },
+  "dualrect": {
+   "kind": "amp",
+   "model": "dualrect",
+   "basedOnLook": "Mesa/Boogie Dual Rectifier 3-ch: chrome panel strip, diamond plate front"
+  },
+  "rockerverb": {
+   "kind": "amp",
+   "model": "rockerverb",
+   "basedOnLook": "Orange Rockerverb 100: orange tolex, picture frame, white panel, beige cloth"
+  },
+  "svt": {
+   "kind": "amp",
+   "model": "svt",
+   "basedOnLook": "Ampeg SVT: silver panel with blue line, striped cloth, chrome corners"
+  },
+  "b15": {
+   "kind": "amp",
+   "model": "b15",
+   "basedOnLook": "Ampeg B-15 Portaflex: blue check vinyl, silver chassis panel, black knobs (?)"
+  },
+  "ac100": {
+   "kind": "amp",
+   "model": "ac100",
+   "basedOnLook": "VOX AC100 head: black vinyl, diamond cloth, grey panel, cream chicken heads"
+  },
+  "bass400": {
+   "kind": "amp",
+   "model": "bass400",
+   "basedOnLook": "Mesa/Boogie Bass 400+: black, 7-band EQ sliders"
+  },
+  "alembic_f2b": {
+   "enclosure": "rack",
+   "color": "#141414",
+   "finish": "matte",
+   "ink": "#E8E8E8",
+   "knob": "classic",
+   "knobColor": "#1A1A1A",
+   "controls": [
+    "VOLUME",
+    "BASS",
+    "MIDDLE",
+    "TREBLE",
+    "BRIGHT"
+   ],
+   "accent": {
+    "kind": "none",
+    "color": "#000000"
+   },
+   "footswitches": 0,
+   "led": "red",
+   "name": "Alchemy Pre",
+   "basedOnLook": "Alembic F-2B: black rack tube preamp, black knobs, bright switches (?)"
+  },
+  "aer_colourizer": {
+   "enclosure": "large",
+   "color": "#1C1C1E",
+   "finish": "matte",
+   "ink": "#D8D8D8",
+   "knob": "chrome",
+   "knobColor": "#C8C8C8",
+   "controls": [
+    "VOLUME",
+    "MIX",
+    "DEPTH",
+    "FREQ",
+    "Q",
+    "GAIN"
+   ],
+   "accent": {
+    "kind": "panel",
+    "color": "#2A2F38"
+   },
+   "footswitches": 1,
+   "led": "blue",
+   "name": "Acoustic Pre",
+   "basedOnLook": "AER Colourizer 2: black box, silver knobs, parametric EQ (?)"
+  },
+  "aer_dualmix": {
+   "enclosure": "large",
+   "color": "#1A1A1A",
+   "finish": "matte",
+   "ink": "#E0E0E0",
+   "knob": "chrome",
+   "knobColor": "#C8C8C8",
+   "controls": [
+    "GAIN",
+    "BASS",
+    "TREBLE",
+    "LOW CUT",
+    "VOLUME"
+   ],
+   "accent": {
+    "kind": "band",
+    "color": "#3A3A3A"
+   },
+   "footswitches": 2,
+   "led": "green",
+   "name": "AC Mix",
+   "basedOnLook": "AER Dual Mix 2: black two-channel box, silver knobs (?)"
+  },
+  "ac_dual": {
+   "enclosure": "standard",
+   "color": "#7A4E2A",
+   "finish": "gloss",
+   "ink": "#F2E6D0",
+   "knob": "classic",
+   "knobColor": "#F0E8D8",
+   "controls": [
+    "MG",
+    "PZ"
+   ],
+   "accent": {
+    "kind": "stripe",
+    "color": "#F2E6D0"
+   },
+   "footswitches": 1,
+   "led": "green",
+   "name": "AC Duo",
+   "basedOnLook": "Hotone original: warm wood-brown acoustic preamp, cream knobs, two channels MG / PZ"
+  },
+  "power_amp": {
+   "enclosure": "rack",
+   "color": "#2A2A2E",
+   "finish": "brushed",
+   "ink": "#E8E8E8",
+   "knob": "chrome",
+   "knobColor": "#BBBBBB",
+   "controls": [
+    "TUBE",
+    "DEPTH",
+    "PRESENCE",
+    "SAG",
+    "B+",
+    "NFB",
+    "OUTPUT"
+   ],
+   "accent": {
+    "kind": "plate",
+    "color": "#B0302A"
+   },
+   "footswitches": 0,
+   "led": "red",
+   "name": "Power Amp",
+   "basedOnLook": "Hotone original: dark 2U rack tube power amp, chrome knobs, red trim"
+  }
+ }
+}

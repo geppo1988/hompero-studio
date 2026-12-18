@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Hompero Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23c9f23d'/%3E%3Cpath d='M11 8V32M29 8V32M11 20H29' fill='none' stroke='%23101116' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='20' r='7.5' fill='%23c9f23d'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%23101116'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" class="lg-tile"/><path d="M11 8V32M29 8V32M11 20H29" class="lg-h"/><circle cx="20" cy="20" r="7.5" class="lg-ring"/><circle cx="20" cy="20" r="5" class="lg-knob"/><path d="M20 20L23 16.4" class="lg-hand"/></svg><b>HOMPERO <span>STUDIO</span></b></div>
+  <nav class="tabs" aria-label="Views">
+    <button type="button" data-tab="chain"><span class="wide-word">Patch</span><span class="phone-word">Chain</span></button>
+    <button type="button" data-tab="pedal" class="phone-only">Pedal</button>
+    <button type="button" data-tab="settings">Settings</button>
+    <button type="button" data-tab="files"><span class="wide-word">NAM &amp; IR</span><span class="phone-word">NAM/IR</span></button>
+  </nav>
+  <button type="button" id="chip" class="chip" popovertarget="menu"><i aria-hidden="true"></i><span id="chip-text" role="status">Not connected</span></button>
+</header>
+<div id="menu" popover>
+  <button type="button" id="m-connect" data-connect>Connect the pedal</button>
+  <button type="button" id="m-backup">Back up the pedal</button>
+  <button type="button" id="m-restore">Restore from a backup</button>
+  <button type="button" data-file>Open a backup or patch file</button>
+  <button type="button" data-demo>Open the demo</button>
+  <button type="button" id="m-about">About</button>
+  <button type="button" id="m-disconnect">Disconnect</button>
+</div>
+
+<div class="frame">
+<aside>
+  <div id="side-patches"><input id="search" type="search" placeholder="Search patches" aria-label="Search patches" autocomplete="off"><ul id="patches"></ul></div>
+  <nav id="side-groups" aria-label="Groups of settings" hidden><ul id="groups"></ul></nav>
+</aside>
+<main>
+  <section id="welcome" class="chassis" aria-labelledby="welcome-title">
+    <h1 id="welcome-title">No pedal connected</h1>
+    <button type="button" class="primary big" data-connect>Connect the pedal</button>
+    <p class="start-hint">USB cable recommended<span id="bt-hint" hidden> · Bluetooth also works (<button type="button" class="linkish" data-bt>connect over Bluetooth</button>)</span></p>
+    <p id="no-midi" class="note" hidden>This browser has no Web MIDI. Use Chrome or Edge on a computer or on Android. The demo and files work here.</p>
+    <hr>
+    <div class="start-grid">
+      <div><button type="button" data-demo>Try the demo</button><p>No pedal needed: a virtual Ampero II Stage with sample patches. Nothing is sent to a pedal.</p></div>
+      <div><button type="button" data-file>Open a file</button><p>A backup made with this app (.zip) or a single patch (.prst). It opens for reading.</p></div>
+    </div>
+    <details class="start-help"><summary>Before you connect</summary><ol><li>Save your edits on the pedal and close the Hotone software.</li><li>Connect the pedal with a USB cable and switch it on.</li><li>Press Connect the pedal and allow MIDI.</li></ol><p>Chains, scenes, footswitches and every setting explained: what you change is heard at once and stays only when you press Save.</p></details>
+  </section>
+
+  <div id="rig" class="chassis" hidden>
+    <section class="screen stage-view" aria-label="Display">
+      <div class="patch-head">
+        <button type="button" id="patch-open"><span id="patch-label"></span><span id="patch-name"></span></button>
+        <button type="button" id="rename">Rename</button><button type="button" id="undo">Undo</button><button type="button" id="save" class="primary" hidden>Save</button>
+        <button type="button" id="check-chip" hidden><span class="mark" aria-hidden="true">!</span><span id="check-count"></span></button>
+        <div id="meters"></div>
+      </div>
+      <p id="older" class="note" hidden>This file comes from an older firmware. Scene names and auto-off are missing in it.</p>
+      <div id="scenes" role="group" aria-label="Scene"></div>
+      <div id="chain"></div>
+      <div class="chain-foot"><p id="chain-text"></p><div id="routes" role="group" aria-label="How the chains are connected"></div><button type="button" id="compare">Compare scenes</button></div>
+      <p id="empty" hidden>Empty patch. There is nothing in the chain yet.</p>
+    </section>
+    <section id="detail" aria-label="Selected"></section>
+    <section class="pedal" aria-label="Pedal"><div id="floor"></div><div><div id="exp"></div><p id="midi" hidden></p></div></section>
+  </div>
+
+  <div id="files" hidden></div>
+  <div id="settings" hidden><p id="settings-hint" class="quiet">Connect the pedal to see your own values.</p><div id="settings-body"></div></div>
+</main>
+</div>
+
+<div id="toast" role="status"></div>
+<input id="file" type="file" accept=".prst,.zip" hidden><input id="zip" type="file" accept=".zip" hidden>
+<dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet-head"><h2 id="sheet-title"></h2><form method="dialog"><button class="ghost" aria-label="Close">Close</button></form></div><div id="sheet-body"></div></dialog>
+<dialog id="ask" aria-labelledby="ask-title"><form method="dialog"><h2 id="ask-title"></h2><p id="ask-text"></p><label id="ask-remember"><input type="checkbox" id="ask-again"> Do not ask again until I reload the page</label><div class="buttons"><button value="no">Cancel</button><button value="yes" id="ask-yes" class="primary"></button></div></form></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

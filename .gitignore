@@ -1,0 +1,31 @@
+# Private or not ours: the owner's pedal backups, third-party copies (other repos, Hotone manuals and software data), drafts
+backups/
+previews/
+promo/
+RE/refs/
+RE/firmware/
+RE/analysis/
+
+# Generated
+node_modules/
+*.log
+*.err
+RE/render/out_*/
+RE/render/test/
+RE/render/test_*/
+RE/render/preview_*/
+*.blend
+*.blend1
+windows/dist/
+windows/web/
+windows/selftest.png
+site/app/
+site/downloads/
+site/tools/preview_*.png
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/dist/
+__pycache__/

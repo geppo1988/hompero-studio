@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>TONE3000 – returning to Hompero Studio</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           background: #16131d; color: #ece9f2; font: 15px/1.5 system-ui, sans-serif; text-align: center; }
+    a { color: #c6f432; }
+  </style>
+</head>
+<body>
+  <!--
+    Hompero Studio — TONE3000 OAuth callback (copied from the Sonicake CFW app) (redirect_uri). TONE3000 sends the sign-in window here with
+    ?code=…&state=…&tone_id=… (or canceled=true / error=…). This page hands the query to the app, ONLY on this same
+    origin, then closes:
+    1. full-page sign-in (the installed app on Android: the app navigated itself to TONE3000; the pending flow in
+       localStorage says mode "redirect"): the query is stored and the app is loaded again in this window, where it
+       finishes the sign-in;
+    2. popup with an opener: postMessage with targetOrigin = our origin;
+    3. no opener (a cross-origin-opener-policy cut it, or Android opened the popup in a Custom Tab): a same-origin
+       BroadcastChannel; if no app tab answers, the query is stored in localStorage (t3k_pending_callback) and the
+       app tab picks it up when it is in front again ("Continue here" loads the app in this window instead).
+    No external scripts; nothing is sent anywhere else.
+  -->
+  <p id="msg">Returning to Hompero Studio…</p>
+  <p id="more" hidden><a id="here" href="./">Continue in this window</a></p>
+  <script>
+  (function () {
+    var query = location.search.replace(/^\?/, '');
+    var msg = { type: 't3k-callback', query: query };
+    var origin = location.origin;
+    var text = document.getElementById('msg');
+
+    // Keep the one-time code out of the address bar and the history.
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+    function store() {
+      try {
+        localStorage.setItem('t3k_pending_callback', query);
+        localStorage.setItem('t3k_pending_callback_at', String(Date.now()));
+      } catch (e) {}
+      try { sessionStorage.setItem('t3k_pending_callback', query); } catch (e) {}
+    }
+
+    function done() {
+      window.close();
+      setTimeout(function () { text.textContent = 'Done. You can close this window and return to Hompero Studio.'; }, 400);
+    }
+
+    var flow = null;
+    try { flow = JSON.parse(localStorage.getItem('t3k_pending_flow') || 'null'); } catch (e) { flow = null; }
+
+    if (flow && flow.mode === 'redirect') {
+      store();
+      var ret = typeof flow.ret === 'string' && /^\?[\w%=&.~+-]*$/.test(flow.ret) ? flow.ret : '';
+      location.replace('./' + ret);
+      return;
+    }
+
+    var opener = null;
+    try { opener = window.opener && !window.opener.closed ? window.opener : null; } catch (e) { opener = null; }
+
+    if (opener) {
+      try { opener.postMessage(msg, origin); } catch (e) {}
+      setTimeout(done, 150);
+      return;
+    }
+
+    var channel = null;
+    var acked = false;
+    try { channel = new BroadcastChannel('t3k-callback'); } catch (e) { channel = null; }
+
+    if (channel) {
+      channel.onmessage = function (e) {
+        if (e.data && e.data.type === 't3k-callback-ack') { acked = true; done(); }
+      };
+      channel.postMessage(msg);
+    }
+
+    setTimeout(function () {
+      if (acked) return;
+      store();
+      text.textContent = 'Signed in. Go back to Hompero Studio: it continues by itself.';
+      document.getElementById('more').hidden = false;
+      try { window.close(); } catch (e) {}
+    }, channel ? 1500 : 0);
+  })();
+  </script>
+</body>
+</html>

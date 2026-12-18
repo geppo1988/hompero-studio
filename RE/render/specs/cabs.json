@@ -1,0 +1,1040 @@
+{
+ "notes": [
+  "All mic-position variants (A/B/C/D) share one pic, also when Hotone bases them on physically different cabs (Rector 4x12 B Traditional / C Oversized, Ampage 4x10 A vintage vs B SVT-410HLF, Ampage 2x10 A/C vintage vs B/D SVT-210AV): one model per family.",
+  "Fryman = Friedman is inferred from the name; Hotone only says 'boutique UK-style brand'. basedOn says Friedman.",
+  "Look doubts (from memory, no photo check): Gibson 1950s combos drawn single-tone brown (real ones often two-tone brown / tan); EVH 5150III corners black (may be chrome); ENGL drawn with a thin silver frame round the cloth; Bogner 4x10 look assumed = Bogner 4x12 style; Bogner Shiva combo cloth / piping assumed; Orange drawn without piping; modern Marshall (UK Cream, UK 82, UK Custom 1x12, Fryman) black / gold cloth vs vintage salt & pepper (PMR brit4x12) for UK Green / Vintage / Black / Custom 4x12.",
+  "Speaker magnet cover colours: Blue = blue can, Creambacks = cream, Greenback = green are sure; G12H Anniversary, Vintage 30 and G12-65 drawn with black covers and cream / grey labels = assumption.",
+  "Celestion IR pics are the speaker (kind speaker), shared by the 1x12 / 2x12 / 4x12 and closed / open versions of the same speaker; the cab size / back is only in the text.",
+  "Acoustic basedOn for generic body types (Dreadnought, OM, Jumbo, GA, Classical, Mandolin, basses) is the body type, not a brand; only Hum Bird names a model (Gibson Hummingbird).",
+  "Resolution param of the IRs not explained in any text (meaning not verified). User IR text: 1024 / 2048 points from KNOWLEDGE_BASE line 59.",
+  "Hotone's Rector 4x12 D text is cut and runs into a parameter list; the Ampage parameters (EQ I rounder / II fatter, Smooth) come from that block and are used in the bass tips.",
+  "Review 2026-12-18 (gear-expert pass): speakers and cabs checked against Hotone's cab/IR list (e.g. UK Cream = Marshall with G12H-30, UK Custom = EVM12L, UK 82 = 1982B); no text errors found, no changes."
+ ],
+ "effects": {
+  "Voxy 1x10 A": {
+   "basedOn": "VOX 1x10 combo",
+   "about": "Small open-back VOX-style combo with one 10-inch speaker: bright, chimey, light low end. A and B are two different 1x10 cabs of this family.",
+   "tip": "Position moves the mic across the speaker: centre is brighter, towards the edge is darker and rounder.",
+   "pic": "cab_ac4_1x10"
+  },
+  "Voxy 1x10 B": {
+   "basedOn": "VOX 1x10 combo (vintage)",
+   "about": "An older VOX-style open-back 1x10 combo: bright and boxy, with a small, fast low end. Good for clean and crunchy rhythm parts.",
+   "pic": "cab_ac4_1x10"
+  },
+  "Voxy GRN 1x10": {
+   "basedOn": "VOX 1x10 combo with Celestion G10 Greenback",
+   "about": "VOX-style open-back 1x10 combo loaded with a 10-inch Greenback: warmer midrange and softer highs than the other Voxy 1x10 cabs.",
+   "pic": "cab_ac4_1x10"
+  },
+  "Voxy Custom 1x10": {
+   "basedOn": "VOX AC4 (custom)",
+   "about": "Custom version of the small AC4 combo cab: one 10-inch speaker in an open back, bright and compact, made for low-power vintage tones.",
+   "pic": "cab_ac4_1x10"
+  },
+  "TWD 1x10": {
+   "basedOn": "Fender Tweed 1x10 combo (vintage)",
+   "about": "Vintage tweed-era open-back combo with one 10-inch speaker: warm, loose low end and a sweet, slightly boxy midrange.",
+   "tip": "Position moves the mic across the speaker: centre is brighter, towards the edge is darker and rounder.",
+   "pic": "cab_princeton1x10"
+  },
+  "TWD VN 1x10": {
+   "basedOn": "Fender Tweed 1x10 combo with Celestion G10 Vintage",
+   "about": "Custom tweed 1x10 combo fitted with a Celestion 10-inch Vintage speaker: more midrange push and a firmer low end than TWD 1x10.",
+   "pic": "cab_princeton1x10"
+  },
+  "Golden 1x10": {
+   "basedOn": "Gibson 1x10 combo (vintage)",
+   "about": "Vintage Gibson-style 1x10 combo with an open back: soft, warm and a little dark, with a gentle low end.",
+   "pic": "cab_gibson1x10"
+  },
+  "Golden 1x12": {
+   "basedOn": "Gibson 1x12 combo (vintage)",
+   "about": "Vintage Gibson-style 1x12 open-back combo: warm and round, fuller low end than the 1x10, smooth highs. Suits jazz, blues and old rock and roll.",
+   "pic": "cab_gibson1x12"
+  },
+  "UK Custom 1x12": {
+   "basedOn": "Marshall 1x12 cabinet (custom)",
+   "about": "Closed-back British 1x12 cab: tighter lows than a combo, strong midrange. Handy for a smaller Marshall-style sound.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_brit1x12"
+  },
+  "TWD 1x12": {
+   "basedOn": "Fender Tweed 1x12 combo (vintage)",
+   "about": "Vintage tweed-era 1x12 open-back combo: warm, thick midrange and a loose, blooming low end when pushed.",
+   "pic": "cab_tweed1x12"
+  },
+  "TWD Dlx 1x12": {
+   "basedOn": "Fender Tweed Deluxe with Jensen P12R",
+   "about": "Tweed Deluxe-style open-back combo with a 12-inch Jensen alnico speaker: sweet, compressed and quick to break up.",
+   "tip": "Position moves the mic across the speaker: centre is brighter, towards the edge is darker and rounder.",
+   "pic": "cab_tweed1x12"
+  },
+  "Black 1x12": {
+   "basedOn": "Fender 1x12 combo with Celestion Vintage 30",
+   "about": "Blackface-style open-back 1x12 combo with a Vintage 30: the clean Fender sparkle with more midrange bite.",
+   "pic": "cab_deluxe1x12"
+  },
+  "Black Dlx 1x12 A": {
+   "basedOn": "Fender Deluxe Reverb (vintage)",
+   "about": "Vintage blackface Deluxe Reverb-style open-back 1x12: glassy highs, scooped mids, airy lows. A, B and C differ in the speaker fitted.",
+   "tip": "Position moves the mic across the speaker: centre is brighter, towards the edge is darker and rounder.",
+   "pic": "cab_deluxe1x12"
+  },
+  "Black Dlx 1x12 B": {
+   "basedOn": "Fender Deluxe Reverb with Jensen C12R",
+   "about": "Deluxe Reverb-style open-back combo with a ceramic Jensen 12-inch: crisp, bright and a bit thin, the classic small blackface clean.",
+   "pic": "cab_deluxe1x12"
+  },
+  "Black Dlx 1x12 C": {
+   "basedOn": "Fender Deluxe Reverb with a custom speaker",
+   "about": "Deluxe Reverb-style open-back combo with a non-stock speaker: a fuller, smoother version of the blackface 1x12.",
+   "pic": "cab_deluxe1x12"
+  },
+  "Boger 2x12 A": {
+   "basedOn": "Bogner 2x12 with Celestion Greenback",
+   "about": "Closed-back boutique 2x12 with Greenbacks: warm, smooth midrange and soft highs. A has Greenbacks, B Vintage 30s.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_bogner2x12"
+  },
+  "Boger 2x12 B": {
+   "basedOn": "Bogner 2x12 with Celestion Vintage 30",
+   "about": "The same closed 2x12 with Vintage 30s: tighter lows and a forward upper midrange for modern rock and high gain.",
+   "pic": "cab_bogner2x12"
+  },
+  "Glacian 2x12 A": {
+   "basedOn": "Bogner Shiva 2x12 combo",
+   "about": "2x12 cab of a boutique combo: full and balanced, between British and American voicings. B uses alnico Gold speakers.",
+   "pic": "cab_shiva2x12"
+  },
+  "Glacian 2x12 B": {
+   "basedOn": "Bogner Shiva 2x12 with Celestion Alnico Gold",
+   "about": "The same 2x12 combo with alnico Gold speakers: smooth, warm highs and a rich, open midrange.",
+   "pic": "cab_shiva2x12"
+  },
+  "Tang 2x12 A": {
+   "basedOn": "Orange PPC212 (custom)",
+   "about": "Custom version of a closed-back British 2x12: thick lows and a strong midrange. A is the custom cab, B the stock one.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_orange2x12"
+  },
+  "Tang 2x12 B": {
+   "basedOn": "Orange PPC212",
+   "about": "Closed-back British 2x12 with a dense, punchy midrange: good for crunch, stoner and fat rock rhythm tones.",
+   "pic": "cab_orange2x12"
+  },
+  "Messe 2x12": {
+   "basedOn": "Mesa/Boogie 2x12 (custom)",
+   "about": "Custom closed-back American 2x12: tight lows, focused mids. Works well with Mark-style and modern high-gain amps.",
+   "pic": "cab_recto2x12"
+  },
+  "Rector 2x12 A": {
+   "basedOn": "Mesa Rectifier 2x12 with Celestion Vintage 30",
+   "about": "Closed-back Rectifier-style 2x12 with Vintage 30s: aggressive upper mids and tight lows. A, B and C differ in speakers.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_recto2x12"
+  },
+  "Rector 2x12 B": {
+   "basedOn": "Mesa Rectifier 2x12 with Celestion G12H-30",
+   "about": "The same closed 2x12 with G12H-30s: a heavier magnet speaker, punchier lows and a brighter, more even top.",
+   "pic": "cab_recto2x12"
+  },
+  "Rector 2x12 C": {
+   "basedOn": "Mesa Rectifier 2x12 (modified) with Celestion G12M",
+   "about": "Modified Rectifier-style 2x12 with G12M speakers: warmer and smoother, less aggressive than A and B.",
+   "pic": "cab_recto2x12"
+  },
+  "Voxy 2x12 A": {
+   "basedOn": "VOX AC30 with Celestion Alnico Blue",
+   "about": "Open-back AC30-style 2x12 with alnico Blues: chimey, glassy top and a light low end. The five Voxy 2x12 cabs differ only in speakers.",
+   "tip": "Position moves the mic across the speaker: centre is brighter, towards the edge is darker and rounder.",
+   "pic": "cab_ac30"
+  },
+  "Voxy 2x12 B": {
+   "basedOn": "VOX AC30 with Celestion G12H-30",
+   "about": "AC30-style open-back 2x12 with G12H-30s: firmer lows and more power handling, less chime than the alnico versions.",
+   "pic": "cab_ac30"
+  },
+  "Voxy Cream 2x12": {
+   "basedOn": "VOX AC30 with Celestion Alnico Cream",
+   "about": "AC30-style open-back 2x12 with alnico Creams: sweet, open highs and a warm, detailed midrange.",
+   "pic": "cab_ac30"
+  },
+  "Voxy Green 2x12": {
+   "basedOn": "VOX AC30 with Celestion Greenback",
+   "about": "AC30-style open-back 2x12 with Greenbacks: warmer and darker than the Blues, with a soft, singing midrange.",
+   "pic": "cab_ac30"
+  },
+  "Voxy Gold 2x12": {
+   "basedOn": "VOX AC30 with Celestion Alnico Gold",
+   "about": "AC30-style open-back 2x12 with alnico Golds: the chime of the Blue with smoother, rounder highs.",
+   "pic": "cab_ac30"
+  },
+  "Boger 4x10 A": {
+   "basedOn": "Bogner 4x10",
+   "about": "Closed-back boutique 4x10: quick, punchy lows and a clear top. A is the stock cab, B a modified one.",
+   "pic": "cab_bogner4x10"
+  },
+  "Boger 4x10 B": {
+   "basedOn": "Bogner 4x10 (modified)",
+   "about": "Modified version of the boutique 4x10: a different balance of lows and mids, a bit fuller than A.",
+   "pic": "cab_bogner4x10"
+  },
+  "Super 4x10 A": {
+   "basedOn": "Fender Super Reverb with Jensen speakers",
+   "about": "Super Reverb-style open-back combo with four 10-inch Jensens: sparkling highs and a fast, tight low end, great for blues.",
+   "tip": "Position moves the mic across the speaker: centre is brighter, towards the edge is darker and rounder.",
+   "pic": "cab_super4x10"
+  },
+  "Super 4x10 B": {
+   "basedOn": "Fender Super Reverb (vintage) with Fender speakers",
+   "about": "Vintage Super Reverb-style 4x10 with Fender-branded speakers: a slightly softer, rounder version of A.",
+   "pic": "cab_super4x10"
+  },
+  "Boger 4x12 A": {
+   "basedOn": "Bogner 4x12 with Celestion G12T-75",
+   "about": "Closed-back boutique 4x12 with G12T-75s: big lows, crisp highs, scooped mids. A uses G12T-75s, B Vintage 30s.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_bogner4x12"
+  },
+  "Boger 4x12 B": {
+   "basedOn": "Bogner 4x12 with Celestion Vintage 30",
+   "about": "The same closed 4x12 with Vintage 30s: a forward, cutting midrange and tight lows for high gain.",
+   "pic": "cab_bogner4x12"
+  },
+  "Dizzle 4x12 A": {
+   "basedOn": "Diezel 4x12 with Celestion G12K-100",
+   "about": "Closed-back German 4x12 with G12K-100s: huge, even low end, clean and wide. A uses G12K-100s, B Vintage 30s.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_diezel4x12"
+  },
+  "Dizzle 4x12 B": {
+   "basedOn": "Diezel 4x12 with Celestion Vintage 30",
+   "about": "The same 4x12 with Vintage 30s: more midrange bite and grind, less bass than A.",
+   "pic": "cab_diezel4x12"
+  },
+  "Eddie 4x12 A": {
+   "basedOn": "EVH 5150III 4x12",
+   "about": "Closed-back modern high-gain 4x12: tight, heavy lows and a focused upper midrange. B is a modified version.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_evh4x12"
+  },
+  "Eddie 4x12 B": {
+   "basedOn": "EVH 5150III 4x12 (modified)",
+   "about": "Modified version of the same high-gain 4x12: a different speaker / low-end balance from A.",
+   "pic": "cab_evh4x12"
+  },
+  "Engle 4x12 A": {
+   "basedOn": "ENGL 4x12 with Celestion Vintage 30",
+   "about": "Closed-back German 4x12 with Vintage 30s: tight, deep lows and a cutting upper midrange for metal. B uses Greenbacks.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_engl4x12"
+  },
+  "Engle 4x12 B": {
+   "basedOn": "ENGL 4x12 with Celestion Greenback",
+   "about": "The same 4x12 with Greenbacks: warmer and smoother, with softer lows than A.",
+   "pic": "cab_engl4x12"
+  },
+  "Fryman 4x12 A": {
+   "basedOn": "Friedman 4x12 with Celestion Greenback",
+   "about": "Closed-back boutique British-style 4x12 with Greenbacks: warm, singing mids for hot-rodded British amps. B uses Vintage 30s.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_friedman4x12"
+  },
+  "Fryman 4x12 B": {
+   "basedOn": "Friedman 4x12 with Celestion Vintage 30",
+   "about": "The same British-style 4x12 with Vintage 30s: tighter and more aggressive in the upper mids.",
+   "pic": "cab_friedman4x12"
+  },
+  "UK Cream 4x12": {
+   "basedOn": "Marshall 4x12 with Celestion G12H-30",
+   "about": "Closed-back British 4x12 with G12H-30s: punchy, tight lows and a bright, clear top. A heavier sounding Marshall cab.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_brit4x12_modern"
+  },
+  "UK Check 4x12": {
+   "basedOn": "Marshall \"Checkerboard\" 4x12 (vintage)",
+   "about": "Vintage 1960s British 4x12 (the checkerboard-cloth era): warm, loose and woody, with soft, vintage highs.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_brit4x12_check"
+  },
+  "UK Green 4x12": {
+   "basedOn": "Marshall 4x12 with Celestion Greenback (vintage)",
+   "about": "Vintage closed-back British 4x12 with Greenbacks: the classic rock cab, warm mids and smooth, rounded highs.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_brit4x12"
+  },
+  "UK Custom 4x12": {
+   "basedOn": "Marshall 4x12 (custom, vintage) with Electro-Voice EVM12L",
+   "about": "Custom vintage British 4x12 loaded with Electro-Voice 12-inch speakers: very clean, loud and tight, with deep lows.",
+   "pic": "cab_brit4x12"
+  },
+  "UK Vintage 4x12": {
+   "basedOn": "Marshall 4x12 (vintage) with Marshall speakers",
+   "about": "Vintage British 4x12 with the brand's own speakers: a rougher, more mid-heavy voice than the Celestion-loaded cabs.",
+   "pic": "cab_brit4x12"
+  },
+  "UK Black 4x12": {
+   "basedOn": "Marshall 4x12 (vintage) with Celestion Blackback",
+   "about": "Vintage British 4x12 with 1970s black-backed Celestions: close to a Greenback, a little firmer and brighter.",
+   "pic": "cab_brit4x12"
+  },
+  "UK 82 4x12": {
+   "basedOn": "Marshall 1982B",
+   "about": "Large straight-front British 4x12 made for 100 W heads: a big, deep low end with a firm, solid midrange.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_brit1982b"
+  },
+  "Tang 4x12 A": {
+   "basedOn": "Orange PPC412",
+   "about": "Closed-back British 4x12 with a thick, dense midrange and big lows. A is a current cab, B and C vintage ones.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_orange4x12"
+  },
+  "Tang 4x12 B": {
+   "basedOn": "Orange 4x12 (vintage)",
+   "about": "Vintage version of the same British 4x12: looser lows and a warmer, older midrange.",
+   "pic": "cab_orange4x12"
+  },
+  "Tang 4x12 C": {
+   "basedOn": "Orange 4x12 (custom, vintage)",
+   "about": "Custom vintage 4x12 of the same family: a different speaker voicing, fuller and darker than B.",
+   "pic": "cab_orange4x12"
+  },
+  "Messe 4x12 A": {
+   "basedOn": "Mesa/Boogie 4x12 with Black Shadow speakers",
+   "about": "Closed-back American 4x12 with the brand's Black Shadow speakers: tight, focused and articulate. B uses Vintage 30s.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_mesa4x12"
+  },
+  "Messe 4x12 B": {
+   "basedOn": "Mesa/Boogie 4x12 with Celestion Vintage 30",
+   "about": "The same American 4x12 with Vintage 30s: more upper-mid edge and grind than A.",
+   "pic": "cab_mesa4x12"
+  },
+  "Rector 4x12 A": {
+   "basedOn": "Mesa Rectifier 4x12 (custom) with Eminence speakers",
+   "about": "Custom Rectifier-style 4x12 with Eminence speakers: big and modern. A to D are different Rectifier 4x12 cabs and speakers.",
+   "tip": "Dyn 57 for classic bite, Rib 121 or Rib 160 for a darker, smoother top, Mix for a fuller sound.",
+   "pic": "cab_recto4x12"
+  },
+  "Rector 4x12 B": {
+   "basedOn": "Mesa Rectifier Traditional 4x12",
+   "about": "Rectifier-style straight 4x12 with a deeper cabinet: a huge, tight low end for modern high gain.",
+   "pic": "cab_recto4x12"
+  },
+  "Rector 4x12 C": {
+   "basedOn": "Mesa Rectifier Oversized 4x12",
+   "about": "The oversized Rectifier-style 4x12: an even larger box, the deepest and most resonant lows of the set.",
+   "pic": "cab_recto4x12"
+  },
+  "Rector 4x12 D": {
+   "basedOn": "Mesa Rectifier 4x12 (custom) with Celestion G12M-65",
+   "about": "Custom Rectifier-style 4x12 with G12M-65 Creambacks: warmer, smoother mids than the Vintage 30 sound.",
+   "pic": "cab_recto4x12"
+  },
+  "Ampage 2x10 A": {
+   "basedOn": "Ampeg 2x10 (vintage)",
+   "about": "Vintage Ampeg-style closed 2x10 bass cab: punchy and focused, with a clear midrange. A to D are four 2x10 variants.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt210av"
+  },
+  "Ampage 2x10 B": {
+   "basedOn": "Ampeg SVT-210AV",
+   "about": "Closed-back vintage-style 2x10 bass cab: tight lows, warm mids and a smooth top.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt210av"
+  },
+  "Ampage 2x10 C": {
+   "basedOn": "Ampeg 2x10 (modified, vintage)",
+   "about": "Modified vintage 2x10 bass cab: a different low-end and midrange balance from A.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt210av"
+  },
+  "Ampage 2x10 D": {
+   "basedOn": "Ampeg SVT-210AV with Ampeg speakers",
+   "about": "The vintage-style 2x10 bass cab with the brand's own speakers: rounder and a bit darker.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt210av"
+  },
+  "Ampage 4x10 A": {
+   "basedOn": "Ampeg 4x10 (vintage)",
+   "about": "Vintage Ampeg-style 4x10 bass cab: punchy mids and a quick low end. A to D are four 4x10 variants.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt410hlf"
+  },
+  "Ampage 4x10 B": {
+   "basedOn": "Ampeg SVT-410HLF",
+   "about": "Ported 4x10 bass cab with extended low end: deep, solid lows with clear, defined mids.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt410hlf"
+  },
+  "Ampage 4x10 C": {
+   "basedOn": "Ampeg SVT-410HLF (modified)",
+   "about": "Modified version of the ported 4x10: a different low-end voicing from B.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt410hlf"
+  },
+  "Ampage 4x10 D": {
+   "basedOn": "Ampeg 4x10 (modified, vintage)",
+   "about": "Modified vintage 4x10 bass cab: a punchier, more mid-forward variation of A.",
+   "tip": "EQ I is rounder, EQ II fatter and more aggressive; Smooth softens both the deep lows and the top.",
+   "pic": "cab_svt410hlf"
+  },
+  "Dreadnought 1": {
+   "basedOn": "Dreadnought steel-string acoustic",
+   "about": "Body IR of a dreadnought steel-string acoustic: big, strong lows and a lot of projection. Dreadnought 1 and 2 are two different guitars.",
+   "tip": "Use it on the piezo pickup of an acoustic (or a bright electric) to bring back the body sound.",
+   "pic": "ac_dreadnought"
+  },
+  "Dreadnought 2": {
+   "basedOn": "Dreadnought steel-string acoustic",
+   "about": "Body IR of a second dreadnought steel-string: the same big body shape with a different tone balance from Dreadnought 1.",
+   "tip": "Use it on the piezo pickup of an acoustic (or a bright electric) to bring back the body sound.",
+   "pic": "ac_dreadnought"
+  },
+  "Orchestral": {
+   "basedOn": "OM (Orchestra Model) steel-string acoustic",
+   "about": "Body IR of an OM-shaped steel-string: balanced and articulate, tighter lows than a dreadnought. Good for fingerstyle.",
+   "tip": "Use it on the piezo pickup of an acoustic (or a bright electric) to bring back the body sound.",
+   "pic": "ac_om"
+  },
+  "Jumbo": {
+   "basedOn": "Jumbo steel-string acoustic",
+   "about": "Body IR of a jumbo steel-string: a large, round body with deep lows and a wide, full strum sound.",
+   "tip": "Use it on the piezo pickup of an acoustic (or a bright electric) to bring back the body sound.",
+   "pic": "ac_jumbo"
+  },
+  "Hum Bird": {
+   "basedOn": "Gibson Hummingbird",
+   "about": "Body IR of a square-shoulder dreadnought of the Hummingbird type: warm, woody and full, made for strummed chords.",
+   "tip": "Use it on the piezo pickup of an acoustic (or a bright electric) to bring back the body sound.",
+   "pic": "ac_hummingbird"
+  },
+  "Auditorium": {
+   "basedOn": "GA (Grand Auditorium) steel-string acoustic",
+   "about": "Body IR of a grand auditorium steel-string: clear, even and modern, between a dreadnought and an OM.",
+   "tip": "Use it on the piezo pickup of an acoustic (or a bright electric) to bring back the body sound.",
+   "pic": "ac_ga"
+  },
+  "Classical": {
+   "basedOn": "Classical nylon-string guitar",
+   "about": "Body IR of a classical nylon-string guitar: soft attack, warm and round, with a gentle top end.",
+   "tip": "Most natural with a nylon-string piezo; on steel strings it softens the attack.",
+   "pic": "ac_classical"
+  },
+  "Mandolin": {
+   "basedOn": "Mandolin",
+   "about": "Body IR of a mandolin: small and bright, with a short, woody, nasal body tone.",
+   "tip": "Best on single notes high on the neck; cut some lows.",
+   "pic": "ac_mandolin"
+  },
+  "Fretless Bass": {
+   "basedOn": "Fretless acoustic bass guitar",
+   "about": "Body IR of a fretless acoustic bass guitar: woody, soft and round, with the 'mwah' of a fretless.",
+   "tip": "Use it on an electric bass to get a woody, acoustic bass body.",
+   "pic": "ac_acoustic_bass"
+  },
+  "Double Bass": {
+   "basedOn": "Double bass (upright)",
+   "about": "Body IR of an upright double bass: deep, woody and soft, with a slow, round attack.",
+   "tip": "Use it on an electric bass, neck pickup, for upright-style lines.",
+   "pic": "ac_double_bass"
+  },
+  "Blue 1x12 Close": {
+   "basedOn": "Celestion Alnico Blue (1x12, closed back)",
+   "about": "IR of a closed-back 1x12 with one Celestion Alnico Blue: chimey, sparkling top and a light low end. Closed back: tighter, fuller lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_alnico_blue"
+  },
+  "Blue 1x12 Open": {
+   "basedOn": "Celestion Alnico Blue (1x12, open back)",
+   "about": "IR of an open-back 1x12 with one Celestion Alnico Blue: chimey and airy, the most open of the Blue IRs. Open back: airier, looser lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_alnico_blue"
+  },
+  "Blue 2x12 Close": {
+   "basedOn": "Celestion Alnico Blue (2x12, closed back)",
+   "about": "IR of a closed-back 2x12 with two Celestion Alnico Blues: chime with a firmer low end than the 1x12. Closed back: tighter, fuller lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_alnico_blue"
+  },
+  "Blue 2x12 Open": {
+   "basedOn": "Celestion Alnico Blue (2x12, open back)",
+   "about": "IR of an open-back 2x12 with two Celestion Alnico Blues: the classic chimey British combo sound. Open back: airier, looser lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_alnico_blue"
+  },
+  "G12H-C 1x12 Close": {
+   "basedOn": "Celestion G12H Creamback (1x12, closed back)",
+   "about": "IR of a closed-back 1x12 with a G12H Creamback: tight lows, bright and punchy upper mids. Closed back: tighter, fuller lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_creamback"
+  },
+  "G12H-C 1x12 Open": {
+   "basedOn": "Celestion G12H Creamback (1x12, open back)",
+   "about": "IR of an open-back 1x12 with a G12H Creamback: punchy and bright with an open, roomy feel. Open back: airier, looser lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_creamback"
+  },
+  "G12H-C 2x12 Close": {
+   "basedOn": "Celestion G12H Creamback (2x12, closed back)",
+   "about": "IR of a closed-back 2x12 with two G12H Creambacks: firm lows and a clear, bright midrange. Closed back: tighter, fuller lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_creamback"
+  },
+  "G12H-C 2x12 Open": {
+   "basedOn": "Celestion G12H Creamback (2x12, open back)",
+   "about": "IR of an open-back 2x12 with two G12H Creambacks: bright and punchy with a looser low end. Open back: airier, looser lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_creamback"
+  },
+  "G12H-C 4x12": {
+   "basedOn": "Celestion G12H Creamback (4x12, closed back)",
+   "about": "IR of a closed-back 4x12 with four G12H Creambacks: big, tight lows and bright mids for hard rock.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_creamback"
+  },
+  "G12H-A 2x12 Close": {
+   "basedOn": "Celestion G12H Anniversary (2x12, closed back)",
+   "about": "IR of a closed-back 2x12 with two G12H Anniversary speakers: heavy magnet, tight lows and a bright, focused top. Closed back: tighter, fuller lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_anniversary"
+  },
+  "G12H-A 2x12 Open": {
+   "basedOn": "Celestion G12H Anniversary (2x12, open back)",
+   "about": "IR of an open-back 2x12 with two G12H Anniversary speakers: punchy and bright with an open sound. Open back: airier, looser lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_anniversary"
+  },
+  "G12H-A 4x12": {
+   "basedOn": "Celestion G12H Anniversary (4x12, closed back)",
+   "about": "IR of a closed-back 4x12 with four G12H Anniversary speakers: big, punchy and articulate classic rock cab.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12h_anniversary"
+  },
+  "G12M-C 2x12 Close": {
+   "basedOn": "Celestion G12M Creamback (2x12, closed back)",
+   "about": "IR of a closed-back 2x12 with two G12M Creambacks: Greenback-like warm mids with more headroom. Closed back: tighter, fuller lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12m_creamback"
+  },
+  "G12M-C 2x12 Open": {
+   "basedOn": "Celestion G12M Creamback (2x12, open back)",
+   "about": "IR of an open-back 2x12 with two G12M Creambacks: warm and singing with an airy low end. Open back: airier, looser lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12m_creamback"
+  },
+  "G12M-C 4x12": {
+   "basedOn": "Celestion G12M Creamback (4x12, closed back)",
+   "about": "IR of a closed-back 4x12 with four G12M Creambacks: warm, smooth British rock sound with solid lows.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12m_creamback"
+  },
+  "Green 2x12": {
+   "basedOn": "Celestion G12M Greenback (2x12, closed back)",
+   "about": "IR of a closed-back 2x12 with two Greenbacks: warm midrange, soft highs, early speaker breakup feel.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_greenback"
+  },
+  "Green 4x12": {
+   "basedOn": "Celestion G12M Greenback (4x12, closed back)",
+   "about": "IR of a closed-back 4x12 with four Greenbacks: the classic British rock stack sound, warm and smooth.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_greenback"
+  },
+  "V30 2x12": {
+   "basedOn": "Celestion Vintage 30 (2x12, closed back)",
+   "about": "IR of a closed-back 2x12 with two Vintage 30s: forward upper mids, tight lows, cuts through a band.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_vintage30"
+  },
+  "V30 4x12": {
+   "basedOn": "Celestion Vintage 30 (4x12, closed back)",
+   "about": "IR of a closed-back 4x12 with four Vintage 30s: the modern rock / metal cab, tight lows and an aggressive midrange.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_vintage30"
+  },
+  "G12-65 4x12": {
+   "basedOn": "Celestion G12-65 (4x12, closed back)",
+   "about": "IR of a closed-back 4x12 with four G12-65s: big warm lows, smooth mids and soft highs, a late-1970s rock sound.",
+   "tip": "Low Cut and High Cut trim the IR; a high cut around 6-8 kHz removes fizz.",
+   "pic": "spk_g12_65"
+  },
+  "User IR 1": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 2": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 3": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 4": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 5": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 6": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 7": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 8": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 9": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 10": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 11": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 12": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 13": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 14": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 15": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 16": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 17": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 18": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 19": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 20": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 21": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 22": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 23": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 24": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 25": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 26": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 27": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 28": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 29": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 30": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 31": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 32": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 33": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 34": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 35": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 36": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 37": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 38": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 39": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 40": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 41": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 42": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 43": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 44": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 45": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 46": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 47": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 48": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 49": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  },
+  "User IR 50": {
+   "basedOn": null,
+   "about": "Slot for your own cabinet impulse response (IR), 1024 or 2048 points. Load a WAV IR into it with the editor, then pick the slot here.",
+   "pic": "user_ir"
+  }
+ },
+ "pics": {
+  "cab_ac4_1x10": {
+   "kind": "cab",
+   "model": "ac4_1x10",
+   "basedOnLook": "VOX AC4-style small combo seen as a cab: black vinyl, brown diamond grille cloth, thin white piping, top handle"
+  },
+  "cab_princeton1x10": {
+   "kind": "cab",
+   "model": "princeton1x10",
+   "basedOnLook": "tweed Princeton-style small combo: lacquered tweed, brown / gold striped cloth, leather handle (PMR model)"
+  },
+  "cab_gibson1x10": {
+   "kind": "cab",
+   "model": "gibson1x10",
+   "basedOnLook": "1950s Gibson GA-style small combo: brown covering, brown / gold striped cloth, gold piping, top handle"
+  },
+  "cab_gibson1x12": {
+   "kind": "cab",
+   "model": "gibson1x12",
+   "basedOnLook": "1950s Gibson GA-style 1x12 combo: brown covering, brown / gold striped cloth, gold piping, top handle"
+  },
+  "cab_brit1x12": {
+   "kind": "cab",
+   "model": "brit1x12",
+   "basedOnLook": "Marshall 1912-style 1x12 cab: black levant, black / gold basketweave cloth, white piping, black corners, top handle"
+  },
+  "cab_tweed1x12": {
+   "kind": "cab",
+   "model": "tweed1x12",
+   "basedOnLook": "Fender 5E3 Tweed Deluxe-style combo: lacquered tweed, brown / gold striped cloth, leather handle"
+  },
+  "cab_deluxe1x12": {
+   "kind": "cab",
+   "model": "deluxe1x12",
+   "basedOnLook": "Fender blackface Deluxe Reverb-style combo: black tolex, silver grille cloth, white piping, plain top strip, handle"
+  },
+  "cab_bogner2x12": {
+   "kind": "cab",
+   "model": "bogner2x12",
+   "basedOnLook": "Bogner-style closed 2x12: black bronco tolex, black cloth, silver piping, chrome corners, side handles"
+  },
+  "cab_shiva2x12": {
+   "kind": "cab",
+   "model": "shiva2x12",
+   "basedOnLook": "Bogner Shiva-style 2x12 combo seen as a cab: black tolex, black cloth, silver piping, plain top strip, handle"
+  },
+  "cab_orange2x12": {
+   "kind": "cab",
+   "model": "orange2x12",
+   "basedOnLook": "Orange PPC212-style closed 2x12: orange tolex, beige basketweave cloth, black corners, side handles"
+  },
+  "cab_recto2x12": {
+   "kind": "cab",
+   "model": "recto2x12",
+   "basedOnLook": "Mesa Rectifier-style horizontal 2x12: black bronco tolex, black jute cloth, black corners, side handles"
+  },
+  "cab_ac30": {
+   "kind": "cab",
+   "model": "ac30",
+   "basedOnLook": "VOX AC30-style 2x12 combo seen as a cab: black vinyl, brown diamond grille cloth, white piping, top handle"
+  },
+  "cab_bogner4x10": {
+   "kind": "cab",
+   "model": "bogner4x10",
+   "basedOnLook": "Bogner-style closed 4x10 (assumed look): black bronco tolex, black cloth, silver piping, chrome corners"
+  },
+  "cab_super4x10": {
+   "kind": "cab",
+   "model": "super4x10",
+   "basedOnLook": "Fender blackface Super Reverb-style 4x10 combo: black tolex, silver grille cloth, white piping, plain top strip"
+  },
+  "cab_bogner4x12": {
+   "kind": "cab",
+   "model": "bogner4x12",
+   "basedOnLook": "Bogner-style 4x12 (PMR model): black bronco tolex, black cloth, silver piping, chrome corners, casters"
+  },
+  "cab_diezel4x12": {
+   "kind": "cab",
+   "model": "diezel4x12",
+   "basedOnLook": "Diezel-style straight 4x12 (PMR model): black vinyl, black cloth, black corners, casters"
+  },
+  "cab_evh4x12": {
+   "kind": "cab",
+   "model": "evh4x12",
+   "basedOnLook": "EVH 5150III-style slanted 4x12: black tolex, black cloth, black corners, side handles, casters"
+  },
+  "cab_engl4x12": {
+   "kind": "cab",
+   "model": "engl4x12",
+   "basedOnLook": "ENGL-style slanted 4x12: black tolex, black cloth, thin silver frame, black corners, casters"
+  },
+  "cab_friedman4x12": {
+   "kind": "cab",
+   "model": "friedman4x12",
+   "basedOnLook": "Friedman-style slanted 4x12 (British look): black levant, black / gold cloth, white piping, black corners"
+  },
+  "cab_brit4x12_modern": {
+   "kind": "cab",
+   "model": "brit4x12_modern",
+   "basedOnLook": "Marshall 1960A-style slanted 4x12, modern: black levant, black / gold cloth, white piping, black corners"
+  },
+  "cab_brit4x12_check": {
+   "kind": "cab",
+   "model": "brit4x12_check",
+   "basedOnLook": "1960s Marshall-style 4x12 with checkerboard (basketweave) cloth: black levant, white piping, black corners"
+  },
+  "cab_brit4x12": {
+   "kind": "cab",
+   "model": "brit4x12",
+   "basedOnLook": "Marshall 1960A-style slanted 4x12 (PMR model): black levant, salt & pepper cloth, white piping, corners"
+  },
+  "cab_brit1982b": {
+   "kind": "cab",
+   "model": "brit1982b",
+   "basedOnLook": "Marshall 1982B-style straight 4x12, taller than the 1960: black levant, black / gold cloth, white piping"
+  },
+  "cab_orange4x12": {
+   "kind": "cab",
+   "model": "orange4x12",
+   "basedOnLook": "Orange PPC412-style straight 4x12: orange tolex, beige basketweave cloth, black corners, side handles"
+  },
+  "cab_mesa4x12": {
+   "kind": "cab",
+   "model": "mesa4x12",
+   "basedOnLook": "Mesa/Boogie-style straight 4x12: black bronco tolex, black jute cloth, black corners, side handles"
+  },
+  "cab_recto4x12": {
+   "kind": "cab",
+   "model": "recto4x12",
+   "basedOnLook": "Mesa Rectifier-style slanted 4x12 (PMR model): black bronco tolex, black jute cloth, black corners, casters"
+  },
+  "cab_svt210av": {
+   "kind": "cab",
+   "model": "svt210av",
+   "basedOnLook": "Ampeg SVT-210AV-style 2x10: black tolex, silver / black striped cloth, white piping, chrome corners"
+  },
+  "cab_svt410hlf": {
+   "kind": "cab",
+   "model": "svt410hlf",
+   "basedOnLook": "Ampeg SVT-410HLF-style 4x10 (PMR model): black vinyl, silver / black striped cloth, chrome corners"
+  },
+  "ac_dreadnought": {
+   "kind": "acoustic",
+   "body": "dreadnought",
+   "basedOnLook": "dreadnought steel-string: natural spruce top, dark rosewood-style back / sides, black pickguard"
+  },
+  "ac_om": {
+   "kind": "acoustic",
+   "body": "orchestra",
+   "basedOnLook": "OM (Orchestra Model) steel-string: smaller waist, natural spruce top, tortoise pickguard"
+  },
+  "ac_jumbo": {
+   "kind": "acoustic",
+   "body": "jumbo",
+   "basedOnLook": "jumbo steel-string: large round lower bout, natural or sunburst top, large pickguard"
+  },
+  "ac_hummingbird": {
+   "kind": "acoustic",
+   "body": "square_shoulder_dreadnought",
+   "basedOnLook": "Gibson Hummingbird-style square-shoulder dreadnought: cherry sunburst top, large decorated pickguard"
+  },
+  "ac_ga": {
+   "kind": "acoustic",
+   "body": "auditorium",
+   "basedOnLook": "GA (Grand Auditorium) steel-string with cutaway: natural spruce top, dark back / sides"
+  },
+  "ac_classical": {
+   "kind": "acoustic",
+   "body": "classical",
+   "basedOnLook": "classical nylon-string: light spruce or cedar top, round soundhole with rosette, slotted headstock, no pickguard"
+  },
+  "ac_mandolin": {
+   "kind": "acoustic",
+   "body": "mandolin",
+   "basedOnLook": "A-style (teardrop) mandolin: sunburst carved top, f-holes or oval soundhole, 8 strings"
+  },
+  "ac_acoustic_bass": {
+   "kind": "acoustic",
+   "body": "acoustic_bass",
+   "basedOnLook": "fretless acoustic bass guitar: large jumbo-like body, natural top, long neck without frets"
+  },
+  "ac_double_bass": {
+   "kind": "acoustic",
+   "body": "double_bass",
+   "basedOnLook": "upright double bass: large violin-shaped body, dark varnished wood, f-holes, endpin"
+  },
+  "spk_alnico_blue": {
+   "kind": "speaker",
+   "model": "Celestion Alnico Blue",
+   "basedOnLook": "12-inch: grey pressed-steel frame, bright blue painted alnico magnet can, dark paper cone with ribbed surround, label on the can"
+  },
+  "spk_g12h_creamback": {
+   "kind": "speaker",
+   "model": "Celestion G12H-75 Creamback",
+   "basedOnLook": "12-inch: grey pressed-steel frame, large ceramic magnet with a cream plastic cover, dark paper cone, label on the cover"
+  },
+  "spk_g12h_anniversary": {
+   "kind": "speaker",
+   "model": "Celestion G12H Anniversary",
+   "basedOnLook": "12-inch: grey pressed-steel frame, heavy ceramic magnet with a black cover, dark paper cone, cream label (assumed colours)"
+  },
+  "spk_g12m_creamback": {
+   "kind": "speaker",
+   "model": "Celestion G12M-65 Creamback",
+   "basedOnLook": "12-inch: grey pressed-steel frame, ceramic magnet with a cream plastic cover, dark paper cone, label on the cover"
+  },
+  "spk_greenback": {
+   "kind": "speaker",
+   "model": "Celestion G12M Greenback",
+   "basedOnLook": "12-inch: grey pressed-steel frame, ceramic magnet with a green plastic back cover, dark paper cone, label on the cover"
+  },
+  "spk_vintage30": {
+   "kind": "speaker",
+   "model": "Celestion Vintage 30",
+   "basedOnLook": "12-inch: grey pressed-steel frame, ceramic magnet with a black cover, dark paper cone, cream label (assumed colours)"
+  },
+  "spk_g12_65": {
+   "kind": "speaker",
+   "model": "Celestion G12-65",
+   "basedOnLook": "12-inch: grey pressed-steel frame, large ceramic magnet with a black cover, dark paper cone, label on the cover (assumed colours)"
+  },
+  "user_ir": {
+   "enclosure": "none"
+  }
+ }
+}

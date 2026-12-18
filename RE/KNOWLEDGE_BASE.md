@@ -1,0 +1,278 @@
+# Ampero II Stage — Knowledge Base
+
+Single entry point of the Hotone Ampero II Stage (MP-380) project. The owner has the unit. All documents of this project
+are in **English**. Started 2026-12-17.
+
+**Owner priority 1:** understand every function of the pedal and use it fully. Then a dedicated app. CFW comes last.
+
+Evidence tags: **[H]** Hotone document, **[R]** community repo (read, not tested by us), **[PC]** seen on the owner's PC,
+**[I]** inference.
+
+## 0. Current state (2026-12-17, end of day): start here
+
+**App Hompero Studio** (`app/`, local only, not published; preview `ampero-stage-app`, port 8775; the owner uses it in Chrome).
+Works on the connected pedal: all patch editing, Save with name, backup, restore of patches and settings, writing the proven settings.
+Commands are tested on the real pedal; the Save, Restore and Settings **buttons** only with a fake pedal so far.
+
+**Night 6 (owner asleep, pedal unplugged; nothing sent to the pedal):** new effect picker with a picture and a description
+for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below); **Undo on the connected pedal** written
+(`app/js/undo.js`, unit tests pass, **not tried on the pedal yet**); TONE3000 / Bluetooth study in `RE/docs/tone3000_bluetooth_study.md`.
+
+**Next, in this order**
+1. Owner: look at the new picker and the pictures (wrong colours / models are listed in each spec file's "notes"). Try Undo on A59-5.
+2. What the owner finds while using the app.
+3. Settings without a proven command: MIDI page, USB levels, colour, brightness, dual-switch jobs, Global EQ main switch, global BPM.
+   The rule "byte = id - 1" suggests their ids, but nothing is proven: ask the owner before a try.
+4. Loading IR / NAM files: converters + upload images done and checked byte for byte against real Stage uploads
+   (`app/test/uploads.mjs`, study doc section 5). **"NAM & IR" view done (2026-12-18)**: `js/files-view.js` + `loadFile` in app.js,
+   30 NAM / 50 IR slots, Load / Replace / drop a file, name check (ASCII, 16), demo works; on the pedal `StageLink.uploadFile` opens the
+   guard for that one slot only (`uploadTo`), then reads the list back and checks the name. **Never tried on the pedal**: next = one NAM
+   + one IR into a slot the owner picks, owner present. Rename / delete not offered: dtnprt (0x08000002/1) and jpfaria (0x02000008/
+   0x01000008) disagree on the commands. **TONE3000 integrated (2026-12-18)**: `js/t3k.js` (port of the Sonicake CFW app `lib/t3k/`: OAuth PKCE popup, TONE3000's own
+   picker `prompt=select_tone` with `format=nam&architecture=2` or `format=ir`, /tones, /models, Bearer download in memory, tokens in
+   sessionStorage), `t3k_callback.html` (copied from the CFW app), `t3k_config.json` (**the Sonicake CFW publishable key, reused (owner 2026-12-18: only one key per account)**, copied from the live CFW app's
+   public config; the CFW sources hold only the placeholder. The owner must add `http://localhost:8775/t3k_callback.html` — later the
+   GitHub Pages address — to the redirect URIs in TONE3000 settings). "TONE3000" button on every slot; creator + licence kept per slot in
+   localStorage and shown under the name. `?t3kmock=1` = mock (made-up A2 model and WAV). Tests `app/test/t3k.mjs`. **Tried by the owner
+   against the real TONE3000 in the demo (2026-12-18): works** ("in demo è ottimo").
+5. **Owner's wishes (2026-12-17, night), details to agree:**
+   - **Bluetooth code done (2026-12-18), never tried on the Stage:** `app/js/ble.js` makes Web Bluetooth BLE-MIDI look like Web
+     MIDI ports, so `StageLink.connect(log, ports)` runs the same device code and guards (`frameDelayMs` 8 over BT). Spec framing in
+     20-byte packets (`packSysex` / `Unpacker`, test `app/test/ble.mjs`); start card link "connect over Bluetooth" (Chrome/Edge).
+     Unknown: whether the Stage offers the standard BLE-MIDI service at all, and whether it takes SysEx split over packets (the CFW
+     pedals got one whole message per write). First test with the owner: connect + read only, then one live edit on A59-5.
+   - **Bluetooth** (owner 2026-12-18: the app connects over BT like the Sonicake CFW app) and **TONE3000** (integrated like in the
+     CFW app): analysis + plan in `RE/docs/tone3000_bluetooth_study.md`. Key fact: the Stage runs NAM A2 slim 0 natively in float
+     (NAMB), the same network as our PM NAM CFW but without quantisation; Hotone's software only links to the TONE3000 site.
+   - **Effect picker**: done in night 6 (owner had said "vai, fai quello che vuoi"); review with the owner.
+   - "Segnali e cia": dropped by the owner (2026-12-18).
+6. **GitHub Pages ready (2026-12-18), nothing published (ask first):** `app/` is the whole site (relative paths, checked from a
+   sub-path), `README.md`, `LICENSE` (MIT, holder "Hompero Studio authors" until the owner picks a name), `LICENSES.txt` (+ Oswald OFL in
+   `fonts/OFL.txt`, test fixtures, renders), `.nojekyll`, test fixtures copied to `app/test/fixtures` (jpfaria, MIT) so `npm test`
+   runs inside the repo. `data/library.json` kept with an exclusion note, as dtnprt does with the same data on his Pages site.
+   On publishing: register `https://<user>.github.io/<repo>/t3k_callback.html` on TONE3000.
+
+7. **2026-12-18 (day):** start screen = central card like the CFW app (Connect / Try the demo / Open a file); About page
+   (`app/js/about.js`: version 0.1 alpha, connection, credits, licences, REPO empty until published); 9 acoustic body renders
+   (`RE/render/acoustics_ampero.py`, `render_aco.ps1`, `app/img/aco/`, 32 samples) → 377 of 517 effects with a picture; expert review
+   of all spec texts (20 `about`/`tip` fixes, every `basedOn` confirmed, open doubts in each spec's `notes`), effect_info rebuilt.
+   Owner asked about APK + Windows installer instead of a PWA: Android WebView has no Web MIDI / Web Bluetooth, so Android = TWA of the
+   published site (needs the PWA manifest + offline), Windows = Electron installer; proposed order PWA → TWA → Electron, plus a landing
+   page at the Pages root with the app under `/app/`. Waiting for the owner's go.
+
+8. **Offline apps (owner 2026-12-18: "windows app e android che funzionino offline"):**
+   - **Windows = Electron** in `windows/` (`npm run dist` → `dist/HomperoStudio-Setup-0.1.0.exe`, 128 MB, NSIS per user, unsigned).
+     `copy-app.mjs` copies `app/` (minus tests) to `web/`; `main.js` serves it on `http://localhost:47808` (fixed port, so the TONE3000
+     return address is `http://localhost:47808/t3k_callback.html`, to register), grants midi/midiSysex/bluetooth to that origin only,
+     Web Bluetooth chooser (4 s scan, dialog if several), TONE3000 popup as child window, other links in the system browser.
+     `npx electron selftest.js` (or the packaged exe with HOMPERO_SELFTEST=1) checks MIDI SysEx, files, demo, screenshot: PASS
+     unpacked and packaged. Installer not run on this PC; real pedal not tried.
+   - **Android** in `android/` (`build.cmd` → `dist/HomperoStudio-0.1-debug.apk`, 8.1 MB, debug-signed, `io.github.hompero.studio`,
+     minSdk 26): WebView + WebViewAssetLoader (`https://appassets.androidplatform.net/`, files copied from `app/` at build, shim
+     injected first), `navigator.requestMIDIAccess` via MidiManager (SysEx rebuilt in Kotlin), `window.HomperoBle` = Android BLE MIDI
+     with a chooser, file picker, blob downloads saved via SAF, TONE3000 window in-app (register
+     `https://appassets.androidplatform.net/t3k_callback.html`; Google sign-in likely blocked in WebViews). Kotlin tests 11/11, shim
+     tests 9/9 (`node android/test/shim.test.mjs`). No emulator here: nothing run on a phone yet. Release keystore = owner's, later;
+     before GitHub move the `.gradle/uds` line from `android/gradle.properties` to the user-level file.
+
+9. **Landing page (owner 2026-12-18: landing as home, app under /app, apps to download):** `site/` = Pages root (`index.html`,
+   `landing.css`, `landing.js`, `img/` demo screenshots + icon; README there). `node site/build.mjs` copies `app/` → `site/app/` and the
+   newest installers → `site/downloads/` (gitignored) and writes `site.json`; with `repo` set, downloads come from GitHub Releases
+   (Pages max 100 MB per file, the exe is 122 MB). Preview: launch config `hompero-site` (:8776). Checked desktop 1440 + phone 390,
+   no 404s, /app/ demo works, APK served. Not published.
+
+10. **GitHub repo `geppo1988/hompero-studio` (owner 2026-12-18), prepared, NOT pushed:** the AmperoStage2 folder is the repo (local
+   `git init`, branch main, no commit yet). Root `README.md` (intro: make setting up the pedal as easy as possible), `LICENSE` (MIT,
+   geppo1988 and contributors), `.gitignore` keeps out backups/, previews/, promo/, RE/refs, RE/firmware, RE/analysis (Hotone text),
+   render outputs, builds. 441 files, 8.7 MB, scanned: no personal paths/names/tokens (render scripts now use env BLENDER /
+   PEDAL_LIB, KB credentials note made generic, android gradle.properties without the user path). `.github/workflows/pages.yml`
+   runs the tests + `site/build.mjs` and deploys `site/`. `site/site.json` repo set → download buttons = latest release assets
+   `HomperoStudio-Setup-0.1.0.exe`, `HomperoStudio-0.1-debug.apk`. Android build: Gradle file watching misses changes on
+   SynologyDrive, use `build.cmd --no-watch-fs`.
+
+**Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
+leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.
+
+**Pedal as left:** patch A60-1, all settings as before the tests, A59-5 empty. The owner's unsaved edit of A60-1 (first effect off in scene 2)
+was dropped with their OK; copy in `backups/edits/A60-1_edited_2026-12-17T2055.bin`.
+
+**Test tools** (`RE/tools/`, run with node, Chrome disconnected): `live_test`, `save_test`, `restore_test` (A59-5), `settings_test`, `setting_probe`,
+`settings_restore_test`, `page_watch` (read only). All go through `midi_bridge.py`, which has its own whitelist.
+
+## 1. Folder layout
+
+| Path | Content |
+|---|---|
+| `../GUIDE.md` | **Practical user guide, task-oriented (owner priority 1)** |
+| `refs/manual/` | Official PDFs + extracted text: manual V1.5.1 and V1.7.0, effect list V1.7.0, MIDI list V1.0.2 (still the newest for the Stage, checked 2026-12-17), drum list V1.0.4 |
+| `refs/projects/` | Source snapshots of community repos, for reading only (no `.git`). Not our code |
+| `refs/photos/` | Empty: no Stage internal photos found |
+| `firmware/` | Empty: firmware not downloaded (ask the owner first) |
+| `docs/` | `stage_commands.md` (commands, tests), `chain_view_design.md` (app design) |
+| `tools/` | Test and backup tools, see section 0 |
+| `../app/`, `../backups/`, `../previews/` | The app, pedal backups, screenshots |
+
+## 2. Device facts
+
+- 12 slots (2 chains × 6), 300 patches, 5 scenes, 60 s stereo looper, 100 drum rhythms. [H]
+- 24-bit / 44.1 kHz, 5" 800×480 touch screen, USB audio 8×8, Bluetooth 4.2 audio + BLE MIDI, Wi-Fi. [H]
+- 50 user IRs (1024 / 2048 points), 30 Sound Clone, 30 NAM (A2, Lite format). [H]
+- USB ids on the owner's PC: `84EF:0053` (MIDI) and `84EF:0052` (audio, plus a "Hotone Audio DFU" interface). The audio
+  and DFU interfaces showed status *Error* in Windows; cause not investigated. MIDI is OK. [PC]
+- Latest firmware on Hotone's site: **V1.7.0** (2026-07-22, needs Ampero II Software V1.5.1). Earlier: 1.6.5, 1.6.4, 1.5.1,
+  1.4.1, 1.3.3, 1.2.1, 1.1.0, 1.0.x. [H] The owner has V1.7.0.
+- Official editors exist for Windows, macOS, iOS and Android. [H]
+
+### Hardware
+
+Ampero II **Stomp** (MP-300): ADSP-21573 (2× SHARC+ + ARM) + NXP i.MX RT1052, per earlier research in
+`../../PocketMaster/RE/docs/mini_multifx_landscape.md`. Our older notes list the same chips + XU210 for the Stage, without
+a teardown behind it. **Stage chips are unconfirmed.** The FORMAT.md author also places an ESP32 (Bluetooth) in the Stage,
+from the Android app code. [R]
+
+A teardown video of an "Ampero II" exists (VTR Effects, youtube.com/watch?v=VzWcWAVc4fo): model and contents not checked.
+No FCC filing of the MP-380 found.
+
+## 3. Manual V1.5.1 → V1.7.0
+
+NAM module; tuner Hi-Prec mode and Link VOL; Tuner and Looper as footswitch jobs; expression Auto-OFF with OFF Time.
+Effects added in V1.6.4 per Hotone's news post: Limiter, Bass Line, Pitch Shift HQ, Vocal Harmony, four PRE AMPs, Feedback,
+Velvet Verb HQ. V1.6.5 is a stability fix.
+
+Release notes (V1.7.0 PDF): NAM module = V1.7.0; Auto-OFF, Tuner / Looper footswitch jobs, Hi-Prec and Link VOL = V1.6.4.
+
+### Hotone PC software 1.5.1: "credentials expired" in the Community
+
+Data in `%APPDATA%\com.hotone.mp380\Ampero II\shared_preferences.json` (Flutter). The saved login token (`flutter.token`,
+JWT) can expire and still be sent, which gives this message. The file also stores the password: never copy, print or share it. **Fix, confirmed by the owner 2026-12-17:** close the app, remove only `flutter.token`, reopen and log in.
+
+### Full device backup (PC software 1.5.1, strings in `data/app.so`)
+
+A "Machine Backup" module exists (`Views/Global/MachineBackup/`), cloud only: the first run uploads everything, later runs
+only changes; it walks numbered data "types" (meaning not known) and uploads a final JSON. The owner does not find it in
+the menus (2026-12-17); why is not known. The manual says "all data, including global settings", with no item list.
+Patch export warns that NAM and third-party IR files are not exported. A local full backup = candidate first app feature.
+
+## 4. Community projects
+
+| Project | Device | Content | Licence |
+|---|---|---|---|
+| **jpfaria/hotone-ampero-2** | **Stage V1.7.0** | Protocol measured on a real Stage, Python CLI (macOS) | MIT |
+| **dtnprt/ampero2-com-re** | Stomp | `tools/FORMAT.md` (German): SysEx, presets, firmware container, IR / NAM upload | MIT + exclusions |
+| **dtnprt web editor** (`dtnprt.github.io/ampero`) | Stomp, Stage branches | Full Web MIDI editor, plain JS, `?sim` simulator | MIT, except the effect data from Hotone |
+| Daniellopezluis/ampero2-forge | All three (claimed) | Python / MCP server, backup scripts, DSP check | MIT per its README |
+| davidjaneiro92/ampero-prst-research | Stage | `.prst` format study (Portuguese) | none |
+| koschrys7/chrysiko-remote | Stomp | Phone remote | none |
+| xCONEx/VLTN-Tone-Studio-ampero | Stomp | Desktop editor (beta), not downloaded | GPL-3.0 |
+| maxsuelslima/ampero2-reverse-firmware | Ampero II (MP-350) | "Open firmware" plan, no working firmware. Docs kept | MIT |
+| **Dubshift** (dubshift.dev) | Stomp, Mini | Working custom firmware. **States that the Stage is not supported** | closed |
+| FredLabWorks/ampero-ii-stage-releases | Stage V1.7.0 | Third-party firmware patcher, seen in search results; **repo now 404** | ? |
+
+`refs/projects/maxsuelslima_docs/` **is not reliable**: placeholder USB ids (`1234:5678`), a CRC32 claim and a memory map
+that conflict with the verified HTFW facts in FORMAT.md. Do not build on it.
+
+## 5. Protocol (short; details in the repos)
+
+- SysEx `F0 21 25 4D 50 …`, nibble-encoded, LZO1X payload. Same USB vendor (84EF) as our other devices. [R, PC]
+- Covered on a real Stage by jpfaria: patches, scenes, knobs, block on/off, models, scene names, tempo, volume, footswitch
+  jobs, quick knobs, expression targets, patch MIDI, many globals, global EQ, NAM / IR / clone upload. [R]
+- Not captured there: chain topology, expression range / curve, some globals. dtnprt documents routing and expression
+  range for the Stomp. [R]
+- Stage patch image: 7701 bytes (7705 with the patch number), 5 scenes × 12 slots × 25 floats. [R]
+
+### Safety rules for any tool of ours
+
+1. A wrong id or value can **silence the pedal's SysEx until a power cycle** (seen 3 times by jpfaria).
+2. Reading a patch by index **switches the pedal to it** and loses unsaved edits (dtnprt, on a Stomp).
+3. Global writes one at a time, only documented values, then read back.
+4. Input source left on USB 3/4 makes the patch silent: always restore it.
+5. Close Hotone's editor first (Windows MIDI ports).
+6. Full preset backup before the first write.
+
+## 6. Dedicated app: assessment
+
+Feasible without touching the firmware: most of the protocol is known and MIT-licensed. The existing web editor is
+complete but follows Hotone's structure, so it does not solve the owner's problem (knowing *how* to do things).
+
+Where ours would differ:
+
+| Idea | Why |
+|---|---|
+| **Task wizards** (scenes, wah/volume, 4-cable, two outputs, re-amp) | The manual explains menus, not goals |
+| **One-page patch view**: chain, scenes × blocks grid, footswitches, expression together | The pedal spreads them over 3 views |
+| **Scene compare**: differences from scene 1 | Only a colour on the pedal |
+| **Patch doctor**: gate side chain, USB source, muted outputs, lost targets, mono after stereo | Finds "no sound" causes |
+| **Move a block without losing assignments** | The pedal resets quick knob and expression targets |
+| **Backup / library / search by effect** | 300 patches |
+
+Open: new app or a module in the Sonicake CFW app; reuse of dtnprt code (MIT); effect names come from Hotone data.
+
+### App (first version built 2026-12-17; present state in section 0)
+Folder `app/`, name **Hompero Studio** (owner, 2026-12-17; no trademark check done). Plain JavaScript, no build step, made for GitHub Pages.
+- Engine copied from dtnprt (MIT) in `app/js/engine/`; decoder, chain view, checks, globals and UI are ours.
+- Design and patch layout: `docs/chain_view_design.md`. Commands, Stage vs Stomp: `docs/stage_commands.md`.
+- `link.js` lets only the proven messages through. Run the checks with `node app/test/run.mjs`.
+- Local preview: launch entry `ampero-stage-app` (port 8775), `?demo` opens the demo.
+- `app/data/library.json` is built by `tools/build_app_library.py` from Hotone's data: decide about this before publishing.
+- Rebuild the request references with `tools/make_get_vectors.py`.
+- The dtnprt editor must not be used to write to a Stage: several offsets are for the Stomp.
+
+### Effect pictures (night 6, 2026-12-17/18)
+Same method as the PocketMaster CFW app: real look minus logos, our model name only, Blender with `pedal_lib` from
+`PocketMaster/RE/cfw/design/img/pedal_render` (read only, never changed).
+- Specs `RE/render/specs/*.json` (one entry per Hotone effect: basedOn, about, tip, picture shape and colours; doubts in each file's `notes`).
+  `cabs.json` is the master for cabs: do not regenerate it.
+- Scripts: `pedals_ampero.py` (generic shapes: stomp sizes, round, wedge, treadle, graphic EQ, rack, tape, rotary), `amps_ampero.py`
+  (PocketMaster amps + `ampero_amp_models.py`), `cabs_ampero.py`, `speakers_ampero.py`. Runners `render_fx.ps1` (24 samples),
+  `render_amps.ps1` / `render_cabs.ps1` (32 samples), all -t 3, BelowNormal. One picture again: `REDO=1` + its key.
+- `to_webp.py <fx|amp|cab|spk> <out dir>` crops and writes `app/img/<kind>/<key>.webp`; then `build_info.py` writes `app/data/effect_info.json`
+  (a picture is listed only if its webp exists). `sheet.py` makes contact sheets.
+- State 2026-12-18: 172 effect pictures, 58 amps, cabs and speakers rendered; the 9 acoustic-body sims (`aco/*`) have no model yet and show
+  the category icon. About 5 MB of webp in `app/img`.
+
+## 7. Custom firmware: assessment
+
+- For the **Stomp** V2.5.0, the container is LZO without encryption, with CRC-16 checks only [R], and Dubshift shows that
+  modified images run on that model. The Stage container has **not** been examined by us.
+- No public Stage custom firmware is available now. Update-mode keys and recovery for the Stage are unknown.
+- Different architecture from our MVsilicon devices: almost nothing of the current CFW can be reused.
+- Owner rule: no extra hardware for recovery. So no flashing before the recovery path is known.
+
+Order: guide > app > firmware study (offline, read-only) > decide.
+
+## 8. Open questions
+
+1. (answered: V1.7.0)
+2. The owner plays through an **FRFR speaker or headphones** (2026-12-17). Has an expression pedal with a toe switch (Hotone Ampero II Press, per the owner, "mi pare"; manual in `refs/manual/`). External switches: not known.
+3. Which functions are unclear in practice: they decide the first wizards.
+
+## Diary
+
+- **2026-12-17** Project created. Manual V1.5.1 read in full, V1.7.0 by differences; MIDI list read; effect list read in
+  part, names and counts from the editor data. GUIDE.md written. Community repos surveyed. Nothing sent to the pedal.
+- **2026-12-17 (evening)** App 0.1 built and checked in demo, desktop and phone. Commands re-checked against the Stage captures.
+  Nothing sent to the pedal yet.
+- 2026-12-17: app redesigned as hardware (third version, owner: "bellissimo"). Name Hompero Studio, new logo. The demo is fully editable (`js/edit.js`, `js/controls.js`), a connected pedal stays read only. Screens in `previews/v3_*`.
+- **2026-12-17 (night): first contact with the owner's pedal**, read only. Firmware V1.7.0, USB 84EF:0053. `RE/tools/stage_pull.mjs` (app code + `midi_bridge.py`,
+  winmm) read 300 patches, 9 global pages and the name lists in 62 s with no error; the active patch came back. Backup: `backups/2026-12-17_first/` (ZIP + raw
+  reads). `verify_backup.mjs`: ZIP = raw reads, names = name list, every effect code known, our layout decodes all 300. 135 patches are listed with content.
+  Empty NAM and Sound Clone lists, 50 user IR slots with default names. The IR files themselves are not read.
+- Learned: with Sync on, Time / Rate hold a note index 0-10 (1/1 1/2 1/2D 1/2T 1/4 1/4D 1/4T 1/8 1/8D 1/8T 1/16; 4, 5, 7, 8 confirmed, the rest from the manual
+  order). The app reads this with `asRead()` in library.js. The app opens a backup ZIP as if it were the pedal (`BackupLink`), changes stay in the page.
+- The built-in browser of Claude refuses Web MIDI: use Chrome / Edge for a live connection in the app.
+- **2026-12-17 (late): first live edits on the owner's pedal**, on the empty patch A59-5, not saved, stored patch checked unchanged. See "Tested on the
+  owner's Stage" in `docs/stage_commands.md`. The app now edits a connected pedal live: knobs, on / off, effect choice, scenes, volume, tempo, scene names.
+  Not possible yet on the pedal: save, undo, patch name, moving blocks, routing, footswitch / knob / EXP jobs, settings. Not yet tried in Chrome with the pedal.
+- A60-5 is **not** empty (9CORE patches: A59-1, A60-1 to A60-5). Empty test patch agreed with the owner: A59-5.
+- **2026-12-17 (night, 2)**: moving blocks, routing, footswitch / knob / EXP jobs now work live too (tested on A59-5). Still missing on the pedal: save, undo, patch name, settings. The owner used the app in Chrome with the pedal: the connection works.
+- **2026-12-17 (night, 3)**: Save works on the pedal (tested on A59-5). The app has a Save button with name and confirmation; `link.savePatch` can write only the active patch. Still missing on the pedal: undo, settings, restore of a backup.
+- **2026-12-17 (night, 4)**: Restore from a backup works (tested on A59-5 with copies of A01-2 and A02-2, then emptied again). App menu: Restore from a backup; each patch is read before it is replaced and checked after. The copies of the replaced patches live only while that window is open. Not restored: settings, IR, NAM. Still missing on the pedal: undo, settings.
+- **2026-12-17 (night, 5)**: settings can be changed on the pedal and restored from a backup (inputs, outputs, EXP/CTRL jacks, display mode, bank select, auto cab, global tempo switch, USB output of the jacks, Global EQ bands). Five page 1 settings were read from the wrong byte before: fixed. Still missing: undo on the pedal, and the settings without a proven command.
+- **2026-12-17 (night, 6)**, owner asleep, pedal unplugged. **Effect picker**: a click shows a card with a 3D picture, "Based on", a short text in our own words
+  and a tip; "Use …" or a double-click puts the effect in. Data `app/data/effect_info.json` (built by `RE/render/build_info.py` from `RE/render/specs/*.json`,
+  written by 5 agents from the Hotone Effect List, uncertain models marked "(?)" and listed in each file's "notes"). Pictures `app/img/{fx,amp,cab}/*.webp`
+  from Blender (`RE/render/pedals_ampero.py` generic shapes from the specs, `amps_ampero.py`, `cabs_ampero.py`; PocketMaster `pedal_lib` reused;
+  `to_webp.py` crops and converts). **Undo on the pedal**: `undo.js` compares the patch with the one before the change and sends the live changes back,
+  only if the result is exactly the patch before ('exact'), or the same in the scene that plays when a block was put back ('scene': its other scenes then
+  follow scene 1, as on the pedal). Refuses changes made in another patch or scene. Unit tests in `app/test/run.mjs`; not tried on the pedal.
+

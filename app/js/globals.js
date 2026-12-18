@@ -10,9 +10,10 @@ export function decodeEq(b) {
 }
 
 // Settings that can be written: page -> byte in the page -> [id, highest option]. Measured on a Stage by jpfaria, tried on ours with
-// RE/tools/settings_test.mjs. All other ids are unknown, and an unknown id or value can hang the pedal: never add a guess.
+// RE/tools/settings_test.mjs. 1/9 (48V, id 0x0A) from the Hotone app (setting card 48V -> globalDataSingleParamChange 0x0001000A).
+// All other ids are unknown, and an unknown id or value can hang the pedal: never add a guess.
 const IDS = {
-  1: { 0: [0x01, 2], 1: [0x02, 2], 2: [0x03, 1], 3: [0x04, 1], 6: [0x07, 2], 7: [0x08, 2], 8: [0x09, 1], 10: [0x0b, 2], 11: [0x0c, 1], 15: [0x10, 3], 16: [0x11, 3] }, // byte = id - 1
+  1: { 0: [0x01, 2], 1: [0x02, 2], 2: [0x03, 1], 3: [0x04, 1], 6: [0x07, 2], 7: [0x08, 2], 8: [0x09, 1], 9: [0x0a, 1], 10: [0x0b, 2], 11: [0x0c, 1], 15: [0x10, 3], 16: [0x11, 3] }, // byte = id - 1
   2: { 5: [0x06, 4] },
   7: { 15: [0x06, 1], 0: [0x01, 2, 0], 1: [0x01, 2, 1], 2: [0x02, 50, 0], 3: [0x02, 50, 1] }, // third number: EXP/CTRL jack, sent as [jack, 0, value, 0]
   8: { 0: [0x01, 1], 1: [0x02, 1], 3: [0x04, 1] },

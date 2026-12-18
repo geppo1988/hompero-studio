@@ -17,7 +17,7 @@ const NONE = new Uint8Array(0);
 class ReadOnlyDevice extends AmperoDevice {
   saveTo = null; writeTo = null; uploadTo = null; // uploadTo = [cmd, offset, value]: one upload into one slot
   _send(cmd, payload, kind) {
-    if (kind !== KIND_GET && !(this.editing && (LIVE.has(cmd) || isSettingMessage(cmd, payload) || (cmd === SAVE && this.saveTo !== null && rd32(payload, 0) === this.saveTo) || (cmd === WRITE && this.writeTo !== null && rd32(payload, 0) === this.writeTo) || (this.uploadTo && cmd === this.uploadTo[0] && rd32(payload, this.uploadTo[1]) === this.uploadTo[2])))) throw new Error('blocked: this version only reads from the pedal');
+    if (kind !== KIND_GET && !(this.editing && (LIVE.has(cmd) || isSettingMessage(cmd, payload, this.profile?.id) || (cmd === SAVE && this.saveTo !== null && rd32(payload, 0) === this.saveTo) || (cmd === WRITE && this.writeTo !== null && rd32(payload, 0) === this.writeTo) || (this.uploadTo && cmd === this.uploadTo[0] && rd32(payload, this.uploadTo[1]) === this.uploadTo[2])))) throw new Error('blocked: this version only reads from the pedal');
     return super._send(cmd, payload, kind);
   }
 }
@@ -123,12 +123,12 @@ export class StageLink extends EventTarget {
     if (list[slot] !== name) throw new Error(`the pedal did not confirm the file (the list shows "${list[slot] || 'empty'}")`);
     return list;
   }
-  /** The setting ids are measured on the Stage only: another device (Ampero II) would get commands nobody checked. */
-  _settingsOk() { if (this.profile !== STAGE) throw new Error(`${this.profile.name}: settings are read only (ids not checked on this pedal)`); }
+  /** Setting ids exist for the Stage (tried) and the Ampero II (from a third party's captures, not tried by us). */
+  _settingsOk() { if (!['stage', 'ampero2'].includes(this.profile.id)) throw new Error(`${this.profile.name}: settings are read only`); }
   /** Writes one setting, reads its page back and returns it. The pedal keeps settings at once, without a save. */
   async writeSetting(page, at, v) {
     this._settingsOk();
-    await this.push([['setting', settingMessage(page, at, v)]]); await new Promise((r) => setTimeout(r, 150));
+    await this.push([['setting', settingMessage(page, at, v, this.profile?.id)]]); await new Promise((r) => setTimeout(r, 150));
     const now = await this.globalPage(page);
     if (now[at] !== (v & 255)) throw new Error(`the pedal did not take the setting (it holds ${now[at]})`);
     return now;
@@ -165,8 +165,7 @@ export class StageLink extends EventTarget {
   async settingPages() { const pages = {}; for (const n of [1, 2, 3, 6, 7, 8, 10]) pages[n] = await this.globalPage(n); return pages; }
   /** Puts the settings of a backup back, one at a time, only those that differ and can be written. */
   async restoreSettings(want) {
-    if (this.profile !== STAGE) return { changed: 0, skipped: Object.keys(want).length ? 1 : 0, other: true };
-    const { list, eq, skipped } = settingChanges(await this.settingPages(), want);
+    const { list, eq, skipped } = settingChanges(await this.settingPages(), want, this.profile?.id);
     for (const x of list) await this.writeSetting(x.page, x.at, x.v);
     if (Object.keys(eq).length) await this.writeEq(eq);
     return { changed: list.length + Object.keys(eq).length, skipped };

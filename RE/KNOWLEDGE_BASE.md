@@ -198,7 +198,10 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
    `settings_test.mjs hotone`: 23 settings, each changed only its own byte and was put back. Global EQ: output 0x00030003 u32
    (0 unbal., 1 bal., 2 all; float at byte 144 of page 3), volume = field 30 (0-100) via 0x00030002 (`eq_switch_test.mjs`).
    48V (R) = page 1 id 0x0A, tried 2026-12-18 (on, then off). No command in the Hotone app for: language, global tempo,
-   PATCH FS FUNC, drum page, calibrate. Backups restore every writable setting. Ampero II: settings stay read only (ids unchecked).
+   PATCH FS FUNC, drum page, calibrate. Backups restore every writable setting.
+   Ampero II: writable too with `IDS_AMPERO2` (globals.js): the same ids (Hotone's app is one code base, package `mp350`),
+   confirmed by RenatoValentim/ampero-ii-usb (captures of a real MP-350): + GROUND LIFT 1/5, no BT, no LED strip, one EXP/CTRL
+   jack on page 7 (type byte 0, single 1, dual 2-3, PATCH FS FUNC 0x70005 u32 byte 7, GLOBAL TEMPO byte 8). Not tried by us.
 
 **Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
 leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.

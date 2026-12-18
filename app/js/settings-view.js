@@ -81,7 +81,7 @@ function card(s, ctx, again) {
   let held = null; // knob value while it turns: the pedal gets it once, at the end
   const v = rawValue(s, ctx.pages, ctx.extra), warn = warning(s, v), id = idOf(s), isOpen = open.has(id), idle = s.when && ctx.pages && ctx.pages[s.page]?.[s.when.at] !== s.when.is;
   const main = ['eq', 'eqout', 'eqvol'].includes(s.at) && ctx.eqGlobal; // Global EQ switch, outputs and volume: their own commands
-  const shut = ctx.locked || (ctx.write && !main && !canWrite(s.page, s.at)), shows = ctx.write && shut && s.page;
+  const shut = ctx.locked || (ctx.write && !main && !canWrite(s.page, s.at, ctx.dev)), shows = ctx.write && shut && s.page;
   const put = (x, moving) => { if (shut) { ctx.onLocked(); return; } if (main) { if (moving) { held = x; return; } const y = x ?? held; held = null; if (y !== null && y !== v) ctx.eqGlobal(s.at, y); return; } if (ctx.write) { if (moving) { held = x; return; } const y = x ?? held; held = null; if (y !== null && y !== v) ctx.write(s, y); return; } if (x !== null) store(s, x, ctx); if (!moving) again(); };
   const list = allValues(s, v, put), mean = meaning(s, v);
   return h('li', { class: `card${isOpen ? ' open' : ''}${idle ? ' idle' : ''}${['bpm', 'db', 'number'].includes(s.kind) ? ' turn' : ''}` },

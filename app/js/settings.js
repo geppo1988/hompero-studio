@@ -109,22 +109,27 @@ export const SETTINGS = [
 ];
 
 // ---- Ampero II (MP-350): the same menus without Bluetooth, internet, LED strip and second EXP/CTRL jack (AmperoII/RE/KNOWLEDGE_BASE.md).
-// Its global pages are not measured by us: every row is "not confirmed", the MIDI page (other byte layout) is not read at all,
-// and nothing is written (canWrite in globals.js knows only Stage ids). Rows here only explain; values are a hint at most.
-const AMPERO2_DROP = new Set(['48V (R)', 'EXP/CTRL 2 FUNC', 'EXT FS3 (single)', 'EXT FS3 (dual)', 'EXT FS4 (dual)', 'LED STRIP', 'INPUT CH (BT)']);
+// Its global pages are not measured by us: every row is "not confirmed". Ids and bytes from IDS_AMPERO2 in globals.js (third-party
+// captures of a real MP-350): the same as the Stage, except one EXP/CTRL jack (page 7) and GROUND LIFT. Drum page: not read.
+const AMPERO2_DROP = new Set(['EXP/CTRL 2 FUNC', 'EXT FS3 (single)', 'EXT FS3 (dual)', 'EXT FS4 (dual)', 'LED STRIP', 'INPUT CH (BT)']);
 const ampero2Row = (s) => {
   const r = { ...s, sure: 0 };
-  if (s.page === 6 || s.page === 10) { delete r.page; delete r.at; } // MIDI page: other layout on the Ampero II; drum page: not checked
+  if (s.page === 10) { delete r.page; delete r.at; } // drum page: not checked
+  const at7 = { 'EXT FS1 (single)': 1, 'EXT FS1 (dual)': 2, 'EXT FS2 (dual)': 3, 'PATCH FS FUNC': 7, 'GLOBAL TEMPO': 8 }[s.name]; // one jack: other bytes
+  if (s.page === 7 && at7 !== undefined) r.at = at7;
+  if (s.name === 'Global tempo value') { delete r.page; delete r.at; delete r.when; }
+  if (r.when?.at === 15) r.when = { ...r.when, at: 8 };
   if (s.name === 'MIDI IN SOURCE') r.options = [[0, 'DIN Only', 'Only the MIDI IN jack.'], [2, 'USB Only', 'Only USB.'], [3, 'Mixed', 'Both together.']];
   if (s.name === 'INPUT CH (TRS)') r.name = 'INPUT CH (DIN)';
   if (s.name === 'CLOCK OUT (TRS)') r.name = 'CLOCK OUT (DIN)';
+  if (s.name === 'CLOCK SOURCE' && r.options) r.options = r.options.map(([v, t, x]) => [v, t.replace('TRS', 'DIN'), x.replace('MIDI IN jack', 'MIDI IN jack (DIN)')]);
   if (s.name === 'EXP/CTRL 1 FUNC') { r.name = 'EXP/CTRL FUNC'; r.about = 'What is plugged into the EXP/CTRL jack. The built-in pedal is EXP 1/2; the jack is EXP 3.'; r.options = JACK('EXP 3'); }
   if (s.name.startsWith('REC LEVEL (1/2)')) r.about = 'Recording level of chain A with effects.';
   if (s.name === 'Reset patches') r.about = 'Puts patches A01-1 to A31-4 back to the factory sounds. Your own patches in those places are lost.';
   if (s.name === 'PATCH MODE' && r.options) r.options = [[0, 'Mode 1', 'Big patch number.'], [1, 'Mode 2', 'Big patch name.']];
   return r;
 };
-const GROUND_LIFT = { name: 'GROUND LIFT', kind: 'switch', options: SWITCH('The ground of the outputs is connected.', 'Lifts the ground of the XLR outputs, against hum from a ground loop.'), about: 'On the Ampero II this is a menu setting, not a switch on the back.', tip: 'Try it only when you hear hum with the XLR outputs connected.' };
+const GROUND_LIFT = { name: 'GROUND LIFT', page: 1, at: 4, def: 0, kind: 'switch', options: SWITCH('The ground of the outputs is connected.', 'Lifts the ground of the XLR outputs, against hum from a ground loop.'), about: 'On the Ampero II this is a menu setting, not a switch on the back.', tip: 'Try it only when you hear hum with the XLR outputs connected.' };
 export const AMPERO2_SETTINGS = SETTINGS.filter((g) => g.id !== 'wireless').map((g) => ({ ...g,
   about: g.id === 'display' ? 'How the screen looks.' : g.id === 'controls' ? 'How the footswitches choose patches, and what is plugged into the EXP/CTRL jack.' : g.id === 'midi' ? 'For external controllers (5-pin DIN or USB) and for sharing a tempo.' : g.about,
   rows: [...g.rows.filter((s) => !AMPERO2_DROP.has(s.name)).map(ampero2Row), ...(g.id === 'io' ? [GROUND_LIFT] : [])] }));

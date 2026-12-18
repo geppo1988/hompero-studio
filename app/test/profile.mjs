@@ -14,6 +14,7 @@ import { makeBackup } from '../js/backup.js';
 import { StageLink } from '../js/link.js';
 import { settingsFor, SETTINGS } from '../js/settings.js';
 import { canWrite } from '../js/globals.js';
+import * as g2 from '../js/globals.js';
 import { decompress } from '../js/engine/lzo1x.js';
 import { readZip } from '../js/engine/zip.js';
 import { decodePrst } from '../js/engine/prst.js';
@@ -103,10 +104,18 @@ link.profile = STAGE; await assert.rejects(link.restorePatch(5, raw), /another f
 const a2 = settingsFor(AMPERO2), names = a2.flatMap((g) => g.rows.map((s) => s.name));
 assert.equal(settingsFor(STAGE), SETTINGS); assert.equal(settingsFor(null), SETTINGS);
 assert.ok(!a2.some((g) => g.id === 'wireless'));
-for (const n of ['LED STRIP', 'EXP/CTRL 2 FUNC', 'INPUT CH (BT)', 'Bluetooth AUDIO', '48V (R)']) assert.ok(!names.includes(n), n);
-for (const n of ['GROUND LIFT', 'EXP/CTRL FUNC', 'INPUT CH (DIN)']) assert.ok(names.includes(n), n);
+for (const n of ['LED STRIP', 'EXP/CTRL 2 FUNC', 'INPUT CH (BT)', 'Bluetooth AUDIO']) assert.ok(!names.includes(n), n);
+for (const n of ['GROUND LIFT', 'EXP/CTRL FUNC', 'INPUT CH (DIN)', '48V (R)']) assert.ok(names.includes(n), n);
 assert.ok(a2.every((g) => g.rows.every((s) => !s.sure)), 'nothing is confirmed on an Ampero II');
-assert.ok(!a2.find((g) => g.id === 'midi').rows.some((s) => s.page), 'the MIDI page has another layout: not read');
+// Every Ampero II row with a page can be written with the Ampero II ids; one jack: EXT FS bytes 1-3, PATCH FS FUNC 7, tempo 8.
+for (const s of a2.flatMap((g) => g.rows).filter((x) => x.page && typeof x.at === 'number')) assert.ok(g2.canWrite(s.page, s.at, 'ampero2'), s.name);
+const row = (n) => a2.flatMap((g) => g.rows).find((s) => s.name === n);
+assert.deepEqual([row('EXT FS1 (single)').at, row('EXT FS1 (dual)').at, row('EXT FS2 (dual)').at, row('PATCH FS FUNC').at, row('GLOBAL TEMPO').at, row('GROUND LIFT').at], [1, 2, 3, 7, 8, 4]);
+const hx = ([c, p]) => `${c.toString(16)}:${Buffer.from(p).toString('hex')}`;
+assert.equal(hx(g2.settingMessage(7, 7, 52, 'ampero2')), '70005:34000000'); assert.equal(hx(g2.settingMessage(7, 3, 19, 'ampero2')), '70003:01001300');
+assert.equal(hx(g2.settingMessage(1, 4, 1, 'ampero2')), '10005:01'); assert.ok(g2.isSettingMessage(0x00070005, Uint8Array.of(52, 0, 0, 0), 'ampero2'));
+for (const f of [() => g2.settingMessage(6, 0, 1, 'ampero2'), () => g2.settingMessage(6, 8, 1, 'ampero2'), () => g2.settingMessage(8, 10, 1, 'ampero2'), () => g2.settingMessage(7, 7, 50, 'ampero2'), () => g2.settingMessage(7, 3, 31, 'ampero2'), () => g2.settingMessage(1, 4, 1)]) assert.throws(f);
+assert.ok(!g2.isSettingMessage(0x00070005, Uint8Array.of(52, 0, 0, 0)), 'PATCH FS FUNC is not a Stage id');
 assert.match(a2.find((g) => g.id === 'system').rows.find((s) => s.name === 'Reset patches').about, /A01-1 to A31-4/);
 assert.ok(SETTINGS.some((g) => g.id === 'wireless') && canWrite(1, 15), 'the Stage keeps its settings');
 

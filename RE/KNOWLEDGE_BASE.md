@@ -175,8 +175,10 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
    - The pedal confirms every message with kind **0x14** (same serId, offset = total, no data) and may ask to resend from an
      offset with **0x13**: both are kept out of the reassembler. We confirm each complete answer with 0x14 (echo of its
      module byte, offset = total).
-   Checked: Windows app -> picker -> Bluetooth -> "9CORE SOLDANO", "Live, V1.7.0". Not yet tested over BLE: live edits,
-   save, backups, uploads. Source: Hotone's official Android app V1.2.2 (res.hotoneaudio.com, owner OK), decompiled with
+   Checked: Windows app -> picker -> Bluetooth -> "9CORE SOLDANO", "Live, V1.7.0"; `BLE=1 undo_test` and `live_test` on A59-5
+   = same results as USB. **First NAM + IR uploads ever, over Bluetooth** (`upload_test.mjs 30 50`, owner's slots): red01.namb ->
+   NAM 30 "HS NAM test" in 7.1 s, ir_normalized.wav -> IR 50 "HS IR test" in 7.7 s, both confirmed by the lists read back.
+   Not yet tested over BLE: save, backups, the Android app. Source: Hotone's official Android app V1.2.2 (res.hotoneaudio.com, owner OK), decompiled with
    blutter outside the repo (`C:\Users\d.dandrea\re_tools`); only behaviour noted here, no Hotone code copied. Their app
    writes with response, one whole frame per write (MTU 517, 240 stream bytes per frame, ~100 ms between chunks), checksum
    byte = `(cmd >> 16) & 0xFF`; the Stage also accepted our 20-byte BLE-MIDI packets, write without response and our checksum.

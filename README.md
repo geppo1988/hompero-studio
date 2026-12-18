@@ -51,6 +51,12 @@ cable and press **Connect the pedal**.
 Made for firmware **V1.7.0**. The app sends only requests and changes that were checked on a real Stage: unknown messages can
 make the pedal stop answering until it is switched off and on, so the app refuses them.
 
+**Ampero II** (MP-350, the floor model with the built-in pedal): recognised and editable, but not tried on one yet. The app
+says so when it connects and lets you stay read only. Make a backup first, and please report how it goes.
+
+**Found a bug?** [Report it here](https://github.com/geppo1988/hompero-studio/issues/new?template=bug.yml) (also from the
+app: menu > Report a bug).
+
 ## What is in this repository
 
 | Folder | What |

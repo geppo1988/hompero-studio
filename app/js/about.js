@@ -1,8 +1,9 @@
 // About page: version, what the app does, how it is connected, credits and licences.
 import { h } from './dom.js';
 
-export const VERSION = '0.1.1 alpha';
+export const VERSION = '0.1.2 alpha';
 export const REPO = 'https://github.com/geppo1988/hompero-studio';
+export const BUG_URL = `${REPO}/issues/new?template=bug.yml`;
 
 const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 const credit = (who, what, href) => h('li', {}, href ? link(href, who) : h('b', {}, who), ` — ${what}`);
@@ -18,11 +19,13 @@ export function aboutBody(conn) {
   return [
     h('div', { class: 'about-head' }, logo || '', h('p', { class: 'about-ver' }, `Version ${VERSION} · made for firmware V1.7.0`)),
     h('p', {}, 'Hompero Studio shows what your Hotone Ampero II Stage is doing and makes it easier to use: chains drawn the way the pedal builds them, every effect with a picture and what it is based on, scenes, footswitches and all settings explained, backups, NAM models and IRs (also straight from TONE3000).'),
-    h('p', {}, 'An Ampero II (MP-350, the floor model with the built-in pedal) is recognised too. It opens for reading only, until its live messages are tested on a real pedal. Try it without a pedal with ?demo=ampero2.'),
+    h('p', {}, 'An Ampero II (MP-350, the floor model with the built-in pedal) is recognised too and can be edited, but nobody has tried it on one yet: make a backup first, and please tell us how it goes. Try it without a pedal with ?demo=ampero2.'),
     h('p', {}, 'With a pedal connected you hear each change at once; it stays on the pedal only when you press Save. In the demo you can try everything.'),
     h('p', { class: 'about-state' }, state),
     h('h3', {}, 'Free and open source'),
     h('p', {}, 'MIT licence. ', REPO ? link(REPO, 'Source code on GitHub') : 'The source code will be published on GitHub.', ' · ', h('a', { href: 'LICENSES.txt', target: '_blank' }, 'All licences')),
+    h('h3', {}, 'Found a bug?'),
+    h('p', {}, 'Tell us on GitHub: what you did, what happened, and your pedal and firmware. ', link(BUG_URL, 'Report a bug'), ' · ', link(`${REPO}/issues`, 'Known issues')),
     h('h3', {}, 'Thanks to'),
     h('ul', { class: 'about-credits' },
       credit('dtnprt', 'Ampero II web editor and protocol notes: the USB code, LZO and file formats come from there (MIT)', 'https://github.com/dtnprt'),

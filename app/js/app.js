@@ -126,8 +126,8 @@ const dev = () => st.patch?.profile ?? st.link?.profile ?? STAGE;
 /** A01-1 … A60-5 on the Stage, A01-1 … A75-4 on the Ampero II. */
 const patchLabel = (i, p) => (p?.label ? p : dev()).label(i);
 const onPedal = () => Boolean(st.link && !st.link.demo && st.link.editing);
-const canEdit = () => Boolean((st.link?.demo || onPedal()) && !st.fileName);
-const locked = () => ({ locked: !canEdit(), onLocked: () => toast(st.fileName ? 'A file opens for reading only.' : !dev().live && st.link && !st.link.demo ? `${dev().name}: read only for now.` : 'Read only.') });
+const canEdit = () => Boolean((st.link?.demo || (onPedal() && st.link.editing)) && !st.fileName);
+const locked = () => ({ locked: !canEdit(), onLocked: () => toast(st.fileName ? 'A file opens for reading only.' : st.link && !st.link.demo && !st.link.editing ? `${dev().name}: read only.` : 'Read only.') });
 let toastTimer, frame;
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
 
@@ -552,7 +552,7 @@ async function renderSettings() {
   if (phone.matches) $('groups').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const shared = { pages: st.pages, extra: st.extra, real: Boolean(st.link?.copy || onPedal() || (st.link && !st.link.demo)), list, device: dev() === STAGE ? 'a Stage' : `an ${dev().name}` };
   const quiet = (t) => ({ locked: true, onLocked: () => toast(t) });
-  drawSettings($('settings-body'), st.group, { ...shared, ...(st.link?.demo ? {} : st.link && !dev().live ? quiet(`${dev().name}: change the settings on the pedal. The app only shows them.`) : st.link ? pedalSettings() : quiet('Open the demo to try the settings.')) });
+  drawSettings($('settings-body'), st.group, { ...shared, ...(st.link?.demo ? {} : st.link && !st.link.editing ? quiet(`${dev().name}: read only. Change the settings on the pedal.`) : st.link ? pedalSettings() : quiet('Open the demo to try the settings.')) });
   $('settings-hint').hidden = Boolean(st.link);
   if (st.link && !st.pages && !st.busy) {
     await run('Reading the settings…', async () => { const pages = {}; for (const n of [1, 2, 3, 6, 7, 8, 10]) pages[n] = await st.link.globalPage(n); st.pages = pages; });
@@ -742,7 +742,14 @@ async function openFile(file) {
 await loadLibrary();
 loadEffectInfo();
 T3K.loadConfig().then(() => { if (st.tab === 'files') renderFiles(); });
-const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary(), profile)); }, connect = async (bt = false) => { if (st.busy) return; const ports = await pickDevice({ bt: bt === true }); if (ports) await attach(async () => { const link = await StageLink.connect((t) => console.debug(t), ports); link.editing = true; st.scene = await link.currentScene(); if (!link.profile.live) { toast(`${link.profile.name} found: read only for now. Changes on this pedal are not known yet.`); return link; } toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; }); };
+const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary(), profile)); }, connect = async (bt = false) => { if (st.busy) return; const ports = await pickDevice({ bt: bt === true }); if (ports) await attach(async () => { const link = await StageLink.connect((t) => console.debug(t), ports); link.editing = true; st.scene = await link.currentScene(); if (!link.profile.tested) return link; toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; });
+  // a device we could not test ourselves: say so once, and let the user stay read only
+  const l = st.link;
+  if (l && !l.demo && !l.profile.tested) {
+    const go = await ask(`${l.profile.name}: not tested yet`, `Hompero Studio was made on an Ampero II Stage. The ${l.profile.name} should take the same commands, but nobody has tried them on one yet. Make a backup first (menu > Backup). Changes are heard at once and kept only with Save. If something looks wrong, switch the pedal off and on, and please report it on GitHub.`, 'Edit anyway');
+    if (st.link === l) { l.editing = go; render(); toast(go ? 'Live: what you change is heard at once. Press Save to keep it.' : `${l.profile.name}: read only.`); }
+  }
+};
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));
 on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout);
 on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#patch-open', () => { if (phone.matches) go('list'); });

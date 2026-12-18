@@ -11,6 +11,20 @@ const src = join(here, '..', 'app'), app = join(here, 'app'), tests = join(src, 
 rmSync(app, { recursive: true, force: true });
 cpSync(src, app, { recursive: true, filter: (p) => !p.startsWith(tests) });
 
+// Cache busting: browsers keep JS modules for a while (Pages: 10 min), so after a release one page could mix old and new
+// modules. Every module import, app.js / app.css in index.html and the two data files get ?v=<hash of the app's files>.
+const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+const files = walk(app).sort();
+const stamp = createHash('sha256'); for (const f of files) stamp.update(f.slice(app.length)).update(readFileSync(f));
+const v = stamp.digest('hex').slice(0, 10);
+for (const f of files.filter((x) => x.endsWith('.js'))) {
+  const t = readFileSync(f, 'utf8'), u = t.replace(/((?:from|import\()\s*['"])(\.{1,2}\/[^'"?]+\.js)(['"])/g, `$1$2?v=${v}$3`)
+    .replace(/fetch\('(data\/(?:library|effect_info)\.json)'/g, `fetch('$1?v=${v}'`);
+  if (u !== t) writeFileSync(f, u);
+}
+const html = join(app, 'index.html');
+writeFileSync(html, readFileSync(html, 'utf8').replace('href="css/app.css"', `href="css/app.css?v=${v}"`).replace('src="js/app.js"', `src="js/app.js?v=${v}"`));
+
 const cfgFile = join(here, 'site.json');
 const cfg = existsSync(cfgFile) ? JSON.parse(readFileSync(cfgFile, 'utf8')) : { repo: '' };
 const mb = (n) => `${(n / 1048576).toFixed(n > 20e6 ? 0 : 1)} MB`;
@@ -28,4 +42,4 @@ for (const [k, f] of Object.entries(found)) {
 }
 if (Object.values(found).some(Boolean)) cfg.version = JSON.parse(readFileSync(join(here, '..', 'windows', 'package.json'), 'utf8')).version;
 writeFileSync(cfgFile, JSON.stringify(cfg, null, 2) + '\n');
-console.log('site ready:', Object.keys(cfg.files).join(', ') || 'no installers', cfg.repo ? `(downloads from ${cfg.repo})` : '(local downloads/)');
+console.log(`app version stamp ${v};`, 'site ready:', Object.keys(cfg.files).join(', ') || 'no installers', cfg.repo ? `(downloads from ${cfg.repo})` : '(local downloads/)');

@@ -1,5 +1,5 @@
 // Device profiles (js/profile.js): the Stage must read as before, an Ampero II (MP-350) patch must be found and decoded,
-// and an Ampero II must stay read-only. The Ampero II patch here is synthetic, built from AmperoII/RE/KNOWLEDGE_BASE.md:
+// and an Ampero II is editable but marked untested. The Ampero II patch here is synthetic, built from AmperoII/RE/KNOWLEDGE_BASE.md:
 // no real Ampero II image is available yet.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -90,14 +90,13 @@ assert.deepEqual(undoes(raw), undoes(stageDemo.patches[0]));
 assert.equal(undoOn(new PatchEditor(e.raw), stageDemo.patches[0], 0), false, 'a Stage patch is never an undo of an Ampero II patch');
 e.remove(9); assert.ok(!S.decodePatch(e.raw).footswitches[3].positions.includes(9));
 
-// ---- read-only on the pedal
-assert.throws(() => new LiveEditor(raw, 0), NotLive);
-new LiveEditor(stageDemo.patches[0], 0); // the Stage stays live
+// ---- on the pedal: the Ampero II is editable (owner 2026-12-18) but flagged untested; the app asks before editing
+new LiveEditor(raw, 0); new LiveEditor(stageDemo.patches[0], 0);
+assert.equal(AMPERO2.tested, false); assert.equal(STAGE.tested, true);
 const link = new StageLink({ editing: false, close() {} });
 link.editing = true; assert.equal(link.editing, true, 'Stage: editing as before');
-link.profile = AMPERO2; link.editing = true; assert.equal(link.editing, false, 'Ampero II: editing stays off, so the device refuses every set message');
-assert.equal(link.dev.editing, false);
-await assert.rejects(link.restorePatch(5, raw), /another firmware or device/);
+link.profile = AMPERO2; link.editing = true; assert.equal(link.editing, true, 'Ampero II: editing on');
+link.editing = false; assert.equal(link.dev.editing, false, 'read only when the user says so');
 link.profile = STAGE; await assert.rejects(link.restorePatch(5, raw), /another firmware or device/, 'an Ampero II patch never goes to a Stage');
 
 // ---- settings: no Bluetooth, LED strip or second jack; nothing confirmed; Stage list unchanged
@@ -121,4 +120,4 @@ const bkl = await BackupLink.open(lib, new Uint8Array(await bk.blob.arrayBuffer(
 assert.equal(bkl.profile, AMPERO2);
 assert.equal(((await makeBackup(stageDemo, { count: 1 })).manifest.device), undefined, 'the Stage manifest is as before');
 
-console.log('profiles ok (Stage unchanged, synthetic Ampero II: detect, decode, edit, undo, read-only, settings, backup)');
+console.log('profiles ok (Stage unchanged, synthetic Ampero II: detect, decode, edit, undo, editable but untested, settings, backup)');

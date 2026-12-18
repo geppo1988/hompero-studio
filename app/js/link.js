@@ -41,7 +41,7 @@ export class StageLink extends EventTarget {
       await link.dev.open();
       link.index = await link.currentIndex();
       link.first = await link.readPatch(link.index); // refuses anything that is not a Stage or an Ampero II
-      link.profile = profileOf(link.first); // an Ampero II stays read-only: see the editing setter
+      link.profile = profileOf(link.first); // an Ampero II is editable but untested: the app asks first (app.js connect)
     } catch (e) {
       link.dev.close();
       throw e;
@@ -71,7 +71,7 @@ export class StageLink extends EventTarget {
 
   // ---- live editing: the edit buffer of the active patch only, nothing is saved
   get editing() { return this.dev.editing === true; }
-  /** Only on a device whose changes are known (profile.live): on an Ampero II editing stays off, so every set message is blocked. */
+  /** Only on a device with profile.live; the app turns it off again when the user keeps an untested pedal read only. */
   set editing(on) { this.dev.editing = Boolean(on) && this.profile.live; if (!this.dev.editing) this.pending.clear(); }
   editor(raw, scene) { return new LiveEditor(raw, scene); }
   /** Sends the newest value of every control, one message at a time, at a pace the pedal can follow. */

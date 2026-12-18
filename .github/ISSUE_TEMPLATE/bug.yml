@@ -1,0 +1,40 @@
+name: Report a bug
+description: Something in Hompero Studio does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: dropdown
+    id: pedal
+    attributes:
+      label: Pedal
+      options: [Ampero II Stage, Ampero II (with the built-in pedal), No pedal (demo or a file)]
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Pedal firmware
+      placeholder: V1.7.0
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app
+      options: [Web app in Chrome or Edge, Windows app, Android app]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hompero Studio version (menu > About)
+      placeholder: 0.1.2 alpha
+  - type: dropdown
+    id: link
+    attributes:
+      label: Connection
+      options: [USB, Bluetooth, None]

@@ -36,7 +36,7 @@ export const STAGE = base({
   scenes: 5, footswitches: 7, fsBytes: 15, perBank: 5, banks: 60,
   quickKnobs: 3, expJacks: 2, builtInPedal: false, bluetooth: true, internet: true, ledStrip: true, modeSwitch: true, bankSwitches: true,
   factory: 'A01-1 to A21-5', empty: 'A26-1 to A60-5',
-  live: true, // every live command, save, restore, upload and setting in this app was tested on a Stage
+  live: true, tested: true, // every live command, save, restore, upload and setting in this app was tested on a Stage
 });
 
 export const AMPERO2 = base({
@@ -44,8 +44,9 @@ export const AMPERO2 = base({
   scenes: 4, footswitches: 4, fsBytes: 11, perBank: 4, banks: 75,
   quickKnobs: 0, expJacks: 1, builtInPedal: true, bluetooth: false, internet: false, ledStrip: false, modeSwitch: false, bankSwitches: false,
   factory: 'A01-1 to A31-4', empty: 'A32-1 to A75-4',
-  // Same commands per a third-party capture, but nothing was tried by us on an Ampero II: the pedal stays read only.
-  live: false,
+  // Same commands per a third-party capture (RenatoValentim), but nothing was tried by us on an Ampero II (owner 2026-12-18:
+  // unlock it, users will test): editing is on, and the app warns at connect (tested: false) and offers read only.
+  live: true, tested: false,
 });
 
 export const PROFILES = [STAGE, AMPERO2];

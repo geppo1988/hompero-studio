@@ -134,6 +134,38 @@ for every effect, amp and cab (`RE/render/`, see section "Effect pictures" below
    windows/package.json, android appVersion + versionCode, about.js VERSION; build both; `node site/build.mjs`; draft release
    v<version> with the two files, push, then publish the draft (so the feed never points to missing files).
 
+13. **"Select a device" popup (owner 2026-12-18: no device list for BT or USB; "like CFW")**, commit e4588f0, not released:
+   `app/js/device-picker.js`: USB / Bluetooth switch, Rescan, Cancel. USB = Web MIDI ports paired by name, Ampero first
+   (`pairPorts`). Bluetooth: in the Windows app Chromium's scan results go to the page (`main.js` `bluetoothChooser` ->
+   `hompero:bt-devices`, pick -> `hompero:bt-choose`); in a browser / Android their own chooser opens from a button. Filters: BLE-MIDI
+   service or name prefix "Ampero". Tested in the Windows app with the real Stage (`selftest.js picker`, port 47809 beside an open
+   app, no single-instance lock in self-tests): USB row "Ampero II Stage MIDI · in + out" connects and reads A60-1; BT list shows
+   "Ampero II Stage BLE"; **BT connect: GATT opens but no answer** (same as bleak) -> research running (Hotone BLE protocol).
+   **BLE research (agent, 2026-12-18):** Hotone's own Stage app (Android V1.2.2, decompile notes in `AmperoII/RE/refs/projects/
+   RenatoValentim_ampero-ii-usb/PROTOCOL.md` and dtnprt FORMAT.md §6.1) uses exactly this service/characteristic and the same
+   `F0 21 25 4D 50` frames, plus a BLE reliability layer (per-chunk acks `SendTransRSP`, retransmit requests, transType 0x13) whose
+   bytes are unknown. No public project does SysEx over BLE with Hotone. Our app already sends the HANDSHAKE (keepalive-style frame)
+   first. To try with the owner, in order: power-cycle the Stage (a bad frame can silence SysEx until then), CONTROL on, **USB
+   unplugged**, Hompero/Hotone software closed; watch the BT icon (flashing = waiting, solid = connected); Global > MIDI: MIDI IN
+   SOURCE Mixed (not USB Only); `RE/tools/ble_listen.py` (sends nothing) while pressing footswitches; then connect again. Last resort:
+   HCI snoop log of Hotone's phone app on the owner's phone. 0x8001 in the advert = probably a Hotone marker.
+   Note: the earlier "no device seen" in the Electron self-test came from the owner's installed app holding port 47808 + the
+   single-instance lock, not from Bluetooth. Ampero II study: `Sonicake CFW/AmperoII/RE/KNOWLEDGE_BASE.md` (MP-350); device
+   profile work on branch `ampero2-profile` (worktree `../AmperoStage2-profile`).
+
+14. **Ampero II profile merged into main (owner OK, fast-forward to b31c134), checked 2026-12-18, not pushed:** unit tests all
+   pass (incl. `test/profile.mjs`); browser: Stage demo unchanged (5 scenes, 60 banks), `?demo=ampero2` = 4 scenes, 75 banks,
+   4 footswitches, EXP 3 (jack), phone 390 no overflow, no console errors; real Stage: `undo_test` + `live_test` + `live_test
+   --jobs` same results as before (only the known 'loose' split/mix steps differ), stored A59-5 unchanged; Windows app (merged):
+   popup -> USB connect "Live, V1.7.0"; Android build OK (`android/dist/HomperoStudio-wip-debug.apk`).
+   **The owner has no Ampero II** and decided (2026-12-18) to unlock it anyway: `AMPERO2.live = true, tested = false`. On
+   connect the app asks once ("not tested yet", backup first) with *Edit anyway* or stay read only (`link.editing = false`);
+   the Stage (`tested: true`) gets no question. Users with an Ampero II report via GitHub issues.
+   Browsers kept old JS modules after the files changed (localhost:8775 showed the Stage in `?demo=ampero2`): `site/build.mjs`
+   now stamps every module import, app.js/app.css and the two data files with `?v=<hash of the app files>`.
+   **Report a bug**: landing (nav + footer), app menu, About, README -> `issues/new?template=bug.yml`
+   (`.github/ISSUE_TEMPLATE/bug.yml`: pedal, firmware, app, version, connection). Released as **0.1.2** (versionCode 3).
+
 **Rules agreed with the owner:** tests write only to patch **A59-5**; never send factory reset 0x05000006; only proven ids and values;
 leaving a patch loses its unsaved edits, so ask first. App and documents in English, chat in Italian.
 

@@ -2,17 +2,17 @@
   "repo": "geppo1988/hompero-studio",
   "files": {
     "windows": {
-      "name": "HomperoStudio-Setup-0.1.3.exe",
+      "name": "HomperoStudio-Setup-0.1.4.exe",
       "size": "122 MB",
-      "bytes": 128148596,
-      "sha256": "f4620c73233ac09521a695da9fe9e63ab9eeaa854eb66170d488e55bb5ea1d66"
+      "bytes": 128151870,
+      "sha256": "6d6e9e5388cd2a96de70091aa5019378f0cd09b7445abf615b58d9cf113979af"
     },
     "android": {
-      "name": "HomperoStudio-0.1.3-debug.apk",
-      "size": "7.7 MB",
-      "bytes": 8113350,
-      "sha256": "f896469adb96282120d724d0da0eda288cd4d3ec084b81b73d87adfd22cda179"
+      "name": "HomperoStudio-0.1.4-debug.apk",
+      "size": "7.8 MB",
+      "bytes": 8144214,
+      "sha256": "748e9d09b22589242e6572836298ab08d1c8dfeeb6d98d7f07aa42096ec49eea"
     }
   },
-  "version": "0.1.3"
+  "version": "0.1.4"
 }

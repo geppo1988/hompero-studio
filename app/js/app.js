@@ -144,7 +144,7 @@ function edit(fn, { from = '', first = true, undo: keep = true } = {}) {
   const onIt = onPedal(), e = onIt ? st.link.editor(st.raw, st.scene) : new PatchEditor(st.raw);
   try { fn(e); } catch (x) { if (!(x instanceof NotLive)) throw x; toast(`${x.message.charAt(0).toUpperCase()}${x.message.slice(1)}.`); st.undo.pop(); paint(); return; }
   st.raw = e.raw; st.patch = decodePatch(e.raw);
-  if (onIt) { setDirty(true); st.link.push(e.out).then(() => e.reread && reread()).catch((x) => status(message(x), 'bad')); } else st.link.save(st.index, e.raw);
+  if (onIt) { setDirty(true); st.link.push(e.out, st.scene).then(() => e.reread && reread()).catch((x) => status(message(x), 'bad')); } else st.link.save(st.index, e.raw);
   cancelAnimationFrame(frame); frame = requestAnimationFrame(() => paint(from));
 }
 function paint(except = '') {
@@ -199,7 +199,7 @@ async function undo() {
     try { r = undoOn(e, u.raw, st.scene); } catch (x) { if (!(x instanceof NotLive) && x.message !== 'not a number') throw x; } // nothing is sent when r is false
     if (!r) { st.undo.push(u); toast('This one cannot be undone on the pedal. Change it back by hand, or open the patch again to drop all changes.'); return; }
     st.raw = e.raw; st.patch = decodePatch(e.raw); setDirty(true);
-    st.link.push(e.out).then(() => (e.reread || r === 'scene') && reread()).catch((x) => status(message(x), 'bad'));
+    st.link.push(e.out, st.scene).then(() => (e.reread || r === 'scene') && reread()).catch((x) => status(message(x), 'bad'));
     if (r === 'scene') toast('Undone in this scene. The block put back starts again from scene 1\'s values in the other scenes.');
     render(); return;
   }

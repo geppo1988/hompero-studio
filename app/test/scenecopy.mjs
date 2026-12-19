@@ -58,3 +58,34 @@ for (const pr of [STAGE, STOMP]) {
   assert.deepEqual(d2.power, [b.on[4], !b.on[3]]); assert.equal(d2.values.length, 0);
 }
 console.log('scene copy ok (Stage + Stomp demo patches, every pair of scenes; choice; live messages; on / off only)');
+
+// ---- patch-wide changes go through scene 1 (crash "SceneNum == SCENE_1" when a new effect came in scene 3, 2026-12-19)
+{
+  const { StageLink, WIDE } = await import('../js/link.js');
+  const { live, SET } = await import('../js/live.js');
+  const sent = [], link = new StageLink({ editing: true, send: async (...m) => { sent.push(m); }, close() {} });
+  link.profile = STAGE; link.dev.editing = true;
+  const raw = await new DemoLink(lib, STAGE).readPatch(0), p = decodePatch(raw);
+  const empty = p.blocks.find((b) => b.empty) ?? p.blocks[11];
+  const sceneOf = (m) => (m[0] === SET.SCENE ? m[1][0] : null);
+  // in scene 3: a new effect, then a knob in the same burst
+  let e = new LiveEditor(raw, 2); e.effect(empty.pos, 0x01000001, 1, []); e.param([2], p.blocks.find((b) => !b.empty).pos, 0, 0.5);
+  assert.ok([...e.out.keys()].some((k) => WIDE.test(k)) && [...e.out.keys()].some((k) => !WIDE.test(k)));
+  await link.push(e.out, 2);
+  const order = sent.map((m) => (sceneOf(m) !== null ? `scene${sceneOf(m)}` : m[0] === SET.MODEL ? 'model' : m[0] === SET.PARAM ? 'param' : 'other'));
+  assert.deepEqual(order, ['scene0', 'model', 'scene2', 'param'], `effect in scene 1, knob back in scene 3: ${order}`);
+  // a wide change alone ends back in scene 3
+  sent.length = 0; e = new LiveEditor(raw, 2); e.remove(empty.pos); await link.push(e.out, 2);
+  assert.deepEqual(sent.map((m) => sceneOf(m) ?? 'x'), [0, 'x', 2]);
+  // in scene 1 nothing extra
+  sent.length = 0; e = new LiveEditor(raw, 0); e.remove(empty.pos); await link.push(e.out, 0);
+  assert.equal(sent.filter((m) => sceneOf(m) !== null).length, 0);
+  // knobs, on / off, volume in scene 3 stay in scene 3
+  sent.length = 0; e = new LiveEditor(raw, 2); e.volume([2], 50); e.power([2], p.blocks.find((b) => !b.empty).pos, false); await link.push(e.out, 2);
+  assert.equal(sent.filter((m) => sceneOf(m) !== null).length, 0);
+  // settings and Global EQ are not patch changes
+  for (const k of ['setting', 'eq:main', 'eq:3', 'scene', 'p3.4', 'power', 'volume', 'tempo', 'name2']) assert.ok(!WIDE.test(k), k);
+  for (const k of ['m4', 'order', 'q1', 'fs', 'fs3', 'et5', 'er11', 's01', 'io102', 'split', 'mix', 'mode', 'sp2', 'mp6', 'r3']) assert.ok(WIDE.test(k), k);
+  void live;
+}
+console.log('patch-wide changes through scene 1 ok');

@@ -28,6 +28,10 @@ export function samePatch(a, b) {
   return a.length === b.length && [...x].every(([t, s]) => y.get(t)?.length === s.length && s.every((v, i) => v === y.get(t)[i] || own(t, i)));
 }
 
+/** Keys of LiveEditor messages that belong to the whole patch, not to one scene: effect (m), order, quick knobs, footswitch jobs,
+ * EXP targets, inputs / outputs, split / mix and routing. The others (p…, power, volume, tempo, name…) act on the scene that plays. */
+export const WIDE = /^(m\d+|order|q\d|fs\d?|et\d+|er\d+|s\d\d|io\d+|split|mix|mode|sp\d|mp\d|r\d)$/;
+
 export class StageLink extends EventTarget {
   /** USB (Web MIDI) by default; `ports` = {input, output} from ble.js for Bluetooth. */
   static async connect(log, ports = null) {
@@ -75,8 +79,10 @@ export class StageLink extends EventTarget {
   /** Only on a device with profile.live; the app turns it off again when the user keeps an untested pedal read only. */
   set editing(on) { this.dev.editing = Boolean(on) && this.profile.live; if (!this.dev.editing) this.pending.clear(); }
   editor(raw, scene) { return new LiveEditor(raw, scene); }
-  /** Sends the newest value of every control, one message at a time, at a pace the pedal can follow. */
-  push(messages) {
+  /** Sends the newest value of every control, one message at a time, at a pace the pedal can follow.
+   * scene = the scene that plays (0 = scene 1), for the changes that belong to the whole patch (see WIDE). */
+  push(messages, scene = null) {
+    if (scene !== null) this.playing = scene;
     for (const [k, m] of messages) { this.pending.delete(k); this.pending.set(k, m); }
     return (this.pumping ??= this.#pump().finally(() => { this.pumping = null; }));
   }
@@ -87,9 +93,18 @@ export class StageLink extends EventTarget {
       this.pending.clear();
       throw new Error('The Stomp is in scene 4 or 5, which its patches do not have: nothing was sent. Go to scene 1, 2 or 3 on the pedal first.');
     }
-    while (this.pending.size && this.editing) {
-      const [k, m] = this.pending.entries().next().value;
-      this.pending.delete(k); await this.dev.send(...m); await new Promise((r) => setTimeout(r, SLOW.has(m[0]) ? 300 : 40));
+    const hop = async (n) => { await this.dev.send(...live.scene(n)); await new Promise((r) => setTimeout(r, 150)); };
+    try {
+      while (this.pending.size && this.editing) {
+        const [k, m] = this.pending.entries().next().value, wide = WIDE.test(k);
+        // the Stage firmware takes a new effect only in scene 1: in scene 3 it stopped with "SceneNum == SCENE_1"
+        // (PresetInterface.c line 2279, V1.7.0, 2026-12-19). Patch-wide changes go to scene 1, then back.
+        if (wide && this.playing > 0 && !this.hopped) { await hop(0); this.hopped = true; }
+        if (!wide && this.hopped) { await hop(this.playing); this.hopped = false; }
+        this.pending.delete(k); await this.dev.send(...m); await new Promise((r) => setTimeout(r, SLOW.has(m[0]) ? 300 : 40));
+      }
+    } finally {
+      if (this.hopped) { this.hopped = false; await hop(this.playing); }
     }
   }
   /** Stores the edit buffer in the active patch, under this name. No other patch number is possible. */

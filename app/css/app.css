@@ -142,3 +142,19 @@ body.start .frame { grid-template-columns: minmax(0, 1fr); } body.start aside { 
 .row-menu { position: fixed; z-index: 50; min-width: 200px; background: #1b1d25; border: 1px solid #3a3e4b; border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px #000a; display: grid; }
 .row-menu button { display: flex; align-items: center; gap: 8px; background: none; border: 0; box-shadow: none; text-align: left; padding: 8px 10px; border-radius: 5px; } .row-menu button:hover, .row-menu button:focus-visible { background: #2b2e39; } .row-menu svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: none) { #patches .export { opacity: .7; padding: 12px 10px; } }
+/* effect picker on a wide screen: the whole window, three columns (categories | effects | picture and text) */
+@media (min-width: 1000px) and (min-height: 560px) {
+  #sheet:has(.fx-pick) { width: min(1500px, calc(100% - 40px)); height: calc(100% - 40px); max-height: none; padding: 18px 20px; }
+  #sheet:has(.fx-pick)[open] { display: flex; flex-direction: column; }
+  #sheet:has(.fx-pick) #sheet-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 200px 1fr minmax(340px, 30%); grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+  #sheet-body:has(.fx-pick) > input { grid-column: 1 / -1; }
+  #sheet-body:has(.fx-pick) > .cats { grid-column: 1; grid-row: 2; margin: 0; flex-direction: column; flex-wrap: nowrap; overflow-y: auto; scrollbar-width: thin; }
+  #sheet-body:has(.fx-pick) > .cats button { justify-content: flex-start; min-height: 40px; font-size: 15px; flex: none; }
+  #sheet-body > .fx-pick { display: contents; }
+  #sheet-body:has(.fx-pick) .fx-list { grid-column: 2; grid-row: 2; height: auto; min-height: 0; }
+  #sheet-body:has(.fx-pick) .fx-side { grid-column: 3; grid-row: 2; height: auto; min-height: 0; overflow-y: auto; }
+  #sheet-body:has(.fx-pick) .fx-card { height: 100%; }
+  #sheet-body:has(.fx-pick) .fx-pic { aspect-ratio: auto; flex: 1 1 0; min-height: 200px; max-height: 50%; }
+  #sheet-body:has(.fx-pick) .fx-text p { font-size: 15px; }
+  #sheet-body:has(.fx-pick) > .buttons { grid-column: 1 / -1; margin: 0; }
+}

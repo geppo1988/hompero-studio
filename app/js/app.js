@@ -310,7 +310,7 @@ function openPicker(pos, start) {
     tabs.replaceChildren(...categories().map((c, i) => h('button', { type: 'button', style: `--k:${colourOf(i)}`, 'aria-pressed': String(!q && i === cat), onclick: () => { cat = i; find.value = ''; draw(); } }, iconOf(i), c)));
     list.replaceChildren(...(all.length ? [...groups].flatMap(([g, l]) => [h('h3', {}, g), h('div', { class: 'fx-grid' }, l.map(item))]) : [h('p', { class: 'quiet' }, 'No effect with this name.')]));
     list.scrollTop = 0;
-    requestAnimationFrame(() => { const t = tabs.querySelector('[aria-pressed=true]'); if (t) tabs.scrollLeft = t.offsetLeft - tabs.offsetLeft - 8; });
+    requestAnimationFrame(() => { const t = tabs.querySelector('[aria-pressed=true]'); if (t) { tabs.scrollLeft = t.offsetLeft - tabs.offsetLeft - 8; tabs.scrollTop = t.offsetTop - tabs.offsetTop - 8; } }); // a row on the phone, a column on a wide screen
     show(all.includes(seen) ? seen : null);
   };
   find.addEventListener('input', draw); draw();

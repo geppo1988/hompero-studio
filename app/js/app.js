@@ -23,6 +23,7 @@ import { bleAvailable } from './ble.js';
 import { pickDevice } from './device-picker.js';
 import { aboutBody } from './about.js';
 import { startUpdateChecks } from './update.js';
+import { sceneDiff, picked, applyCopy, alsoChanged } from './scenecopy.js';
 
 const $ = (id) => document.getElementById(id);
 const phone = matchMedia('(max-width: 760px)');
@@ -241,7 +242,7 @@ function renderHead() {
   $('rename').hidden = !canEdit(); $('undo').hidden = !canEdit(); $('save').hidden = !canEdit() || !onPedal(); $('save').disabled = !st.dirty; $('undo').disabled = !st.undo.length;
   $('meters').replaceChildren(dial(knob, { id: 'vol', label: 'Volume', min: 0, max: 100, def: 50, text: String }, vol, (e, n, v) => e.volume(n, v), 'head'),
     dial(knob, { id: 'bpm', label: 'Tempo', min: 40, max: 300, def: 120, text: String }, bpm, (e, n, v) => e.tempo(n, v), 'head'));
-  $('scenes').replaceChildren(...p.scenes.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(i === st.scene), 'data-ctl': `scene-${i}`, onclick: () => toScene(i) }, h('i', {}, i + 1), h('span', {}, x.name))));
+  $('scenes').replaceChildren(...p.scenes.map((x, i) => h('button', { type: 'button', 'aria-pressed': String(i === st.scene), 'data-ctl': `scene-${i}`, onclick: () => toScene(i), oncontextmenu: (e) => { e.preventDefault(); sceneMenu(e, i); } }, h('i', {}, i + 1), h('span', {}, x.name))));
 }
 async function toScene(i) {
   if (!onPedal() || st.fileName) { st.scene = i; paint(); return; }
@@ -275,6 +276,65 @@ function openCompare() {
   }
   for (const [name, f] of [['Patch volume', 'volume'], ['Tempo', 'tempo']]) rows.push(h('tr', { class: 'group' }, h('th', { scope: 'row' }, name), p.scenes.map((s) => h('td', {}, String(s[f])))));
   sheet('Compare scenes', h('p', { class: 'quiet' }, 'Parameters are listed only when they change between scenes.'), h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), p.scenes.map((s) => h('th', { scope: 'col' }, s.name)))), h('tbody', {}, rows))));
+}
+// ---------------------------------------------------------------- copy a scene into another (scenecopy.js)
+
+const sceneTitle = (n) => { const s = st.patch.scenes[n].name; return s === `Scene ${n + 1}` ? s : `Scene ${n + 1} · ${s}`; };
+function sceneMenu(e, i) {
+  const N = st.patch.scenes.length, others = Array.from({ length: N }, (_, n) => n).filter((n) => n !== i), name = st.patch.scenes[i].name;
+  popMenu(e, [[`Copy ${name} into…`], ...others.map((n) => [`→ ${sceneTitle(n)}`, () => openCopyScene(i, n)]), 'hr',
+    [`Make ${name} like…`], ...others.map((n) => [`← ${sceneTitle(n)}`, () => openCopyScene(n, i)]), 'hr', ['Compare scenes', openCompare]]);
+}
+/** The dialog: from, to, and per block what changes; each block and each value can be left out. */
+function openCopyScene(from = st.scene, to = (st.scene + 1) % st.patch.scenes.length) {
+  if (!st.patch) return;
+  const N = st.patch.scenes.length, skip = new Set(), open = new Set(), paramsOf = (c) => effect(c)?.params ?? [];
+  const pick = (sel, fn) => h('select', { onchange: (ev) => { fn(+ev.target.value); skip.clear(); open.clear(); draw(); } }, st.patch.scenes.map((_, n) => h('option', { value: n, selected: n === sel }, sceneTitle(n))));
+  const top = h('div', { class: 'cp-top' }), quick = h('div', { class: 'cp-quick' }), list = h('div', { class: 'cp-list' }), extra = h('div', { class: 'cp-extra' }), note = h('p', { class: 'cp-note' }), name = h('input', { type: 'checkbox', onchange: () => count() });
+  const go = h('button', { type: 'button', class: 'primary', onclick: () => copy() });
+  const box = (key, chip = false) => h('input', { type: 'checkbox', checked: !skip.has(key), onchange: (ev) => { if (ev.target.checked) skip.delete(key); else skip.add(key); if (!chip) draw(); else count(); } });
+  let diff;
+  function draw() {
+    top.replaceChildren(h('span', {}, 'From'), pick(from, (v) => { from = v; }), h('span', { class: 'cp-arrow' }, '→'), h('span', {}, 'to'), pick(to, (v) => { to = v; }));
+    quick.replaceChildren(h('span', {}, `Or make ${st.patch.scenes[to].name} like:`), ...st.patch.scenes.flatMap((s, n) => n === to ? [] : h('button', { type: 'button', 'aria-pressed': String(n === from), onclick: () => { from = n; skip.clear(); open.clear(); draw(); } }, s.name)));
+    if (from === to) { list.replaceChildren(h('p', { class: 'quiet pad' }, 'Choose two different scenes.')); extra.replaceChildren(); count(); return; }
+    diff = sceneDiff(st.patch, from, to, paramsOf);
+    const rows = [...diff.blocks].sort((a, b) => (b.power || b.values.length ? 1 : 0) - (a.power || a.values.length ? 1 : 0));
+    list.replaceChildren(...rows.map((d) => {
+      const b = d.block, k = `${d.pos}`, off = skip.has(k), style = `--k:${colourOf(b.category)}`;
+      if (!d.power && !d.values.length) return h('div', { class: 'cp-row same', style }, h('input', { type: 'checkbox', disabled: true }), h('b', {}, blockName(b)), h('small', {}, 'already the same'));
+      const txt = (q, n, v) => paramText(asRead(q, b.values[n]), v);
+      const chips = [d.power && h('label', { class: 'chip2 pw' }, box(`${k}:power`, true), h('b', {}, `${d.power[0] ? 'On' : 'Off'} → ${d.power[1] ? 'On' : 'Off'}`)),
+        ...d.values.map((v) => h('label', { class: 'chip2' }, box(`${k}:${v.param.id}`, true), `${v.param.name} `, h('s', {}, txt(v.param, to, v.now)), ' → ', h('i', {}, txt(v.param, from, v.new))))].filter(Boolean);
+      const MAX = 6, shown = open.has(k) || chips.length <= MAX + 1 ? chips : [...chips.slice(0, MAX), h('button', { type: 'button', class: 'cp-more', onclick: () => { open.add(k); draw(); } }, `+ ${chips.length - MAX} more`)];
+      return h('div', { class: `cp-row${off ? ' skip' : ''}`, style }, box(k), h('b', {}, blockName(b)), h('div', { class: 'chips' }, shown));
+    }));
+    const pair = (label, key, v) => h('label', {}, v ? box(key, true) : h('input', { type: 'checkbox', checked: true, disabled: true }), ` ${label} `, v ? [h('s', {}, String(v[0])), ' → ', h('i', {}, String(v[1]))] : h('span', { class: 'quiet' }, 'same'));
+    extra.replaceChildren(pair('Patch volume', 'volume', diff.volume), pair('Tempo', 'tempo', diff.tempo), diff.name ? h('label', {}, name, ` Name too: ${diff.name[0]} → ${diff.name[1]}`) : '');
+    count();
+  }
+  function count() {
+    const ch = from === to ? [] : picked(diff, skip, { name: name.checked }), dest = st.patch.scenes[to].name;
+    go.disabled = !ch.length || !canEdit(); go.textContent = ch.length ? `Copy ${ch.length} change${ch.length === 1 ? '' : 's'} into ${dest}` : 'Nothing to copy';
+    let side = [];
+    if (ch.length && to === 0) { const e = new PatchEditor(st.raw); applyCopy(e, to, ch); side = alsoChanged(st.patch, decodePatch(e.raw), to); }
+    note.replaceChildren(
+      'Each block shows every value that is different: grey what ', h('b', {}, dest), ' has now, green what it gets. Untick a block or a single value to leave it as it is. ', h('b', { class: 'pw-text' }, 'Yellow'), ' = the block is switched on or off. Effects and amps are the same in all scenes, so they never change.',
+      side.length ? h('span', { class: 'cp-warn' }, ` ${side.map((n) => st.patch.scenes[n].name).join(', ')} still follow${side.length === 1 ? 's' : ''} Scene 1 for some of these values and change${side.length === 1 ? 's' : ''} too.`) : '',
+      !canEdit() ? h('span', { class: 'cp-warn' }, ' Read only here.') : onPedal() ? ` The pedal goes to ${dest} first. Press Save to keep the changes.` : '');
+  }
+  async function copy() {
+    if (!canEdit() || st.busy || from === to) return;
+    $('sheet').close();
+    if (st.scene !== to) { await toScene(to); if (st.scene !== to) { toast(`The pedal did not go to ${st.patch.scenes[to].name}. Nothing was copied.`); return; } }
+    const before = st.patch, d = sceneDiff(st.patch, from, to, paramsOf), ch = picked(d, skip, { name: name.checked });
+    if (!ch.length) return;
+    edit((e) => applyCopy(e, to, ch));
+    const side = alsoChanged(before, st.patch, to).map((n) => st.patch.scenes[n].name);
+    toast(`${ch.length} change${ch.length === 1 ? '' : 's'} copied from ${st.patch.scenes[from].name} into ${st.patch.scenes[to].name}.${side.length ? ` ${side.join(', ')} changed too.` : ''}${onPedal() ? ' Press Save to keep them.' : ''}`);
+  }
+  draw();
+  sheet('Copy a scene', top, quick, list, extra, note, h('div', { class: 'buttons' }, h('button', { type: 'button', onclick: () => $('sheet').close() }, 'Cancel'), go));
 }
 function openRename() {
   const field = (label, value, max, put) => h('label', { class: 'field' }, h('span', {}, label), h('input', { type: 'text', value, maxLength: max, onchange: (ev) => { edit((e) => put(e, ev.target.value)); st.names[st.index] = st.patch.name; renderList(); } }));
@@ -539,16 +599,21 @@ function renderList() {
   }
 }
 const DOWNLOAD = () => svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svg('path', { d: 'M12 4v11m-5-5 5 5 5-5M5 20h14' }));
-/** Right click on a patch: a small menu by the mouse. */
-function rowMenu(e, i) {
+/** A small menu by the mouse. items: [label, fn, icon?] | 'hr' | ['Heading'] (no fn: a heading). */
+function popMenu(e, items) {
   document.querySelector('.row-menu')?.remove();
-  const m = h('div', { class: 'row-menu', role: 'menu', style: `left:${Math.max(4, Math.min(e.clientX, innerWidth - 210))}px;top:${Math.max(4, Math.min(e.clientY, innerHeight - 100))}px` },
-    h('button', { type: 'button', role: 'menuitem', onclick: () => { m.remove(); openPatch(i); } }, `Open ${patchLabel(i)}`),
-    h('button', { type: 'button', role: 'menuitem', onclick: () => { m.remove(); exportPatch(i); } }, DOWNLOAD(), 'Export as .prst file'));
-  document.body.append(m); m.querySelector('button').focus();
-  const off = (x) => { if (!m.contains(x.target) || x.key === 'Escape') { m.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); } };
+  const m = h('div', { class: 'row-menu', role: 'menu' }, items.map((x) => (x === 'hr' ? h('hr') : !x[1] ? h('p', { class: 'menu-head' }, x[0])
+    : h('button', { type: 'button', role: 'menuitem', onclick: () => { close(); x[1](); } }, x[2]?.(), x[0]))));
+  document.body.append(m);
+  const r = m.getBoundingClientRect();
+  Object.assign(m.style, { left: `${Math.max(4, Math.min(e.clientX, innerWidth - r.width - 4))}px`, top: `${Math.max(4, Math.min(e.clientY, innerHeight - r.height - 4))}px` });
+  m.querySelector('button')?.focus();
+  const off = (x) => { if (!m.contains(x.target) || x.key === 'Escape') close(); };
+  function close() { m.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); }
   addEventListener('pointerdown', off, true); addEventListener('keydown', off, true);
 }
+/** Right click on a patch. */
+const rowMenu = (e, i) => popMenu(e, [[`Open ${patchLabel(i)}`, () => openPatch(i)], ['Export as .prst file', () => exportPatch(i), DOWNLOAD]]);
 /** One patch to a .prst file. The open patch is saved as it is now, changes included; another one is read from the pedal. */
 async function exportPatch(i) {
   if (!st.link || st.busy) return;
@@ -802,7 +867,7 @@ const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => ne
 };
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));
 on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout);
-on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#patch-open', () => { if (phone.matches) go('list'); });
+on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#copy-scene', () => openCopyScene()); on('#patch-open', () => { if (phone.matches) go('list'); });
 document.querySelectorAll('button[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; });
 $('search').addEventListener('input', renderList);

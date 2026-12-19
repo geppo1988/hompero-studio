@@ -1,7 +1,7 @@
 // About page: version, what the app does, how it is connected, credits and licences.
 import { h } from './dom.js';
 
-export const VERSION = '0.1.4 alpha';
+export const VERSION = '0.1.5 alpha';
 export const REPO = 'https://github.com/geppo1988/hompero-studio';
 export const BUG_URL = `${REPO}/issues/new?template=bug.yml`;
 
@@ -19,7 +19,7 @@ export function aboutBody(conn) {
   return [
     h('div', { class: 'about-head' }, logo || '', h('p', { class: 'about-ver' }, `Version ${VERSION} · made for firmware V1.7.0`)),
     h('p', {}, 'Hompero Studio shows what your Hotone Ampero II Stage is doing and makes it easier to use: chains drawn the way the pedal builds them, every effect with a picture and what it is based on, scenes, footswitches and all settings explained, backups, NAM models and IRs (also straight from TONE3000).'),
-    h('p', {}, 'The Ampero II (MP-350, the floor model with the built-in pedal) and the Ampero II Stomp (MP-300, three footswitches) are recognised too and can be edited, but nobody has tried them on one yet: make a backup first, and please tell us how it goes. Try them without a pedal with ?demo=ampero2 and ?demo=stomp.'),
+    h('p', {}, 'The Ampero II (MP-350, the floor model with the built-in pedal) and the Ampero II Stomp (MP-300, three footswitches) are supported in beta: they are recognised and can be edited, but nobody has tried them on one yet: make a backup first, and please tell us how it goes. Try them without a pedal with ?demo=ampero2 and ?demo=stomp.'),
     h('p', {}, 'With a pedal connected you hear each change at once; it stays on the pedal only when you press Save. In the demo you can try everything.'),
     h('p', { class: 'about-state' }, state),
     h('h3', {}, 'Free and open source'),

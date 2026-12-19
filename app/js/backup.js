@@ -41,7 +41,7 @@ export async function makeBackup(link, { progress = () => {}, signal, count = (l
     await link.readPatch(active).catch(() => {}); // reading selects: back to the patch that was active
   }
   const now = new Date(), p2 = (v) => String(v).padStart(2, '0');
-  const manifest = { format: 'ampero2-stage-backup', version: 1, created: now.toISOString(), firmware: link.firmware, demo: link.demo && !link.copy, ...(pr !== STAGE && { device: pr.code }), active, patches, lists, failed,
+  const manifest = { format: 'ampero2-stage-backup', version: 1, created: now.toISOString(), firmware: link.firmware, demo: link.demo && !link.copy, device: pr.code, model: pr.name, active, patches, lists, failed,
     notIncluded: ['user IR files', 'NAM files', 'Sound Clone files', 'user chain templates'],
     note: 'Restore is not available yet. Import of these .prst files in the Hotone software is not tested.' };
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 2) });

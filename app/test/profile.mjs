@@ -16,7 +16,7 @@ import { settingsFor, SETTINGS } from '../js/settings.js';
 import { canWrite } from '../js/globals.js';
 import * as g2 from '../js/globals.js';
 import { decompress } from '../js/engine/lzo1x.js';
-import { readZip } from '../js/engine/zip.js';
+import { readZip, makeZip } from '../js/engine/zip.js';
 import { decodePrst } from '../js/engine/prst.js';
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -127,7 +127,8 @@ const zip = await readZip(new Uint8Array(await bk.blob.arrayBuffer()));
 assert.deepEqual(decodePrst(zip.get(bk.manifest.patches[0].file)), raw);
 const bkl = await BackupLink.open(lib, new Uint8Array(await bk.blob.arrayBuffer()));
 assert.equal(bkl.profile, AMPERO2);
-assert.equal(((await makeBackup(stageDemo, { count: 1 })).manifest.device), undefined, 'the Stage manifest is as before');
+const stb = await makeBackup(stageDemo, { count: 1 });
+assert.deepEqual([stb.manifest.device, stb.manifest.model], ['MP-380', 'Ampero II Stage'], 'every backup names its model, the Stage too');
 
 // ---- Ampero II Stomp (MP-300): facts from dtnprt FORMAT.md (captures of a real Stomp V2.5.0)
 assert.deepEqual(expLayout(12), { T: 12, pedals: 3, POS: 2, PARAM: 14, MIN: 26, MAX: 74, CURVE: 122, AUTO: 170, TIME: 218, FULL: 266 }, 'Stage section 7 as before');
@@ -198,5 +199,24 @@ assert.equal(sb.manifest.device, 'MP-300'); assert.match(sb.fileName, /^AmperoSt
 const sz = await readZip(new Uint8Array(await sb.blob.arrayBuffer()));
 assert.ok(!sz.has('global/page_00.bin') && sz.has('global/page_07.bin'));
 assert.equal((await BackupLink.open(lib, new Uint8Array(await sb.blob.arrayBuffer()))).profile, STOMP);
+// ---- backups of one model never go to another
+{
+  const bytes = async (b) => new Uint8Array(await b.arrayBuffer());
+  const sbl = await BackupLink.open(lib, await bytes(sb.blob));
+  assert.match(sbl.title, /^Backup Ampero II Stomp /);
+  sbl.checkFor(STOMP);
+  assert.throws(() => sbl.checkFor(STAGE), /from an Ampero II Stomp, the pedal is an Ampero II Stage\. Nothing was written/);
+  assert.throws(() => sbl.checkFor(AMPERO2), /the pedal is an Ampero II\b/);
+  // rewrite a manifest: same patches, another model or none
+  const remake = async (src, edit) => { const z = await readZip(await bytes(src.blob)), m = JSON.parse(new TextDecoder().decode(z.get('manifest.json'))); edit(m);
+    return bytes(makeZip([...z].map(([name, data]) => ({ name, data: name === 'manifest.json' ? JSON.stringify(m) : data })))); };
+  // a backup made before 0.1.6 has no model when it is a Stage: it opens as a Stage
+  const old = await BackupLink.open(lib, await remake(stb, (m) => { delete m.device; delete m.model; }));
+  assert.equal(old.profile, STAGE); old.checkFor(STAGE); assert.throws(() => old.checkFor(STOMP), /Nothing was written/);
+  // Stomp patches in a file that says Stage: refused whole
+  await assert.rejects(BackupLink.open(lib, await remake(sb, (m) => { m.device = 'MP-380'; })), /says Ampero II Stage, but it holds patches of another model/);
+  await assert.rejects(BackupLink.open(lib, await remake(sb, (m) => { m.device = 'MP-999'; })), /model the app does not know \(MP-999\)/);
+  await assert.rejects(BackupLink.open(lib, await remake(sb, (m) => { m.format = 'x'; })), /not a Hompero Studio backup/);
+}
 
 console.log(`profiles ok (Stage unchanged, synthetic Ampero II: detect, decode, edit, undo, editable but untested, settings, backup; Stomp: ${realStomp} real dtnprt files, demo, edit, undo, live, scene 4/5 guard, settings, backup)`);

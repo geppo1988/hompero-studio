@@ -1,6 +1,6 @@
 // Demo pedal: invented patches, one for each chain type. Same interface as StageLink.
 import { decodePatch } from './stage.js';
-import { STAGE, profileOf } from './profile.js';
+import { STAGE, profileOf, profileByCode } from './profile.js';
 import { readZip } from './engine/zip.js';
 import { decodePrst } from './engine/prst.js';
 
@@ -145,14 +145,19 @@ export class BackupLink extends DemoLink {
   static async open(lib, bytes) {
     const zip = await readZip(bytes), text = zip.get('manifest.json');
     const m = text && JSON.parse(new TextDecoder().decode(text));
-    if (m?.format !== 'ampero2-stage-backup' || !m.patches?.length) throw new Error('this ZIP is not a backup of the Ampero II Stage');
+    if (m?.format !== 'ampero2-stage-backup' || !m.patches?.length) throw new Error('this ZIP is not a Hompero Studio backup');
+    // the model: written in every backup since 0.1.6; before that only Ampero II backups had it, so none means a Stage
+    const pr = m.device ? profileByCode(m.device) : STAGE;
+    if (!pr) throw new Error(`this backup is from a model the app does not know (${m.device})`);
     const link = new BackupLink(lib);
     link.copy = true; link.firmware = m.firmware; link.manifest = m;
-    link.title = `Backup ${new Date(m.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+    link.title = `Backup ${pr.name} ${new Date(m.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
     link.patches = []; link.pages = {};
     for (const p of m.patches) link.patches[p.index] = decodePrst(zip.get(p.file));
     for (const [name, data] of zip) { const n = /^global\/page_(\d+)\.bin$/.exec(name); if (n) link.pages[+n[1]] = data; }
-    link.index = m.active ?? m.patches[0].index; link.first = await link.readPatch(link.index); link.profile = profileOf(link.first) ?? STAGE;
+    link.index = m.active ?? m.patches[0].index; link.first = await link.readPatch(link.index); link.profile = pr;
+    // no patch may be of another model: a mixed backup is refused whole (unknown sizes are left to restorePatch)
+    if (link.patches.some((raw) => { const p = raw && profileOf(raw); return p && p !== pr; })) throw new Error(`this backup says ${pr.name}, but it holds patches of another model`);
     link.saved = [...link.patches];
     return link;
   }
@@ -162,4 +167,8 @@ export class BackupLink extends DemoLink {
   async cloneNames() { return this.manifest.lists.clones ?? super.cloneNames(); }
   async globalPage(n) { if (!this.pages[n]) throw new Error(`settings page ${n} is not in this backup`); return this.pages[n]; }
   original(i) { return this.saved[i] ?? this.empty; }
+  /** Restore goes only to the same model: other models have other patch sizes and other setting ids. */
+  checkFor(profile) {
+    if (profile !== this.profile) throw new Error(`this backup is from an ${this.profile.name}, the pedal is an ${profile?.name ?? 'unknown model'}. Nothing was written`);
+  }
 }

@@ -661,7 +661,7 @@ function openBackup() {
 async function openRestore(file) {
   if (!onPedal() || st.busy) return;
   let b;
-  try { b = await BackupLink.open(getLibrary(), new Uint8Array(await file.arrayBuffer())); } catch (e) { toast(`This file cannot be used: ${e.message}`); return; }
+  try { b = await BackupLink.open(getLibrary(), new Uint8Array(await file.arrayBuffer())); b.checkFor(st.link.profile); } catch (e) { toast(`This file cannot be used: ${e.message}.`); return; }
   const list = b.manifest.patches.map(({ index: i }) => ({ i, raw: b.patches[i], name: decodePatch(b.patches[i]).name }));
   const rows = list.map((p) => { const box = h('input', { type: 'checkbox', checked: p.i === st.index, onchange: () => count() }); return { p, box, el: h('label', { class: 'pick' }, box, h('b', {}, patchLabel(p.i)), h('span', {}, p.name), st.names[p.i] !== p.name && h('small', {}, `now ${st.names[p.i]}`)) }; });
   const sets = h('input', { type: 'checkbox', onchange: () => count() });

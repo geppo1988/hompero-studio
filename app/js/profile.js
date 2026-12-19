@@ -95,3 +95,5 @@ export function profileOf(raw) {
 
 /** Profile by id ('stage' / 'ampero2' / 'stomp'), for the demo and saved files. */
 export const profileById = (id) => PROFILES.find((p) => p.id === id) ?? null;
+/** Profile by model code ('MP-380' / 'MP-350' / 'MP-300'), as backups write it. */
+export const profileByCode = (code) => PROFILES.find((p) => p.code === code) ?? null;

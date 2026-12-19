@@ -1,0 +1,22 @@
+/* User manual: contents on the left, text on the right (one column on a phone). Shares landing.css. */
+nav a[aria-current=page] { color: var(--lime); }
+.manual { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); max-width: 1240px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 48px) 64px; }
+.toc { position: sticky; top: 78px; align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 15px; }
+.toc-head { font-family: var(--head); color: var(--lime); text-transform: uppercase; letter-spacing: .12em; font-size: 14px; margin-bottom: 8px; }
+.toc ol { padding-left: 22px; display: grid; gap: 5px; color: var(--dim); } .toc a { color: var(--soft); text-decoration: none; } .toc a:hover { color: var(--text); }
+.toc-note { color: var(--dim); font-size: 13px; margin-top: 12px; }
+.badge { display: inline-block; font-family: var(--head); font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 1px 6px; border-radius: 4px; vertical-align: middle; color: var(--ink); }
+.badge.new { background: var(--lime); } .badge.upd { background: #ffb547; }
+h2 .badge { font-size: 14px; padding: 2px 8px; }
+.doc h1 { font-size: clamp(34px, 4vw, 52px); margin-bottom: 10px; } .doc .lead { color: var(--soft); font-size: 18px; margin-bottom: 8px; }
+.doc section { padding-top: 36px; scroll-margin-top: 70px; } .doc h2 { text-align: left; font-size: clamp(26px, 3vw, 34px); margin-bottom: 14px; }
+.doc p, .doc li { color: var(--soft); } .doc b { color: var(--text); } .doc ul, .doc ol { padding-left: 22px; display: grid; gap: 8px; margin: 12px 0; } .doc p + p { margin-top: 10px; }
+.doc code { background: #0a0b0f; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 15px; color: var(--text); }
+.doc figure { margin: 16px 0; } .doc figure img { border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 14px 40px #0008; }
+.doc figure.pair { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; } .doc figure.pair img { width: auto; max-height: 520px; max-width: calc(50% - 9px); }
+.tip { background: var(--panel); border-left: 3px solid var(--lime); border-radius: 6px; padding: 10px 14px; margin-top: 12px; font-size: 16px; }
+.tip::before { content: "Good to know  "; font-family: var(--head); color: var(--lime); }
+@media (max-width: 900px) {
+  .manual { grid-template-columns: minmax(0, 1fr); padding-top: 16px; } .toc { position: static; max-height: none; }
+  nav a:not(.btn) { display: none; } nav .btn.small { white-space: nowrap; }
+}

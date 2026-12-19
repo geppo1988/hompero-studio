@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hompero Studio manual: how to use the app with your Ampero II Stage, Ampero II or Stomp</title>
+<meta name="description" content="User manual of Hompero Studio, the free editor for the Hotone Ampero II Stage, Ampero II and Ampero II Stomp: connect, edit chains and scenes, expression pedals, footswitches, settings, NAM and IR, backups.">
+<link rel="icon" href="../img/icon.png">
+<link rel="stylesheet" href="../landing.css">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/icon.png" alt=""><b>HOMPERO <span>STUDIO</span></b></a>
+  <nav><a href="../#features">Features</a><a href="../#download">Download</a><a href="./" aria-current="page">Manual</a><a href="https://github.com/geppo1988/hompero-studio/issues/new?template=bug.yml" target="_blank" rel="noopener">Report a bug</a><a class="btn small" href="../app/">Open the app</a></nav>
+</header>
+
+<div class="manual">
+<aside class="toc">
+  <p class="toc-head">Contents</p>
+  <ol>
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#screen">The patch screen</a></li>
+    <li><a href="#effects">Change an effect</a></li>
+    <li><a href="#remove">Remove a block</a> <span class="badge new">NEW</span></li>
+    <li><a href="#scenes">Scenes</a></li>
+    <li><a href="#copy">Copy a scene</a></li>
+    <li><a href="#footswitches">Footswitches and quick knobs</a></li>
+    <li><a href="#exp">Expression pedals</a> <span class="badge upd">UPDATED</span></li>
+    <li><a href="#press">Connect an expression pedal</a> <span class="badge new">NEW</span></li>
+    <li><a href="#save">Save and Undo</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#files">NAM models and IRs</a></li>
+    <li><a href="#backup">Backups and patch files</a></li>
+    <li><a href="#phone">On a phone</a></li>
+    <li><a href="#help">Problems and help</a></li>
+  </ol>
+  <p class="toc-note">For app 0.1.7. <span class="badge new">NEW</span> and <span class="badge upd">UPDATED</span> mark what changed in this version.</p>
+</aside>
+
+<main class="doc">
+<h1>User manual</h1>
+<p class="lead">How to use Hompero Studio with a Hotone Ampero II Stage, Ampero II or Ampero II Stomp. Every picture comes from the app's demo, so you can follow along without a pedal: open the app and choose <i>Try the demo</i>.</p>
+
+<section id="start">
+  <h2>1. Getting started</h2>
+  <figure><img src="img/start.webp" alt="Start screen: Connect the pedal, Try the demo, Open a file" loading="lazy" width="1600" height="960"></figure>
+  <p>The app opens on this screen. You have three ways in:</p>
+  <ul>
+    <li><b>Connect the pedal.</b> Save your edits on the pedal and close the Hotone software first: only one program can talk to the pedal at a time. Plug the USB cable in, or switch Bluetooth on at the pedal, then press the button and allow MIDI.</li>
+    <li><b>Try the demo.</b> A virtual pedal with a few example patches. Change anything you like: nothing is sent anywhere.</li>
+    <li><b>Open a file.</b> A backup made with the app, or a single <code>.prst</code> patch file, opened for reading.</li>
+  </ul>
+  <p>The app knows the Ampero II Stage, the Ampero II and the Ampero II Stomp and shows the right footswitches, scenes and pedals for each. The Ampero II and the Stomp are supported in beta: make a backup before you start.</p>
+  <p class="tip">The web app needs Chrome or Edge. Firefox and Safari cannot talk to MIDI devices. The Windows and Android apps work offline.</p>
+</section>
+
+<section id="screen">
+  <h2>2. The patch screen</h2>
+  <figure><img src="img/patch.webp" alt="Patch screen with patch list, scenes, the chain, the selected block and the footswitches" loading="lazy" width="1600" height="960"></figure>
+  <p>From left to right and top to bottom:</p>
+  <ul>
+    <li><b>Patch list.</b> All patches by bank. Click one to go there. A <i>download</i> icon appears on the row under the mouse; right-click a row for more.</li>
+    <li><b>Patch name, Volume and Tempo</b> of the patch, with <i>Rename</i>, <i>Undo</i> and <i>Save</i>.</li>
+    <li><b>Scenes.</b> The buttons with the scene names. The lit one is the scene you are editing and hearing.</li>
+    <li><b>The chain.</b> Drawn the way the pedal routes the signal: row A on top, row B below, from the input on the left to the output on the right. The sentence under it says the same in words. The buttons on the right (<i>Parallel</i>, <i>Serial</i>, <i>Split-Mix</i>, …) change the routing.</li>
+    <li><b>The block panel.</b> Click a block in the chain and its knobs appear here, with the big on/off switch on the left.</li>
+    <li><b>The pedal.</b> The footswitches, quick knobs and expression pedals of your model, each with a label that says what it does in this patch. Click one to see and change its job.</li>
+  </ul>
+  <p>To move a block, drag it to another place in the chain.</p>
+</section>
+
+<section id="effects">
+  <h2>3. Change an effect</h2>
+  <figure><img src="img/picker.webp" alt="Effect picker: kinds on the left, effects in the middle, picture and description on the right" loading="lazy" width="1600" height="960"></figure>
+  <p>Click the effect name at the top of the block panel (the one with the ▾), or an empty place in the chain. The picker opens:</p>
+  <ul>
+    <li><b>Left:</b> the kinds of effect (amp, drive, delay, …). <b>Middle:</b> the effects of that kind, or of your search. <b>Right:</b> a picture of the gear it is based on, what it sounds like and a tip.</li>
+    <li>Click an effect to read about it, then <i>In this place now</i> to put it in the chain.</li>
+    <li><i>Empty this place</i>, at the bottom right, takes the block away.</li>
+  </ul>
+</section>
+
+<section id="remove">
+  <h2>4. Remove a block <span class="badge new">NEW</span></h2>
+  <figure><img src="img/block.webp" alt="Block panel of Black Twin with the red Remove button after the last knob" loading="lazy" width="1394" height="676"></figure>
+  <p>Select the block in the chain. After its last knob there is a round button with a red bin: <b>Remove</b>. Press it and the place becomes empty.</p>
+  <figure><img src="img/block_menu.webp" alt="Right-click menu on a block: Choose another effect, Remove from the chain" loading="lazy" width="1391" height="266"></figure>
+  <p>Or right-click the block in the chain: <i>Choose another effect</i> or <i>Remove from the chain</i>. On an empty place the menu offers <i>Put an effect in …</i>.</p>
+  <ul>
+    <li>The chain is the same in every scene, so the block goes away in <b>all scenes</b>, with its settings.</li>
+    <li><b>Undo</b> puts it back. With the pedal connected the app asks first, and you press <b>Save</b> to keep the change.</li>
+  </ul>
+</section>
+
+<section id="scenes">
+  <h2>5. Scenes</h2>
+  <p>A patch has five scenes on the Stage (four on the Ampero II, three on the Stomp). Each scene keeps its own on/off for every block, its own knob values, patch volume, tempo and name. The chain itself is shared.</p>
+  <ul>
+    <li>Click a scene button to hear and edit that scene.</li>
+    <li>A scene can <b>follow scene 1</b>: then changes in scene 1 also change it.</li>
+    <li><b>Compare scenes</b> shows the values that differ between scenes, side by side.</li>
+  </ul>
+  <figure><img src="img/compare.webp" alt="Compare scenes: one column per scene, one row per value that changes" loading="lazy" width="958" height="638"></figure>
+  <p class="tip">When you change the chain (add, remove or move a block, change the routing) while the pedal plays another scene, the app passes through scene 1 for a moment and comes back. The pedal only accepts those changes in scene 1, and the app does it for you.</p>
+</section>
+
+<section id="copy">
+  <h2>6. Copy a scene</h2>
+  <figure><img src="img/copy_scene.webp" alt="Copy a scene: from Clean to Crunch, one row per block with the values that change" loading="lazy" width="958" height="815"></figure>
+  <p>Press <b>Copy scene</b> under the chain, or right-click a scene button.</p>
+  <ul>
+    <li><b>From</b> and <b>to</b> choose the scenes. The quick buttons (<i>Or make Crunch like</i>) swap the source.</li>
+    <li>Every block that differs gets a row with its changes, such as <code>Volume 45 → 20</code>. A yellow chip means the block is switched on or off. Blocks that are already the same are greyed out.</li>
+    <li>Untick a block, or a single value, to leave it as it is. Patch volume, tempo and the scene name have their own boxes.</li>
+    <li>Press <i>Copy … changes into …</i>. The app goes to the target scene and copies them; Undo takes them back.</li>
+  </ul>
+  <figure><img src="img/scene_menu.webp" alt="Right-click menu of a scene: Copy into, Make like, Compare scenes" loading="lazy" width="1391" height="505"></figure>
+  <p class="tip">Copying into scene 1 also changes the scenes that follow scene 1. The dialog warns you when that happens.</p>
+</section>
+
+<section id="footswitches">
+  <h2>7. Footswitches and quick knobs</h2>
+  <figure><img src="img/footswitch.webp" alt="Footswitch 1 panel with its job, above the drawn pedal" loading="lazy" width="1394" height="470"></figure>
+  <p>Click a footswitch or a quick knob on the drawn pedal to see what it does in this patch.</p>
+  <ul>
+    <li><b>Stomp Mode:</b> each footswitch has a job: switch blocks on and off (it lights the blocks it controls), go to a scene, tap tempo, tuner, looper, EXP 1 / 2 and more.</li>
+    <li><b>Patch Mode:</b> the footswitches choose patches. The panel says so.</li>
+    <li><b>Quick knobs</b> (Stage and Stomp): pick the control the knob turns, for example amp gain or delay mix.</li>
+    <li>The <b>M</b> switch on the Stage changes between Stomp Mode and Patch Mode, on the pedal too.</li>
+  </ul>
+</section>
+
+<section id="exp">
+  <h2>8. Expression pedals <span class="badge upd">UPDATED</span></h2>
+  <figure><img src="img/exp.webp" alt="Expression pedal EXP 1: two numbered targets, Patch volume and Green Drive Gain, each with Heel and Toe, and Add another (2 of 4)" loading="lazy" width="1394" height="499"></figure>
+  <p>Below the drawn pedal, a small treadle shows each expression pedal with what it moves (or <i>Off</i>). Click the label to open its panel.</p>
+  <ul>
+    <li><b>EXP 1 and EXP 2</b> are two jobs for the same pedal. The buttons above the treadle choose which one you see. On the pedal, a <b>toe switch</b> (a footswitch with the job <i>EXP 1 / 2</i>) changes between them: for example volume on EXP 1 and wah on EXP 2.</li>
+    <li><b>EXP 3</b> is a second pedal: on the Stage, one on the EXP/CTRL 2 jack; on the Ampero II, the pedal on the jack beside the built-in treadle. The Stomp has EXP 1 and 2 only.</li>
+    <li>Each job moves <b>up to four controls at once</b>. Each one is a numbered card: <b>Moves</b> (the control), <b>Heel</b> (its value with the pedal up), <b>Toe</b> (its value with the pedal down) and <b>Remove</b>.</li>
+    <li>To add one, use the last row: <i>Add what it moves</i>, or <i>Add another (2 of 4)</i>, and pick a control.</li>
+    <li><b>Auto-off</b> (for an effect block): the block turns on as soon as you move the pedal and off again shortly after the pedal stops. It is the classic wah.</li>
+  </ul>
+  <p class="tip">The assignments belong to the patch: each patch has its own. Press Save to keep them. The app does not see when you press the toe switch on the pedal: the pedal's screen shows which of EXP 1 and EXP 2 is active.</p>
+</section>
+
+<section id="press">
+  <h2>9. Connect an expression pedal <span class="badge new">NEW</span></h2>
+  <p>Example with a pedal that has two jacks, an expression output and a toe switch output (like the Ampero II Press), on the Stage. Use two TRS (stereo) cables.</p>
+  <ol>
+    <li><b>Expression output → EXP/CTRL 1.</b> In Settings → <i>Footswitches and pedals</i>: <b>EXP/CTRL 1 FUNC = EXP 1/2</b>.</li>
+    <li><b>Toe switch output → EXP/CTRL 2.</b> <b>EXP/CTRL 2 FUNC = Single FS</b> and <b>EXT FS3 (single) = EXP 1 / 2</b>.</li>
+    <li>Run <b>CALIBRATE</b> on the pedal once: heel down, NEXT, toe down, NEXT.</li>
+    <li>In a patch, give EXP 1 something to move, such as Patch volume, and move the pedal. Then give EXP 2 a second job, press the toe switch and move it again.</li>
+  </ol>
+  <figure><img src="img/settings_pedals.webp" alt="Settings, Footswitches and pedals: EXP/CTRL 1 FUNC set to EXP 1/2, EXT FS1 single set to EXP 1/2" loading="lazy" width="1600" height="960"></figure>
+  <p>The two FUNC values above are the factory settings of the Stage. If the pedal does nothing, check in this order: is the patch on EXP 1 or EXP 2, does that job move something, is the cable a TRS one, is EXP/CTRL 1 FUNC set to EXP 1/2.</p>
+  <p class="tip">Instead of switching EXP 1 / 2, the toe switch can turn one block on and off: choose <i>A1 On/Off</i> … <i>B6 On/Off</i> as its job. A1 to A6 are the places of row A, B1 to B6 those of row B. It goes by place, so in another patch it may be another effect.</p>
+</section>
+
+<section id="save">
+  <h2>10. Save and Undo</h2>
+  <ul>
+    <li>Every change is heard at once, but the pedal keeps it only when you press <b>Save</b>. The Save button lights up when there is something to save.</li>
+    <li><b>Undo</b> takes back the last changes, one at a time.</li>
+    <li>If you go to another patch with unsaved changes, the app asks first.</li>
+  </ul>
+</section>
+
+<section id="settings">
+  <h2>11. Settings</h2>
+  <figure><img src="img/settings.webp" alt="Settings page: groups on the left, one card per setting with an explanation" loading="lazy" width="1600" height="960"></figure>
+  <p>All the global settings of the pedal, in groups: inputs and outputs, footswitches and pedals, global EQ, USB audio, MIDI, drums, display, Bluetooth and system. Every card says what the setting does, what the chosen value means and gives a tip. <i>What each value does</i> lists all the values; <i>Explain all values</i> opens them all.</p>
+  <p>The settings are not part of a patch: they apply to every patch.</p>
+</section>
+
+<section id="files">
+  <h2>12. NAM models and IRs</h2>
+  <figure><img src="img/files.webp" alt="NAM & IR page: the NAM model slots and the user IR slots with TONE3000, Load and Replace buttons" loading="lazy" width="1600" height="960"></figure>
+  <ul>
+    <li><b>NAM models</b> and <b>User IRs</b> have their own tabs, one row per slot on the pedal.</li>
+    <li><b>TONE3000</b> opens TONE3000 in a window: sign in, pick a tone, and it lands in the slot you chose, converted for the pedal. The creator and licence are kept next to the name.</li>
+    <li><b>Load</b> (or <b>Replace</b>) takes your own <code>.nam</code> or <code>.wav</code> file, or you can drop it on the slot.</li>
+    <li>A loading window shows the progress; leave the cable in until it is done.</li>
+  </ul>
+  <p class="tip">Over Bluetooth this is slow: a NAM model or an IR takes a while. USB is much faster.</p>
+</section>
+
+<section id="backup">
+  <h2>13. Backups and patch files</h2>
+  <figure class="pair"><img src="img/main_menu.webp" alt="Menu: Back up the pedal, Open a backup or patch file, Open the demo, About, Report a bug" loading="lazy" width="288" height="375"><img src="img/patch_menu.webp" alt="Right-click menu on a patch: Open, Export as .prst file" loading="lazy" width="371" height="879"></figure>
+  <ul>
+    <li><b>Back up the pedal</b> (menu at the top right): all patches and the settings in one ZIP file (NAM models and IRs are not in it: keep your own copies of those files). The file says which model it comes from, and the app will not restore it into a different model.</li>
+    <li><b>Open a backup or patch file</b> opens a backup or a <code>.prst</code> file for reading. From an open backup you can <b>restore</b> it into the pedal.</li>
+    <li><b>Export one patch:</b> the download icon on a patch row, or right-click → <i>Export as .prst file</i>. The file name carries the model and the place, for example <code>AmperoStage_A01-1_Twin Split.prst</code>.</li>
+  </ul>
+</section>
+
+<section id="phone">
+  <h2>14. On a phone</h2>
+  <figure class="pair"><img src="img/phone_chain.webp" alt="Phone: Chain tab with scenes, chain and block panel" loading="lazy" width="780" height="1688"><img src="img/phone_pedal.webp" alt="Phone: Pedal tab with footswitches, expression pedals and the footswitch panel" loading="lazy" width="780" height="1688"></figure>
+  <p>On a phone the same app is split into tabs at the bottom: <b>Chain</b> (scenes, chain and block), <b>Pedal</b> (footswitches, knobs and expression pedals), <b>Settings</b> and <b>NAM/IR</b>. The patch name at the top opens the patch list. Where the computer version uses a right-click, press and hold.</p>
+</section>
+
+<section id="help">
+  <h2>15. Problems and help</h2>
+  <ul>
+    <li><b>"The pedal does not answer":</b> close the Hotone software and any other app that may use the pedal, unplug and plug in again.</li>
+    <li><b>Something looks wrong or a feature is missing:</b> <a href="https://github.com/geppo1988/hompero-studio/issues/new?template=bug.yml" target="_blank" rel="noopener">report a bug</a>. Say which pedal, which app (web, Windows, Android) and what you did.</li>
+    <li><b>Before big changes,</b> make a backup.</li>
+  </ul>
+</section>
+</main>
+</div>
+
+<footer>
+  <p>Hompero Studio is an independent project: not made, approved or supported by Hotone. "Hotone" and "Ampero" are trademarks of their owner and are used only to say which pedal this app works with.</p>
+  <p><a href="../">Home</a> · <a href="../app/">Web app</a> · <a href="../#download">Download</a> · <a href="https://github.com/geppo1988/hompero-studio/issues/new?template=bug.yml" target="_blank" rel="noopener">Report a bug</a></p>
+</footer>
+</body>
+</html>

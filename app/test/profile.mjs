@@ -10,7 +10,7 @@ import { PatchEditor } from '../js/edit.js';
 import { LiveEditor, NotLive } from '../js/live.js';
 import { undoOn } from '../js/undo.js';
 import { DemoLink, BackupLink } from '../js/demo.js';
-import { makeBackup } from '../js/backup.js';
+import { makeBackup, patchFile } from '../js/backup.js';
 import { StageLink } from '../js/link.js';
 import { settingsFor, SETTINGS } from '../js/settings.js';
 import { canWrite } from '../js/globals.js';
@@ -201,6 +201,12 @@ assert.ok(!sz.has('global/page_00.bin') && sz.has('global/page_07.bin'));
 assert.equal((await BackupLink.open(lib, new Uint8Array(await sb.blob.arrayBuffer()))).profile, STOMP);
 // ---- backups of one model never go to another
 {
+  // one patch alone: model, label and name in the file name; the same .prst bytes as in a backup
+  const one = patchFile(await sd.readPatch(1), 1, STOMP);
+  assert.match(one.fileName, /^AmperoStomp_A00-2_.+\.prst$/);
+  assert.deepEqual(decodePrst(one.data), await sd.readPatch(1)); assert.equal(profileOf(decodePrst(one.data)), STOMP);
+  assert.match(patchFile(await stageDemo.readPatch(0), 0, STAGE).fileName, /^AmperoStage_A01-1_/);
+
   const bytes = async (b) => new Uint8Array(await b.arrayBuffer());
   const sbl = await BackupLink.open(lib, await bytes(sb.blob));
   assert.match(sbl.title, /^Backup Ampero II Stomp /);

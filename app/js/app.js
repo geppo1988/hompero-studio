@@ -14,7 +14,7 @@ import { StageLink } from './link.js';
 import { undoOn } from './undo.js';
 import { NotLive } from './live.js';
 import { DemoLink, BackupLink } from './demo.js';
-import { makeBackup } from './backup.js';
+import { makeBackup, patchFile } from './backup.js';
 import { decodePrst } from './engine/prst.js';
 import { drawFiles, KINDS } from './files-view.js';
 import { prepareNam, prepareIr, slotName, NAME_MAX } from './files.js';
@@ -517,7 +517,9 @@ function renderList() {
   const q = $('search').value.trim().toLowerCase(), box = $('patches');
   if (!st.names.length) { box.replaceChildren(h('li', { class: 'quiet pad' }, 'Your patches appear here when the pedal or the demo is open.')); return; }
   const isEmpty = (n) => !n || /^empty( patch)?$/i.test(n.trim());
-  const item = (i) => h('li', {}, h('button', { type: 'button', class: 'patch', 'aria-current': String(!st.fileName && i === st.index), onclick: () => openPatch(i) }, h('i', {}, (i % dev().perBank) + 1), h('span', { class: isEmpty(st.names[i]) ? 'none' : '' }, st.names[i] || 'No name')));
+  const item = (i) => h('li', { class: 'prow', oncontextmenu: (e) => { e.preventDefault(); rowMenu(e, i); } },
+    h('button', { type: 'button', class: 'patch', 'aria-current': String(!st.fileName && i === st.index), onclick: () => openPatch(i) }, h('i', {}, (i % dev().perBank) + 1), h('span', { class: isEmpty(st.names[i]) ? 'none' : '' }, st.names[i] || 'No name')),
+    !isEmpty(st.names[i]) && h('button', { type: 'button', class: 'export', title: `Export ${patchLabel(i)} as a .prst file`, 'aria-label': `Export ${patchLabel(i)}`, onclick: () => exportPatch(i) }, DOWNLOAD()));
   const out = [];
   const per = dev().perBank;
   for (let bank = 0; bank < dev().banks; bank++) {
@@ -535,6 +537,35 @@ function renderList() {
     box.dataset.at = st.index; const a = now.getBoundingClientRect(), b = box.getBoundingClientRect();
     if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - box.clientHeight / 2;
   }
+}
+const DOWNLOAD = () => svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svg('path', { d: 'M12 4v11m-5-5 5 5 5-5M5 20h14' }));
+/** Right click on a patch: a small menu by the mouse. */
+function rowMenu(e, i) {
+  document.querySelector('.row-menu')?.remove();
+  const m = h('div', { class: 'row-menu', role: 'menu', style: `left:${Math.max(4, Math.min(e.clientX, innerWidth - 210))}px;top:${Math.max(4, Math.min(e.clientY, innerHeight - 100))}px` },
+    h('button', { type: 'button', role: 'menuitem', onclick: () => { m.remove(); openPatch(i); } }, `Open ${patchLabel(i)}`),
+    h('button', { type: 'button', role: 'menuitem', onclick: () => { m.remove(); exportPatch(i); } }, DOWNLOAD(), 'Export as .prst file'));
+  document.body.append(m); m.querySelector('button').focus();
+  const off = (x) => { if (!m.contains(x.target) || x.key === 'Escape') { m.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); } };
+  addEventListener('pointerdown', off, true); addEventListener('keydown', off, true);
+}
+/** One patch to a .prst file. The open patch is saved as it is now, changes included; another one is read from the pedal. */
+async function exportPatch(i) {
+  if (!st.link || st.busy) return;
+  const pr = st.link.profile ?? STAGE, here = !st.fileName && i === st.index;
+  const give = (raw, extra = '') => { const f = patchFile(raw, i, pr), a = h('a', { href: URL.createObjectURL(new Blob([f.data], { type: 'application/octet-stream' })), download: f.fileName }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast(`Saved ${f.fileName}${extra}`); };
+  if (here) { give(st.raw, st.dirty && !st.link.demo ? ', with the changes not yet saved on the pedal.' : '.'); return; }
+  // reading another patch makes the pedal play it: unsaved changes would be lost
+  if (!st.link.demo && st.dirty && !(await ask(`Export ${patchLabel(i)}?`, 'To read it the pedal switches to it and back. Changes in the current patch that you did not save are lost.', 'Export'))) return;
+  const home = st.index;
+  st.stop = new AbortController(); // the pedal's "patch changed" messages are ours: do not follow them
+  await run(`Reading ${patchLabel(i)}…`, async () => {
+    try {
+      const raw = await st.link.readPatch(i); give(raw, '.');
+      const back = await st.link.readPatch(home); // the demo only moves its pointer back; the pedal plays the patch again
+      if (!st.link.demo) { st.scene = await st.link.currentScene(); setDirty(false); show(back, home); }
+    } finally { st.stop = null; }
+  });
 }
 async function openPatch(i) {
   if (!st.link || st.busy) return;

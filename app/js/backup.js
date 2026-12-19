@@ -5,7 +5,15 @@ import { decodePatch, patchLabel } from './stage.js';
 import { STAGE } from './profile.js';
 import { pagesOf } from './globals.js';
 
-const safe = (s) => s.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim() || 'unnamed';
+export const safe = (s) => s.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim() || 'unnamed';
+/** File name start of each model: AmperoStage_, AmperoII_, AmperoStomp_. */
+export const filePrefix = (pr) => ({ stage: 'AmperoStage', stomp: 'AmperoStomp' })[pr.id] ?? 'AmperoII';
+
+/** One patch as a .prst file, the same format as in a backup. The model is in the name and, as always, in the patch itself. */
+export function patchFile(raw, index, pr = STAGE) {
+  const { name } = decodePatch(raw);
+  return { fileName: `${filePrefix(pr)}_${patchLabel(index, pr)}_${safe(name)}.prst`, data: encodePrst(raw) };
+}
 
 export async function makeBackup(link, { progress = () => {}, signal, count = (link.profile ?? STAGE).patches } = {}) {
   const pr = link.profile ?? STAGE; // Stage: A01-1 … A60-5, Ampero II: A01-1 … A75-4, Stomp: A00-1 … A99-3 (300 patches each)
@@ -46,5 +54,5 @@ export async function makeBackup(link, { progress = () => {}, signal, count = (l
     note: 'Restore is not available yet. Import of these .prst files in the Hotone software is not tested.' };
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 2) });
   const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}`;
-  return { blob: makeZip(files, now), fileName: `${({ stage: 'AmperoStage', stomp: 'AmperoStomp' })[pr.id] ?? 'AmperoII'}_Backup_${stamp}${link.copy ? '_EDITED' : link.demo ? '_DEMO' : ''}.zip`, manifest };
+  return { blob: makeZip(files, now), fileName: `${filePrefix(pr)}_Backup_${stamp}${link.copy ? '_EDITED' : link.demo ? '_DEMO' : ''}.zip`, manifest };
 }

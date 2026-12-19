@@ -465,7 +465,7 @@ function expPlate(n) {
       pickList({ id: `t${free}`, label: `${name}: add a target`, groups: [['', [['', 'Choose a control…']]], ...moves], value: '', onInput: (v) => v && set(free, v) })));
   const none = !used.length && h('p', { class: 'quiet' }, `${name} moves nothing in this patch yet.`);
   const swap = n < 2 ? ' The toe switch (a footswitch with the job EXP 1 / 2) changes between EXP 1 and EXP 2.' : '';
-  plate('steel', STEEL, { title: `Expression pedal: ${name}`, note: `What the pedal moves in this patch: up to four controls at once, each from its heel value to its toe value. Auto-off switches the block off when the heel is down.${swap}`, body: [none, ...used.map(card), add] });
+  plate('steel', STEEL, { title: `Expression pedal: ${name}`, note: `What the pedal moves in this patch: up to four controls at once, each from its heel value to its toe value. Auto-off: the block turns on as soon as you move the pedal and off again a short time after the pedal stops (the classic wah).${swap}`, body: [none, ...used.map(card), add] });
 }
 
 /** Speaker with the microphone where the cab block has it. */

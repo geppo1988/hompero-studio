@@ -301,6 +301,12 @@ that conflict with the verified HTFW facts in FORMAT.md. Do not build on it.
 4. Input source left on USB 3/4 makes the patch silent: always restore it.
 5. Close Hotone's editor first (Windows MIDI ports).
 6. Full preset backup before the first write.
+7. **Patch-wide changes only in scene 1.** A new effect sent over SysEx while the Stage plays scene 3 stops its firmware:
+   "Record the error and restart", `SceneNum == SCENE_1`, `PresetInterface.c` line 2279, V1.7.0; Patch and Stomp mode alike
+   (owner, 2026-12-19, twice, with app 0.1.5). The app now sends patch-wide messages (link.js `WIDE`: effect, order, quick knobs,
+   footswitch jobs, EXP targets, I/O, split/mix, routing) in scene 1 and goes back. Tested on A59-5 with
+   `RE/tools/scene1_hop_test.mjs`: scene 3, Digital Octa in and out, no crash, scene 3 kept (PASS 2026-12-19). Only the effect
+   message is proven to crash; the others go through scene 1 to be safe.
 
 ## 6. Dedicated app: assessment
 

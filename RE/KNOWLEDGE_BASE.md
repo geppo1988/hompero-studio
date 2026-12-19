@@ -389,3 +389,25 @@ Order: guide > app > firmware study (offline, read-only) > decide.
   only if the result is exactly the patch before ('exact'), or the same in the scene that plays when a block was put back ('scene': its other scenes then
   follow scene 1, as on the pedal). Refuses changes made in another patch or scene. Unit tests in `app/test/run.mjs`; not tried on the pedal.
 
+
+## 18. One platform for Stomp, Ampero II and Stage (firmware check, 2026-12-19)
+
+Unpacked Ampero II V1.4.0 (MP-350) and Stage V1.7.0 (MP-380) with dtnprt's `ampero_fw.py`; Stomp V2.5.0 (MP-300) sizes from FORMAT.md. [F]
+
+| | Stomp V2.5.0 | Ampero II V1.4.0 | Stage V1.7.0 |
+|---|---|---|---|
+| ARM (section 0x00) | 0x458000, NXP i.MX RT1052 | 0x45F000, `MIMXRT1052` | 0x4B6000, `MIMXRT1052` |
+| DSP (section 0x10) | 0xB14B34 | 0xB14D04, `MP-300_DSP_Main_Core1/2.dxe` | 0xB14CDC, `MP-300_DSP_Main_Core1/2.dxe` |
+| Factory IR (0x01) | 0x3C3C0 | 0x3C3C0 | 0x3C3C0, same SHA-1 as Ampero II |
+| ESP32 (0x20/0x21) | none | none (ESP32 strings in the ARM code only) | ESP-IDF v4.4.8 DFU + app (Bluetooth) |
+
+The DSP code of the Ampero II and Stage is the **Stomp's DSP build** (file names say MP-300): two-core CrossCore `.dxe`, so a
+dual-core SHARC+ (ADSP-2157x family [I]). Same ARM MCU in all three. The Stage only adds the ESP32 Bluetooth module, more
+footswitches/scenes and its own front panel. Chips still not seen on a board [I].
+
+**Stomp profile in the app (2026-12-19, not tried on a Stomp):** `STOMP` in `app/js/profile.js` (descriptor 3 2 12 2 3 3 1 1 3 6,
+3 scenes, 3 footswitches, footswitch section 8 B, 100 banks of 3 named A00-1 … A99-3, section 7 = 8 expression targets: 178 B
+on the device, 114 B in a file). The five dtnprt preset files decode as Stomp patches (test `app/test/profile.mjs`). Safety from
+dtnprt: patch footswitch jobs only Ctrl n of that switch or Scene 1–3 / Tap / EXP 1/2 / Bypass / Tuner / Looper / Off; no edit
+while the pedal is in scene 4/5 (the app asks the scene before each burst of live messages). Settings: `IDS_STOMP` in
+`globals.js`; MIDI IN SOURCE left read only; backup skips page 0.

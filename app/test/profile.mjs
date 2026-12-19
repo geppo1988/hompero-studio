@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as S from '../js/stage.js';
-import { STAGE, AMPERO2, profileOf, sceneLayout } from '../js/profile.js';
+import { STAGE, AMPERO2, STOMP, profileOf, sceneLayout, expLayout } from '../js/profile.js';
 import { PatchEditor } from '../js/edit.js';
 import { LiveEditor, NotLive } from '../js/live.js';
 import { undoOn } from '../js/undo.js';
@@ -129,4 +129,74 @@ const bkl = await BackupLink.open(lib, new Uint8Array(await bk.blob.arrayBuffer(
 assert.equal(bkl.profile, AMPERO2);
 assert.equal(((await makeBackup(stageDemo, { count: 1 })).manifest.device), undefined, 'the Stage manifest is as before');
 
-console.log('profiles ok (Stage unchanged, synthetic Ampero II: detect, decode, edit, undo, editable but untested, settings, backup)');
+// ---- Ampero II Stomp (MP-300): facts from dtnprt FORMAT.md (captures of a real Stomp V2.5.0)
+assert.deepEqual(expLayout(12), { T: 12, pedals: 3, POS: 2, PARAM: 14, MIN: 26, MAX: 74, CURVE: 122, AUTO: 170, TIME: 218, FULL: 266 }, 'Stage section 7 as before');
+assert.deepEqual([STOMP.ex.FULL, STOMP.ex.AUTO, STOMP.ex.pedals], [178, 114, 2], 'Stomp section 7: 178 on the device, 114 in a file');
+assert.equal(STOMP.sc.SIZE, 3989); assert.deepEqual(STOMP.lengths[3], [8]); assert.deepEqual(STOMP.lengths[8], [39]); assert.deepEqual(STOMP.lengths[9], [45]);
+assert.deepEqual([STOMP.label(0), STOMP.label(2), STOMP.label(3), STOMP.label(298), STOMP.label(299)], ['A00-1', 'A00-3', 'A01-1', 'A99-2', 'A99-3']);
+assert.equal(STOMP.patches, 300); assert.equal(STOMP.tested, false);
+// real Stomp preset files, read from the dtnprt checkout when it is there (never copied into the app)
+const DT = at('../../RE/refs/projects/dtnprt_ampero2-com-re/presets/');
+let realStomp = 0;
+if (existsSync(DT)) for (const f of readdirSync(DT).filter((x) => x.endsWith('.bin'))) {
+  const r = decompress(new Uint8Array(readFileSync(DT + f)));
+  assert.equal(r.length, 5004, f); assert.equal(profileOf(r), STOMP, f);
+  const p = S.decodePatch(r);
+  assert.equal(p.scenes.length, 3); assert.equal(p.footswitches.length, 3); assert.equal(p.exp.length, 2); assert.equal(p.exp[0].targets[0].offTime, null, 'a file has no auto-off');
+  if (f.startsWith('A75-2-ABCTEST')) { assert.equal(p.name, 'ABCTESTHIJKLMNOP'); assert.deepEqual(p.scenes.map((x) => x.name), ['Narf', 'TEST', 'Blub']); }
+  realStomp += 1;
+}
+const sd = new DemoLink(lib, STOMP), sraw = sd.patches[0];
+assert.equal(lens(sraw).get(7), 178); assert.equal(profileOf(sraw), STOMP);
+const sp = S.decodePatch(sraw);
+assert.deepEqual(sp.scenes.map((x) => x.name), ['Clean', 'Crunch', 'Lead']); assert.deepEqual(sp.footswitches.map((x) => x.code), [27, 28, 29]);
+assert.equal(sp.exp.length, 2); assert.deepEqual([sp.exp[1].targets[0].pos, sp.exp[1].targets[0].param], [6, 1]);
+assert.deepEqual(S.decodePatch(sd.patches[1]).footswitches.map((x) => [x.code, x.positions]), [[12, [2]], [32, [6, 7]], [13, []]]);
+for (const p of sd.patches) assert.equal(profileOf(p), STOMP);
+assert.equal(profileOf(sraw.slice()), STOMP);
+// edits: expression targets in the 8-target layout, footswitch jobs the Stomp accepts only, undo back to the start
+const se = new PatchEditor(sraw);
+se.target(1, 2, 3, 0, 10, 90); se.autoOff(1, 2, true); se.sceneName(2, 'Solo'); se.footswitch(0, 'slots'); se.footswitchSlot(0, 4, true);
+const sq = S.decodePatch(se.raw);
+assert.deepEqual([sq.exp[1].targets[2].pos, sq.exp[1].targets[2].min, sq.exp[1].targets[2].max, sq.exp[1].targets[2].autoOff], [3, 10, 90, true]);
+assert.deepEqual(sq.exp[0].targets.map((t) => t.pos), sp.exp[0].targets.map((t) => t.pos), 'EXP 1 untouched');
+assert.equal(sq.scenes[2].name, 'Solo'); assert.equal(sq.footswitches[0].code, 12); assert.ok(sq.footswitches[0].positions.includes(4));
+for (const c of [30, 31, 34, 15, 38, 22]) assert.throws(() => new PatchEditor(sraw).footswitch(1, c), /does not take/, `job ${c}`);
+for (const c of [27, 28, 29, 13, 41, 18, 17, 19, 255, 'slots']) new PatchEditor(sraw).footswitch(2, c);
+assert.ok(undoOn(se, sraw, 0)); assert.ok(S.decodePatch(se.raw).exp[1].targets[2].pos > 13, 'undo puts EXP 2 back');
+const sl = new LiveEditor(sraw, 0); sl.footswitch(2, 13);
+assert.equal(hx(sl.out.get('fs')), '1030001:1b1c0d', 'three footswitch codes, as in the dtnprt capture');
+sl.target(1, 0, 4, 1, 0, 100); assert.ok(sl.out.has('et4') && sl.out.has('er4'));
+// a whole Stomp patch is accepted for restore only by a Stomp; nothing goes out while the Stomp sits in scene 4/5
+link.profile = STOMP; await assert.rejects(link.restorePatch(5, raw), /another firmware or device/, 'no Ampero II patch on a Stomp');
+{
+  const sent = [], fake = new StageLink({ editing: true, send: async (...m) => { sent.push(m); }, close() {} });
+  fake.profile = STOMP; fake.dev.editing = true; let scene = 3; fake.get = async () => Uint8Array.of(scene, 0, 0, 0);
+  await assert.rejects(fake.push([['x', [0x01040003, new Uint8Array(8)]]]), /scene 4 or 5/); assert.equal(sent.length, 0, 'nothing sent in scene 4');
+  scene = 2; await fake.push([['x', [0x01040003, new Uint8Array(8)]]]); assert.equal(sent.length, 1, 'sent in scene 3');
+}
+// settings: Stomp ids from dtnprt, one jack, no XLR, no Bluetooth; MIDI IN SOURCE read only
+const st3 = settingsFor(STOMP), rows3 = st3.flatMap((g) => g.rows), r3 = (n, g) => rows3.find((s) => s.name === n && (!g || st3.find((x) => x.rows.includes(s)).id === g));
+for (const n of ['48V (R)', 'UNBAL. OUTPUT', 'BAL. SOURCE', 'LED STRIP', 'BRIGHTNESS', 'EQ output', 'EXP/CTRL 2 FUNC', 'POWER-ON', 'GROUND LIFT']) assert.ok(!rows3.some((s) => s.name === n), n);
+assert.ok(!st3.some((g) => g.id === 'wireless')); assert.ok(rows3.every((s) => !s.sure), 'nothing is confirmed on a Stomp');
+assert.deepEqual([r3('OUTPUT LEVEL').at, r3('OUTPUT SOURCE', 'io').at, r3('OUTPUT SOURCE', 'usb').at, r3('FX SND SOURCE', 'usb').at, r3('GLOBAL TEMPO').at, r3('PATCH FS FUNC').at], [13, 14, 8, 6, 5, 7]);
+assert.equal(r3('Global tempo value').page, undefined); assert.equal(r3('EXP/CTRL FUNC').options[0][1], 'EXP 1/2');
+for (const s of rows3.filter((x) => x.page && typeof x.at === 'number' && x.name !== 'MIDI IN SOURCE')) assert.ok(g2.canWrite(s.page, s.at, 'stomp'), s.name);
+assert.ok(!g2.canWrite(6, 0, 'stomp'), 'MIDI IN SOURCE: read only on the Stomp');
+assert.equal(hx(g2.settingMessage(1, 13, 1, 'stomp')), '1000e:01'); assert.equal(hx(g2.settingMessage(2, 8, 2, 'stomp')), '20009:02');
+assert.equal(hx(g2.settingMessage(7, 7, 53, 'stomp')), '70005:35000000'); assert.equal(hx(g2.settingMessage(7, 3, 18, 'stomp')), '70003:01001200');
+assert.equal(hx(g2.settingMessage(7, 5, 1, 'stomp')), '70006:01'); assert.equal(hx(g2.settingMessage(8, 12, 1, 'stomp')), '8000d:01');
+for (const f of [() => g2.settingMessage(7, 3, 30, 'stomp'), () => g2.settingMessage(7, 1, 31, 'stomp'), () => g2.settingMessage(1, 9, 1, 'stomp'), () => g2.settingMessage(8, 9, 50, 'stomp'), () => g2.settingMessage(7, 7, 50, 'stomp'), () => g2.settingMessage(2, 5, 1, 'stomp')]) assert.throws(f);
+assert.ok(g2.isSettingMessage(0x0001000e, Uint8Array.of(1), 'stomp') && !g2.isSettingMessage(0x0001000a, Uint8Array.of(1), 'stomp'));
+assert.equal(g2.settingChanges({ 3: new Uint8Array(148) }, { 3: (() => { const b = new Uint8Array(148); new DataView(b.buffer).setFloat32(144, 1, true); return b; })() }, 'stomp').eq.output, undefined, 'EQ output never written on a Stomp');
+assert.deepEqual(g2.pagesOf('stomp'), [1, 2, 3, 6, 7, 8, 9, 10]);
+assert.match(st3.find((g) => g.id === 'system').rows.find((s) => s.name === 'Reset patches').about, /A00-1 to A32-3/);
+// backup of the Stomp demo: its labels, its model, no page 0, and it opens again as a Stomp
+const sb = await makeBackup(sd, { count: 4 });
+assert.deepEqual(sb.manifest.patches.map((x) => x.label), ['A00-1', 'A00-2', 'A00-3', 'A01-1']);
+assert.equal(sb.manifest.device, 'MP-300'); assert.match(sb.fileName, /^AmperoStomp_Backup_/);
+const sz = await readZip(new Uint8Array(await sb.blob.arrayBuffer()));
+assert.ok(!sz.has('global/page_00.bin') && sz.has('global/page_07.bin'));
+assert.equal((await BackupLink.open(lib, new Uint8Array(await sb.blob.arrayBuffer()))).profile, STOMP);
+
+console.log(`profiles ok (Stage unchanged, synthetic Ampero II: detect, decode, edit, undo, editable but untested, settings, backup; Stomp: ${realStomp} real dtnprt files, demo, edit, undo, live, scene 4/5 guard, settings, backup)`);

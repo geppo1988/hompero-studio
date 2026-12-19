@@ -1,9 +1,11 @@
-// Device profiles: what differs between the Ampero II Stage (MP-380) and the Ampero II (MP-350, built-in pedal).
+// Device profiles: what differs between the Ampero II Stage (MP-380), the Ampero II (MP-350, built-in pedal) and the
+// Ampero II Stomp (MP-300, three footswitches, built-in pedal). One platform: same ARM and the same DSP build (KB item 18).
 // Sources: ../../RE/KNOWLEDGE_BASE.md (Stage, tested on the owner's pedal) and ../../../AmperoII/RE/KNOWLEDGE_BASE.md (Ampero II:
 // Hotone manual V1.4.0, MIDI list, a real MP-350 patch read by a third party). Pure data and functions, no DOM, no MIDI.
 //
 // The patch says which device made it: TLV section 0 holds 10 counts (footswitches, footswitch pairs, slots, EXP modes, CTRL,
-// scenes, EXP, external EXP, MIDI per footswitch, patch MIDI). Stage 7 1 12 3 7 5 2 2 3 6, Ampero II 4 3 12 3 4 4 2 1 3 6.
+// scenes, EXP, external EXP, MIDI per footswitch, patch MIDI). Stage 7 1 12 3 7 5 2 2 3 6, Ampero II 4 3 12 3 4 4 2 1 3 6,
+// Stomp 3 2 12 2 3 3 1 1 3 6 (dtnprt FORMAT.md, every Stomp sample, file and device).
 
 /** Byte offsets in TLV section 5 (scenes) for n scenes. Checked on the Stage (n = 5) and the Ampero II (n = 4), and the Stomp size (n = 3). */
 export function sceneLayout(n) {
@@ -19,15 +21,21 @@ export function sceneLayout(n) {
   };
 }
 
+/** Section 7 (expression pedals) for T targets (4 per pedal): u8 state[2], u8 pos[T], u8 param[T], f32 min[T], max[T], curve[T],
+ * then on the device only f32 autoOff[T], offTime[T]. Stage and Ampero II T = 12 (266 bytes), Stomp T = 8 (178, file 114). */
+export function expLayout(T) {
+  return { T, pedals: T / 4, POS: 2, PARAM: 2 + T, MIN: 2 + 2 * T, MAX: 2 + 6 * T, CURVE: 2 + 10 * T, AUTO: 2 + 14 * T, TIME: 2 + 18 * T, FULL: 2 + 22 * T };
+}
+
 const base = (p) => {
-  const sc = sceneLayout(p.scenes), fs = p.footswitches;
+  const sc = sceneLayout(p.scenes), fs = p.footswitches, ex = expLayout(p.expTargets ?? 12), first = p.firstBank ?? 1;
   return Object.freeze({
-    ...p, sc, patches: p.banks * p.perBank,
+    ...p, sc, ex, patches: p.banks * p.perBank,
     // TLV section lengths (first = current firmware; others = older files, read only)
-    lengths: { 1: [101], 2: [6], 3: [p.fsBytes], 4: [72], 5: [sc.SIZE, sc.SIZE - 8 * p.scenes], 6: [540], 7: [266, 170], 8: [fs * 13], 9: [3 * (3 * fs + 6)] },
+    lengths: { 1: [101], 2: [6], 3: [p.fsBytes], 4: [72], 5: [sc.SIZE, sc.SIZE - 8 * p.scenes], 6: [540], 7: [ex.FULL, ex.AUTO], 8: [fs * 13], 9: [3 * (3 * fs + 6)] },
     ctrl: (i) => fs + 12 * i, // section 8: u8 led[fs], then u8 slots[fs][12]
     patchMidi: 3 * fs, // section 9: 3 messages per footswitch, then 6 for the patch
-    label: (i) => `A${String(Math.floor(i / p.perBank) + 1).padStart(2, '0')}-${(i % p.perBank) + 1}`,
+    label: (i) => `A${String(Math.floor(i / p.perBank) + first).padStart(2, '0')}-${(i % p.perBank) + 1}`,
   });
 };
 
@@ -49,7 +57,18 @@ export const AMPERO2 = base({
   live: true, tested: false,
 });
 
-export const PROFILES = [STAGE, AMPERO2];
+export const STOMP = base({
+  id: 'stomp', name: 'Ampero II Stomp', code: 'MP-300', descriptor: [3, 2, 12, 2, 3, 3, 1, 1, 3, 6],
+  scenes: 3, footswitches: 3, fsBytes: 8, perBank: 3, banks: 100, firstBank: 0, expTargets: 8,
+  quickKnobs: 3, expJacks: 1, builtInPedal: true, bluetooth: false, internet: false, ledStrip: false, modeSwitch: false, bankSwitches: false,
+  factory: 'A00-1 to A32-3', empty: 'A33-1 to A99-3', // 99 factory presets (dtnprt FORMAT.md 2.3), patches named A00-1 … A99-3
+  // Facts from dtnprt (USB captures of a real Stomp V2.5.0, FORMAT.md) and the shared firmware (KB 18). Not tried by us.
+  // The Stomp firmware stops with an error on footswitch jobs Ctrl 4-7 / Scene 4-5 and on any edit while it is in scene 4/5:
+  // the app offers only the jobs the Stomp accepts and refuses changes in scene 4/5 (link.js).
+  live: true, tested: false,
+});
+
+export const PROFILES = [STAGE, AMPERO2, STOMP];
 
 /** TLV chain -> Map(tag -> bytes), or null when it is not a TLV chain. */
 function tlv(raw) {
@@ -74,5 +93,5 @@ export function profileOf(raw) {
   return PROFILES.find((p) => fits(p, map)) ?? null;
 }
 
-/** Profile by id ('stage' / 'ampero2'), for the demo and saved files. */
+/** Profile by id ('stage' / 'ampero2' / 'stomp'), for the demo and saved files. */
 export const profileById = (id) => PROFILES.find((p) => p.id === id) ?? null;

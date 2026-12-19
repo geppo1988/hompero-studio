@@ -1,5 +1,7 @@
 // Global pages of the Stage: which ones the backup reads, and the Global EQ record (page 3). The settings are in settings.js.
 export const PAGES = [0, 1, 2, 3, 6, 7, 8, 9, 10];
+/** Pages a backup reads on this device: on the Stomp only those dtnprt read on one (page 0 never asked there). */
+export const pagesOf = (dev) => (dev === 'stomp' ? [1, 2, 3, 6, 7, 8, 9, 10] : PAGES);
 
 const BANDS = [['Low cut', 0], ['Low shelf', 3, 1], ['Band 1', 7, 1], ['Band 2', 11, 1], ['Band 3', 15, 1], ['Band 4', 19, 1], ['High shelf', 23, 1], ['High cut', 27]];
 export function decodeEq(b) {
@@ -32,12 +34,26 @@ const IDS_AMPERO2 = {
   7: { 0: [0x01, 2, 0], 1: [0x02, 50, 0], 2: [0x03, 50, 0], 3: [0x03, 50, 1], 7: [0x05, 54, 'u32'], 8: [0x06, 1] },
   8: { 0: [0x01, 1], 1: [0x02, 1], 3: [0x04, 1], 5: [0x06, 6], 6: [0x07, 8], 9: [0x0a, 100], 12: [0x0d, 1] },
 };
-const idsOf = (dev) => (dev === 'ampero2' ? IDS_AMPERO2 : IDS);
+// Ampero II Stomp (MP-300), NOT tried by us. Ids, read bytes and values from dtnprt (FORMAT.md 6.5, USB captures of a real Stomp
+// V2.5.0 with the Hotone editor, and its web editor): page 1 OUTPUT LEVEL id 0x0E, OUTPUT SOURCE id 0x0F (no XLR, no 48V);
+// page 2 FX SND SOURCE id 7, OUTPUT SOURCE id 9; page 6 like the Ampero II, MIDI IN SOURCE left read only (the option list
+// of the Stomp differs from the Ampero II's and was not seen on the pedal); page 7 one jack, GLOBAL TEMPO at byte 5 (dtnprt
+// get), PATCH FS FUNC u32 at byte 7; page 8 without brightness and LED strip.
+const IDS_STOMP = {
+  1: { 0: [0x01, 2], 1: [0x02, 2], 7: [0x08, 2], 8: [0x09, 1], 13: [0x0e, 1], 14: [0x0f, 2], 15: [0x10, 3], 16: [0x11, 3] },
+  2: { 0: [0x01, 20], 1: [0x02, 20], 2: [0x03, 20], 3: [0x04, 20], 4: [0x05, 6], 6: [0x07, 4], 8: [0x09, 4] },
+  6: { 1: [0x02, 16], 2: [0x03, 16], 5: [0x06, 1], 6: [0x07, 1], 7: [0x08, 4] },
+  7: { 0: [0x01, 2, 0], 1: [0x02, 50, 0], 2: [0x03, 50, 0], 3: [0x03, 50, 1], 5: [0x06, 1], 7: [0x05, 54, 'u32'] },
+  8: { 0: [0x01, 1], 1: [0x02, 1], 3: [0x04, 1], 5: [0x06, 6], 6: [0x07, 8], 12: [0x0d, 1] },
+};
+const idsOf = (dev) => ({ ampero2: IDS_AMPERO2, stomp: IDS_STOMP })[dev] ?? IDS;
 // Values a setting must not take although they are inside its range.
 const NOT = { ampero2: { '6/0': new Set([1]) } }; // MIDI IN SOURCE 1 = Bluetooth
-const LOWEST = { ampero2: { '7/7': 51 } }; // PATCH FS FUNC 51-54
+const LOWEST = { ampero2: { '7/7': 51 }, stomp: { '7/7': 51 } }; // PATCH FS FUNC 51-54
 // Footswitch jobs of the Ampero II EXP/CTRL jack (RenatoValentim JACK_OPTIONS): adds Bypass 19 and Unit Mode 20, no Scene 5.
 const FS_JOBS_AMPERO2 = new Set([42, 43, 47, 44, 45, 17, 49, 18, 50, 48, 15, 16, 13, 38, 39, 27, 28, 29, 30, 41, 20, 19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+// Stomp EXT FS jobs: the Hotone editor's list (kFSTapList) without Scene 4/5, which stop the Stomp (dtnprt STOMP_FS_FUNCTIONS).
+const FS_JOBS_STOMP = new Set([42, 43, 47, 44, 45, 17, 49, 18, 50, 48, 15, 16, 13, 38, 39, 27, 28, 29, 41, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 // From the Hotone app V1.2.2 (2026-12-18), one command per setting card, 1 byte unless noted (HTDataAnalysis.getDataSingleParam):
 // page 2 ids 1-8 (USB audio; levels are signed dB, -61 = Mute, sliders -61..20 and -61..6), page 6 ids 1,2,3,6,7,8,9 (MIDI;
 // BT channel = id 9, added after the others), page 7 id 3 = EXT FS dual [fs 0-3, 0, value, 0], page 8 ids 6,7,10,11,13 (display).
@@ -51,7 +67,7 @@ export const canWrite = (page, at, dev = 'stage') => Boolean(idsOf(dev)[page]?.[
 export function settingMessage(page, at, v, dev = 'stage') {
   const x = idsOf(dev)[page]?.[at], key = `${page}/${at}`;
   if (!x) throw new Error('this setting cannot be written');
-  const fs = page === 7 && x[0] >= 2 && x[0] <= 3, jobs = dev === 'ampero2' ? FS_JOBS_AMPERO2 : FS_JOBS;
+  const fs = page === 7 && x[0] >= 2 && x[0] <= 3, jobs = ({ ampero2: FS_JOBS_AMPERO2, stomp: FS_JOBS_STOMP })[dev] ?? FS_JOBS;
   if (!Number.isInteger(v) || v < (SIGNED[page]?.[at] ?? LOWEST[dev]?.[key] ?? 0) || v > x[1] || NOT[dev]?.[key]?.has(v) || (fs && !jobs.has(v))) throw new Error(`setting out of range: ${v}`);
   return [(page << 16) | x[0], Uint8Array.from(x[2] === 'u32' ? [v, 0, 0, 0] : x.length > 2 ? [x[2], 0, v, 0] : [v & 255])];
 }
@@ -71,7 +87,8 @@ export function settingChanges(now, want, dev = 'stage') {
     const main = (b) => (new DataView(b.buffer, b.byteOffset, b.byteLength).getFloat32(0, true) >= 0.5 ? 1 : 0);
     if (main(now[3]) !== main(want[3])) eq.main = main(want[3]);
     const out = (b) => (b.length >= 148 ? Math.round(new DataView(b.buffer, b.byteOffset, b.byteLength).getFloat32(144, true)) : null);
-    if (out(want[3]) !== null && out(now[3]) !== null && out(now[3]) !== out(want[3])) try { eqOutputMessage(out(want[3])); eq.output = out(want[3]); } catch { skipped += 1; }
+    // the Stomp: EQ output not known, never written
+    if (dev !== 'stomp' && out(want[3]) !== null && out(now[3]) !== null && out(now[3]) !== out(want[3])) try { eqOutputMessage(out(want[3])); eq.output = out(want[3]); } catch { skipped += 1; }
   }
   return { list, eq, skipped };
 }

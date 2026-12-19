@@ -81,6 +81,12 @@ export class StageLink extends EventTarget {
     return (this.pumping ??= this.#pump().finally(() => { this.pumping = null; }));
   }
   async #pump() {
+    // Stomp: patches have 3 scenes, but footswitch jobs Scene 4/5 still take it there, and any edit then stops its firmware
+    // (dtnprt FORMAT.md 6.6). Look first; nothing is sent outside scenes 1-3.
+    if (this.profile.id === 'stomp' && this.pending.size && this.editing && (await this.get(GET.SCENE))[0] >= this.profile.scenes) {
+      this.pending.clear();
+      throw new Error('The Stomp is in scene 4 or 5, which its patches do not have: nothing was sent. Go to scene 1, 2 or 3 on the pedal first.');
+    }
     while (this.pending.size && this.editing) {
       const [k, m] = this.pending.entries().next().value;
       this.pending.delete(k); await this.dev.send(...m); await new Promise((r) => setTimeout(r, SLOW.has(m[0]) ? 300 : 40));
@@ -101,7 +107,8 @@ export class StageLink extends EventTarget {
   async restorePatch(index, raw) {
     const s = sections(raw);
     if (!this.profile.live || profileOf(raw) !== this.profile) throw new Error('this patch comes from another firmware or device');
-    if (raw.length !== 7701 || s.get(5).length !== 6439) throw new Error('this patch comes from another firmware or device');
+    const size = 18 + Object.values(this.profile.lengths).reduce((n, l) => n + 8 + l[0], 0); // Stage 7701 bytes, scenes 6439
+    if (raw.length !== size || s.get(5).length !== this.profile.sc.SIZE) throw new Error('this patch comes from another firmware or device');
     if (!Number.isInteger(index) || index < 0 || index >= PATCHES) throw new Error(`unexpected patch number ${index}`);
     await this.push([]);
     this.dev.writeTo = index;
@@ -124,8 +131,8 @@ export class StageLink extends EventTarget {
     if (list[slot] !== name) throw new Error(`the pedal did not confirm the file (the list shows "${list[slot] || 'empty'}")`);
     return list;
   }
-  /** Setting ids exist for the Stage (tried) and the Ampero II (from a third party's captures, not tried by us). */
-  _settingsOk() { if (!['stage', 'ampero2'].includes(this.profile.id)) throw new Error(`${this.profile.name}: settings are read only`); }
+  /** Setting ids exist for the Stage (tried), the Ampero II and the Stomp (from third-party captures, not tried by us). */
+  _settingsOk() { if (!['stage', 'ampero2', 'stomp'].includes(this.profile.id)) throw new Error(`${this.profile.name}: settings are read only`); }
   /** Writes one setting, reads its page back and returns it. The pedal keeps settings at once, without a save. */
   async writeSetting(page, at, v) {
     this._settingsOk();

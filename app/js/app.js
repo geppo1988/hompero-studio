@@ -3,7 +3,7 @@
 import { loadLibrary, getLibrary, effect, valueText, asRead, NOTE_DEFAULT, categoryName, categories, allEffects, loadEffectInfo, effectInfo } from './library.js';
 import { posName, decodePatch, describeRouting, analyseRouting, checkPatch, fsName, isSlotFunction, midiText, lr, db, IN_CH, IN_SOURCES, OUT_TARGETS, SIDE_CHAIN } from './stage.js';
 import { PatchEditor } from './edit.js';
-import { STAGE, AMPERO2 } from './profile.js';
+import { STAGE, profileById } from './profile.js';
 import { knob, fader, toggle, keys, stomp, treadle, select as pickList } from './controls.js';
 import { settingsFor } from './settings.js';
 import { eqMessage } from './globals.js';
@@ -371,7 +371,9 @@ function targetParam(pos, param) {
 }
 
 const JOBS = () => [['', [['255', 'Nothing'], ['slots', 'Blocks on / off'], ['13', 'Tap tempo'], ['41', 'EXP 1 / 2'], ['18', 'Tuner'], ['17', 'Looper']]],
-  ['Scenes', Array.from({ length: dev().scenes }, (_, n) => 27 + n).map((c) => [String(c), fsName(c)])], ['Patches', [16, 15, 39, 38].map((c) => [String(c), fsName(c)])]];
+  ['Scenes', Array.from({ length: dev().scenes }, (_, n) => 27 + n).map((c) => [String(c), fsName(c)])],
+  // The Stomp takes on its own footswitches only Ctrl 1-3 (blocks), scenes 1-3, tap, EXP 1/2, tuner, looper, bypass or nothing (dtnprt)
+  ...(dev().id === 'stomp' ? [] : [['Patches', [16, 15, 39, 38].map((c) => [String(c), fsName(c)])]])];
 /** Footswitch codes 27.. go to scene 1..; the Stage has five scenes, the Ampero II four. */
 const sceneOf = (c) => (c >= 27 && c < 27 + st.patch.scenes.length ? c - 27 : -1);
 function fsPlate(n) {
@@ -436,7 +438,7 @@ const FS_TEXT = (c) => {
 
 // ---------------------------------------------------------------- pedal: press it, turn it, rock it
 
-const BANK = () => (dev().perBank === 5 ? 'five' : 'four');
+const BANK = () => ['', '', '', 'three', 'four', 'five'][dev().perBank];
 function bankPatch(i) { const per = dev().perBank, n = Math.floor((st.index ?? 0) / per) * per + i; return { n, name: st.fileName ? '' : st.names[n] || (n === st.index ? st.patch.name : ''), here: !st.fileName && n === st.index }; }
 function footPatch(i) {
   if (i >= dev().perBank) return i === dev().perBank ? `Previous bank of ${BANK()} patches.` : `Next bank of ${BANK()} patches.`;
@@ -497,14 +499,14 @@ function renderPedal() {
     return h('div', { class: `sw fs${i + 1}` }, s, label(`fs:${i}`, job));
   };
   const flip = () => { st.foot = stompMode ? 'patch' : 'stomp'; if (onPedal() && st.link.editing) { try { st.link.setMode(st.foot === 'stomp'); } catch (e) { toast(message(e)); } } renderPedal(); if (st.sel.startsWith('fs')) renderDetail(); };
-  const d = dev(); // the Ampero II has no MODE switch and no quick knobs (profile.js)
-  $('floor').classList.toggle('four', p.footswitches.length === 4);
+  const d = dev(); // the Ampero II has no MODE switch and no quick knobs, the Stomp no MODE switch (profile.js)
+  $('floor').classList.toggle('four', p.footswitches.length === 4); $('floor').classList.toggle('three', p.footswitches.length === 3);
   $('floor').replaceChildren(...[d.modeSwitch && h('div', { class: 'sw mode' }, stomp({ lit: stompMode, color: 'var(--lime)', mark: 'M', label: 'MODE: Stomp Mode or Patch Mode', id: 'mode', onPress: flip }), h('span', { class: 'job mode-name' }, stompMode ? 'Stomp Mode' : 'Patch Mode')),
     d.quickKnobs > 0 && h('div', { class: 'quick' }, p.quick.map((q, i) => { const t = target(q.pos, q.param), d = quickDial(q, i); d.append(label(`knob:${i}`, t ? t.where || 'Patch' : `Knob ${i + 1}`)); return d; })), ...p.footswitches.map((_, i) => sw(i))].filter(Boolean));
   const pedal = (n, head) => h('div', { class: 'exp' }, head, treadle({ id: `tread${n}`, label: `Expression pedal ${n + 1}`, value: st.tread[n], ...locked(), onInput: (v) => rock(n, v), onEnd: done }),
     label(`exp:${n}`, expTargets(p.exp[n]).map((x) => (x.t.where === x.t.what ? x.t.what : `${x.t.where} ${x.t.what}`.trim())).join(', ')));
   const swap = (v) => { st.expSel = v; if (st.sel.startsWith('exp')) st.sel = `exp:${v}`; paint(); };
-  $('exp').replaceChildren(pedal(st.expSel, keys({ id: 'expsel', label: 'Expression pedal', items: [[0, 'EXP 1'], [1, 'EXP 2']], value: st.expSel, onInput: swap })), pedal(2, h('span', { class: 'exp-name' }, d.builtInPedal ? 'EXP 3 (jack)' : 'EXP 3')));
+  $('exp').replaceChildren(pedal(st.expSel, keys({ id: 'expsel', label: 'Expression pedal', items: [[0, 'EXP 1'], [1, 'EXP 2']], value: st.expSel, onInput: swap })), ...(p.exp.length > 2 ? [pedal(2, h('span', { class: 'exp-name' }, d.builtInPedal ? 'EXP 3 (jack)' : 'EXP 3'))] : [])); // the Stomp has EXP 1 and 2 only
   $('midi').hidden = !p.patchMidi.length;
   $('midi').textContent = `Sends MIDI when loaded: ${p.patchMidi.map(midiText).join('; ')}`;
 }
@@ -783,7 +785,7 @@ addEventListener('keydown', (e) => {
 });
 if (!navigator.requestMIDIAccess) { $('no-midi').hidden = false; document.querySelectorAll('[data-connect]').forEach((b) => { b.disabled = true; }); }
 render();
-if (new URLSearchParams(location.search).has('demo')) demo(new URLSearchParams(location.search).get('demo') === 'ampero2' ? AMPERO2 : STAGE);
+if (new URLSearchParams(location.search).has('demo')) demo(profileById(new URLSearchParams(location.search).get('demo')) ?? STAGE); // ?demo, ?demo=ampero2, ?demo=stomp
 
 // Windows / Android apps: "a new version is available" (update.js); nothing happens in a browser.
 startUpdateChecks((r, a) => {

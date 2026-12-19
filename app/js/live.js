@@ -32,7 +32,8 @@ export const live = {
   order: (seq) => build(SET.ORDER, 12, (b) => { if ([...seq].sort((x, y) => x - y).some((v, i) => v !== i) || seq.length !== 12) throw new Error('bad order'); b.set(seq); }),
   /** pos = chain position 0-11, 12 patch volume, 13 tempo, 255 nothing. fx = {category, code} of the block there. */
   quick: (i, pos, fx, param) => build(SET.QUICK, 8, (b, d) => { b.fill(255); b[0] = int(i, 2, 'knob'); goal(b, d, 1, pos, fx, param); }),
-  footswitches: (codes) => build(SET.FS, 7, (b) => { if (codes.length !== 7) throw new Error('seven footswitches'); b.set(codes); }),
+  /** u8 click[n], one per footswitch of the device (Stage 7, Ampero II 4, Stomp 3: dtnprt capture "u8 fs_func[3]"). */
+  footswitches: (codes) => build(SET.FS, codes.length, (b) => { if (![3, 4, 7].includes(codes.length)) throw new Error('footswitch count'); b.set(codes); }),
   footswitchSlots: (i, on) => build(SET.FS_SLOTS, 13, (b) => { b[0] = int(i, 6, 'footswitch'); for (let p = 0; p < 12; p++) b[1 + p] = on[p] ? 1 : 0; }),
   expTarget: (e, t, pos, fx, param) => build(SET.EXP_TARGET, 9, (b, d) => { b.fill(255); b[0] = int(e, 2, 'pedal'); b[1] = int(t, 3, 'target'); goal(b, d, 2, pos, fx, param); }),
   expRange: (e, t, min, max, curve, autoOff, offTime) => build(SET.EXP_RANGE, 24, (_b, d) => { d.setUint16(0, int(e, 2, 'pedal'), true); d.setUint16(2, int(t, 3, 'target'), true); [min, max, curve, autoOff ? 1 : 0, offTime].forEach((v, i) => d.setFloat32(4 + 4 * i, num(v), true)); }),
@@ -78,8 +79,8 @@ export class LiveEditor extends PatchEditor {
   footswitch(i, code) { super.footswitch(i, code); this.#send('fs', live.footswitches([...this.fs.b.subarray(0, this.profile.footswitches)])); }
   footswitchSlot(i, pos, on) { super.footswitchSlot(i, pos, on); this.#sendSlots(i); }
   #sendSlots(i) { this.#send(`fs${i}`, live.footswitchSlots(i, Array.from(this.ct.b.subarray(this.profile.ctrl(i), this.profile.ctrl(i) + SLOTS), (v) => v === 1))); }
-  #sendTarget(e, t) { const i = e * 4 + t, pos = this.ex.b[2 + i]; this.#send(`et${i}`, live.expTarget(e, t, pos, this.#fx(pos), this.ex.b[14 + i])); if (pos <= 13) this.#sendRange(e, t); }
-  #sendRange(e, t) { const f = (o) => this.ex.d.getFloat32(o + 4 * (e * 4 + t), true); this.#send(`er${e * 4 + t}`, live.expRange(e, t, f(26), f(74), f(122), f(170) !== 0, f(218))); }
+  #sendTarget(e, t) { const i = e * 4 + t, X = this.profile.ex, pos = this.ex.b[X.POS + i]; this.#send(`et${i}`, live.expTarget(e, t, pos, this.#fx(pos), this.ex.b[X.PARAM + i])); if (pos <= 13) this.#sendRange(e, t); }
+  #sendRange(e, t) { const X = this.profile.ex, f = (o) => this.ex.d.getFloat32(o + 4 * (e * 4 + t), true); this.#send(`er${e * 4 + t}`, live.expRange(e, t, f(X.MIN), f(X.MAX), f(X.CURVE), f(X.AUTO) !== 0, f(X.TIME))); }
   target(e, t, ...a) { super.target(e, t, ...a); this.#sendTarget(e, t); }
   targetRange(e, t, ...a) { super.targetRange(e, t, ...a); this.#sendRange(e, t); }
   autoOff(e, t, on) { super.autoOff(e, t, on); this.#sendRange(e, t); }
@@ -90,7 +91,7 @@ export class LiveEditor extends PatchEditor {
     this.#send('order', live.order([...this.fx.b.subarray(0, SLOTS)]));
     for (let i = 0; i < this.profile.footswitches; i++) if (isSlotFunction(this.fs.b[i]) && this.ct.b[this.profile.ctrl(i) + a] !== this.ct.b[this.profile.ctrl(i) + b]) this.#sendSlots(i);
     for (let i = 0; i < 3; i++) if ([a, b].includes(this.knobs.b[i])) this.#send(`q${i}`, live.quick(i, this.knobs.b[i], this.#fx(this.knobs.b[i]), this.knobs.b[3 + i]));
-    for (let i = 0; i < 12; i++) if ([a, b].includes(this.ex.b[2 + i])) this.#sendTarget(i >> 2, i & 3);
+    for (let i = 0, X = this.profile.ex; i < X.T; i++) if ([a, b].includes(this.ex.b[X.POS + i])) this.#sendTarget(i >> 2, i & 3);
   }
 
   // ---- routing. The pedal adapts the other ends by itself, so the patch is read again afterwards.

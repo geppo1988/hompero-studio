@@ -70,12 +70,14 @@ export function undoOn(e, to, scene) {
   for (let n = 0; n < e.profile.scenes; n++) if (!text(e, n).every((v, i) => v === text(t, n)[i])) e.sceneName(n, word(text(t, n)));
   // the jobs of the controls
   for (let i = 0; i < 3; i++) if (e.knobs.b[i] !== t.knobs.b[i] || e.knobs.b[3 + i] !== t.knobs.b[3 + i]) e.quick(i, t.knobs.b[i], t.knobs.b[3 + i]);
-  for (let i = 0; i < e.profile.footswitches; i++) if (e.fs.b[i] !== t.fs.b[i]) e.footswitch(i, t.fs.b[i]);
+  // blocks of each footswitch first: footswitchSlot makes it a block switch, the job put back after it wins
   for (let i = 0; i < e.profile.footswitches; i++) for (let p = 0; p < SLOTS; p++) { const o = e.profile.ctrl(i) + p; if (e.ct.b[o] !== t.ct.b[o]) e.footswitchSlot(i, p, t.ct.b[o] === 1); }
-  for (let i = 0; i < 12; i++) {
-    const [ev, tv] = [e, t].map((x) => [x.ex.b[2 + i], x.ex.b[14 + i], f32(x.ex, 26 + 4 * i), f32(x.ex, 74 + 4 * i)]);
+  for (let i = 0; i < e.profile.footswitches; i++) if (e.fs.b[i] !== t.fs.b[i]) e.footswitch(i, t.fs.b[i]);
+  const X = e.profile.ex;
+  for (let i = 0; i < X.T; i++) {
+    const [ev, tv] = [e, t].map((x) => [x.ex.b[X.POS + i], x.ex.b[X.PARAM + i], f32(x.ex, X.MIN + 4 * i), f32(x.ex, X.MAX + 4 * i)]);
     if (ev.some((v, k) => !eq(v, tv[k]))) e.target(i >> 2, i & 3, ...tv);
-    if (t.ex.b.length === 266 && !eq(f32(e.ex, 170 + 4 * i), f32(t.ex, 170 + 4 * i))) e.autoOff(i >> 2, i & 3, f32(t.ex, 170 + 4 * i) !== 0);
+    if (t.ex.b.length === X.FULL && !eq(f32(e.ex, X.AUTO + 4 * i), f32(t.ex, X.AUTO + 4 * i))) e.autoOff(i >> 2, i & 3, f32(t.ex, X.AUTO + 4 * i) !== 0);
   }
   if (samePatch(e.raw, to)) return 'exact';
   const p = plays(e, scene), q = plays(t, scene);

@@ -133,5 +133,37 @@ const GROUND_LIFT = { name: 'GROUND LIFT', page: 1, at: 4, def: 0, kind: 'switch
 export const AMPERO2_SETTINGS = SETTINGS.filter((g) => g.id !== 'wireless').map((g) => ({ ...g,
   about: g.id === 'display' ? 'How the screen looks.' : g.id === 'controls' ? 'How the footswitches choose patches, and what is plugged into the EXP/CTRL jack.' : g.id === 'midi' ? 'For external controllers (5-pin DIN or USB) and for sharing a tempo.' : g.about,
   rows: [...g.rows.filter((s) => !AMPERO2_DROP.has(s.name)).map(ampero2Row), ...(g.id === 'io' ? [GROUND_LIFT] : [])] }));
+
+// ---- Ampero II Stomp (MP-300): one stereo pair of jacks in and out, no XLR, no Bluetooth, one EXP/CTRL jack, three quick knobs.
+// Ids and bytes from IDS_STOMP in globals.js (dtnprt's captures of a real Stomp): "not confirmed" until someone tries them.
+const OUT_SOURCE = [[0, 'Normal', 'Your sound with effects, plus the audio from the computer.'], [1, 'USB Only', 'Only the computer. Use it while you monitor through recording software, otherwise you hear yourself twice.'], [2, 'Dry', 'The guitar without effects, plus the audio from the computer.']];
+const STOMP_IO = { id: 'io', title: 'Input and output', about: 'What is plugged into the jacks and how loud it leaves the pedal.', rows: [
+  { name: 'INPUT MODE (L)', page: 1, at: 0, def: 0, options: INPUT, about: 'Matches the left input to your instrument.', tip: 'Leave it on E.GT for an electric guitar.' },
+  { name: 'INPUT MODE (R)', page: 1, at: 1, def: 0, options: INPUT, about: 'The same for the right input.' },
+  { name: 'OUTPUT LEVEL', page: 1, at: 13, def: 0, options: LEVEL, about: 'Level of the outputs.' },
+  { name: 'OUTPUT SOURCE', page: 1, at: 14, def: 0, options: OUT_SOURCE, about: 'What the outputs play.', tip: 'If you hear nothing or only a dry guitar, look here first.' },
+  { name: 'FX SND SOURCE', page: 1, at: 7, def: 0, options: OUT_SOURCE, about: 'What the FX SND jack plays. How the patch uses the FX loop also matters.' },
+  { name: 'NO CAB MODE (L)', page: 1, at: 15, def: 0, options: NO_CAB, about: 'Takes the cabinet out of the left output for every patch, without changing your patches.', tip: 'Keep it Off for an FRFR speaker or headphones, or the sound turns harsh and fizzy.' },
+  { name: 'NO CAB MODE (R)', page: 1, at: 16, def: 0, options: NO_CAB, about: 'The same for the right output. Left and right can differ: for example, left to a real amp and right to the mixer.' },
+  { name: 'BYPASS MODE', page: 1, at: 8, def: 1, options: [[0, 'True Bypass', 'A direct wire from input to output. Delay or reverb tails are cut.'], [1, 'DSP Bypass', 'The signal passes through the pedal without effects. Tails keep working.']], about: 'What happens when you bypass the pedal.' },
+] };
+const STOMP_USB = (g) => ({ ...g, rows: [...g.rows.filter((s) => s.page === 2 && s.at <= 4).map((s) => ({ ...s, sure: 0, about: s.at === 0 ? 'Recording level of chain A with effects.' : s.about })),
+  { name: 'OUTPUT SOURCE', page: 2, at: 8, def: 1, options: USB_OUT, about: 'Which pair from the computer the outputs play.' },
+  { name: 'FX SND SOURCE', page: 2, at: 6, def: 0, options: USB_OUT, about: 'Which pair from the computer the FX SND jack plays.' }] });
+const stompRow = (s) => {
+  const r = ampero2Row(s);
+  if (s.name === 'GLOBAL TEMPO') r.at = 5; // dtnprt: byte 5 of page 7 on the Stomp
+  if (r.when?.at === 8) r.when = { ...r.when, at: 5 };
+  if (s.name === 'EXP/CTRL 1 FUNC') { r.about = 'What is plugged into the EXP/CTRL jack.'; r.options = JACK('EXP 1/2'); }
+  if (s.name === 'MIDI IN SOURCE') r.options = [[0, 'DIN Only', 'Only the MIDI IN jack.'], [1, 'USB Only', 'Only USB.'], [2, 'Mixed', 'Both together.']]; // read only (globals.js)
+  if (s.name === 'Reset patches') r.about = 'Puts patches A00-1 to A32-3 back to the factory sounds. Your own patches in those places are lost.';
+  if (s.name === 'PATCH MODE' && r.options) r.options = [[0, 'Mode 1', 'Big patch number, with the three quick knobs below.'], [1, 'Mode 2', 'Big patch name.']];
+  return r;
+};
+const STOMP_DROP = new Set([...AMPERO2_DROP, 'EQ output', 'BRIGHTNESS']); // one output pair: the EQ output choice is not known on the Stomp
+export const STOMP_SETTINGS = SETTINGS.filter((g) => g.id !== 'wireless').map((g) => (g.id === 'io' ? STOMP_IO : g.id === 'usb' ? STOMP_USB(g) : { ...g,
+  about: g.id === 'display' ? 'How the screen looks.' : g.id === 'controls' ? 'How the footswitches choose patches, and what is plugged into the EXP/CTRL jack.' : g.id === 'midi' ? 'For external controllers (5-pin DIN or USB) and for sharing a tempo.' : g.about,
+  rows: g.rows.filter((s) => !STOMP_DROP.has(s.name)).map(stompRow) }));
+
 /** The settings list of a device profile (profile.js). */
-export const settingsFor = (profile) => (profile?.id === 'ampero2' ? AMPERO2_SETTINGS : SETTINGS);
+export const settingsFor = (profile) => ({ ampero2: AMPERO2_SETTINGS, stomp: STOMP_SETTINGS })[profile?.id] ?? SETTINGS;

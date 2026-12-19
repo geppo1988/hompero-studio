@@ -9,7 +9,7 @@ const FX = { gate: [0, 27], comp: [0, 3], wah: [2, 83886088], od: [3, 50331648],
   rock: [4, 117440565], cab: [6, 150994944], geq: [8, 16777283], chorus: [9, 67108879], dly: [10, 184549429], ping: [10, 184549411],
   plate: [11, 201326614], velvet: [11, 201326616], vol: [15, 100663299] };
 
-/** One invented patch in the layout of profile pr (Stage or Ampero II, profile.js). */
+/** One invented patch in the layout of profile pr (Stage, Ampero II or Stomp, profile.js). */
 function build(lib, { name, blocks = [], split = 255, mix = 255, inp = [0, 6], out = [0, 3], scenes = [], fs = [], exp = [], quick = [], midi = [], change = [] }, pr = STAGE) {
   const parts = [], L = pr.sc, N = pr.scenes, F = pr.footswitches;
   const sec = (tag, len) => { const b = new Uint8Array(len); parts.push([tag, b]); return [b, new DataView(b.buffer)]; };
@@ -21,6 +21,7 @@ function build(lib, { name, blocks = [], split = 255, mix = 255, inp = [0, 6], o
   kn.fill(255, 0, 3); quick.forEach(([p, q], i) => { kn[i] = p; kn[3 + i] = q; });
   const [sw] = sec(3, pr.fsBytes);
   sw.fill(255, 0, pr === STAGE ? 12 : 2 * F); fs.forEach((f, i) => { sw[i] = Array.isArray(f) ? [12, 32, 33, 34, 35, 36, 37][i] : f; }); // Ampero II: press, hold; the 3 pair bytes stay 0 (not known)
+  if (pr.id === 'stomp') sw.set([0x10, 0x0f], 6); // Stomp: the two pair bytes of every Stomp sample (dtnprt)
   const [fx, dfx] = sec(4, 72);
   fx.fill(255); for (let i = 0; i < 12; i++) fx[i] = i;
   const [sc, ds] = sec(5, L.SIZE);
@@ -52,12 +53,12 @@ function build(lib, { name, blocks = [], split = 255, mix = 255, inp = [0, 6], o
   inp.forEach((v, i) => dr.setInt16(2 * i, v, true)); out.forEach((v, i) => dr.setInt16(4 + 2 * i, v, true));
   rt[456] = split; rt[457] = mix;
   [100, 100, 100, 0].forEach((v, i) => dr.setFloat32(460 + 4 * i, v, true)); [100, 0, 100, 0, 0, 50, 0].forEach((v, i) => dr.setFloat32(500 + 4 * i, v, true));
-  const [ex, de] = sec(7, 266);
-  ex.fill(255, 2, 26); ex[0] = ex[1] = 1;
-  for (let i = 0; i < 12; i++) { de.setFloat32(74 + 4 * i, 100, true); de.setFloat32(218 + 4 * i, 600, true); }
+  const X = pr.ex, [ex, de] = sec(7, X.FULL);
+  ex.fill(255, X.POS, X.MIN); ex[0] = ex[1] = 1;
+  for (let i = 0; i < X.T; i++) { de.setFloat32(X.MAX + 4 * i, 100, true); de.setFloat32(X.TIME + 4 * i, 600, true); }
   for (const [e, t, p, q, min, max, auto] of exp) {
     const i = e * 4 + t;
-    ex[2 + i] = p; ex[14 + i] = q; de.setFloat32(26 + 4 * i, min, true); de.setFloat32(74 + 4 * i, max, true); de.setFloat32(170 + 4 * i, auto ? 1 : 0, true);
+    ex[X.POS + i] = p; ex[X.PARAM + i] = q; de.setFloat32(X.MIN + 4 * i, min, true); de.setFloat32(X.MAX + 4 * i, max, true); de.setFloat32(X.AUTO + 4 * i, auto ? 1 : 0, true);
   }
   const [ct] = sec(8, 13 * F);
   fs.forEach((f, i) => Array.isArray(f) && f.forEach((p) => { ct[pr.ctrl(i) + p] = 1; }));
@@ -90,6 +91,14 @@ const PATCH2 = [
     exp: [[0, 0, 1, 0, 0, 100, true], [1, 0, 5, 0, 0, 100]], change: [[2, 7, 0, 35]] },
   { name: 'Stage + Desk', blocks: ['gate', 'noble', 'chime', 'cab', 'plate', _, _, 'geq'], split: 3, out: [5, 4], scenes: THREE, fs: [[1], [4], 16, 15], midi: [[0, 128, 5]] },
 ];
+/** The Stomp demo: three footswitches, three scenes, three quick knobs, EXP 1 and 2 (layout from dtnprt FORMAT.md). */
+const PATCH3 = [
+  { name: 'Three Scenes', blocks: ['gate', 'comp', 'od', 'rock', 'cab', 'chorus', 'dly', 'plate'], split: 6, inp: [0, 5], out: [2, 0], scenes: [{ name: 'Clean', off: [2] }, { name: 'Crunch' }, { name: 'Lead', vol: 68 }],
+    fs: [27, 28, 29], quick: [[2, 0], [12, 0], [7, 1]], exp: [[0, 0, 12, 0, 0, 100], [1, 0, 6, 1, 0, 100]], change: [[2, 3, 0, 70]] },
+  { name: 'Stomp Boxes', blocks: ['gate', 'wah', 'od', 'clean', 'cab', 'vol', 'chorus', 'ping', 'velvet'], split: 6, inp: [0, 5], out: [2, 0], scenes: [{ name: 'Rhythm' }, { name: 'Ambient', off: [2] }, { name: 'Boost', vol: 70 }],
+    fs: [[2], [6, 7], 13], exp: [[0, 0, 1, 0, 0, 100, true], [1, 0, 5, 0, 0, 100]] },
+  { name: 'Twin Amps', blocks: ['gate', 'od', 'rock', 'cab', _, _, 'chime', 'cab'], split: 2, mix: 4, scenes: [{ name: 'Left' }, { name: 'Both' }, { name: 'Right' }], fs: [27, 28, 29] },
+];
 const PAGE = { 1: [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], 2: [0, 0, 0, 0, 0, 1, 1, 1], 6: [3, 16, 16, 16, 0, 0, 0, 0],
   7: [0, 1, 41, 41, 16, 15, 16, 15, 0, 0, 0, 0, 0, 0, 51, 0, 120, 0], 8: [0, 1, 0, 1, 0, 0], 9: [0, 0, 0, 0], 10: [0, 40, 120, 0, 3, 0, 1, 129] };
 const EQ = [1, 1, 90, .7, 0, 100, .7, 0, 0, 200, 1, 0, 1, 350, 1.2, -2.5, 0, 1000, 1, 0, 0, 4000, 1, 0, 0, 8000, .7, 0, 1, 9000, .7, 50, 0, 0, 0, 0, 2]; // ..., volume 50, 4 unused floats, output 2 = all outputs
@@ -98,7 +107,7 @@ export class DemoLink extends EventTarget {
   constructor(lib, profile = STAGE) {
     super();
     this.demo = true; this.title = this.firmware = profile === STAGE ? 'Demo' : `Demo ${profile.name}`; this.index = 0; this.profile = profile;
-    this.list = profile === STAGE ? PATCH : PATCH2;
+    this.list = ({ ampero2: PATCH2, stomp: PATCH3 })[profile.id] ?? PATCH;
     this.patches = this.list.map((p) => build(lib, p, profile)); this.empty = build(lib, { name: 'Empty' }, profile);
     this.lib = lib; this.first = this.patches[0]; this.files = {};
   }
@@ -119,6 +128,7 @@ export class DemoLink extends EventTarget {
     return [...this.files[kind]];
   }
   async globalPage(n) {
+    if (n === 7 && this.profile !== STAGE) return Uint8Array.from([0, 41, 16, 15, 0, 0, 0, 51, 0, 120, 0]); // one jack; PATCH FS FUNC u32 51 at byte 7
     if (n !== 3) return Uint8Array.from(PAGE[n] ?? [0]);
     const b = new Uint8Array(148), d = new DataView(b.buffer);
     EQ.forEach((v, i) => d.setFloat32(4 * i, v, true));

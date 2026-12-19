@@ -3,12 +3,12 @@ import { encodePrst } from './engine/prst.js';
 import { crc32, makeZip } from './engine/zip.js';
 import { decodePatch, patchLabel } from './stage.js';
 import { STAGE } from './profile.js';
-import { PAGES } from './globals.js';
+import { pagesOf } from './globals.js';
 
 const safe = (s) => s.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim() || 'unnamed';
 
 export async function makeBackup(link, { progress = () => {}, signal, count = (link.profile ?? STAGE).patches } = {}) {
-  const pr = link.profile ?? STAGE; // Stage: A01-1 … A60-5, Ampero II: A01-1 … A75-4 (300 patches on both)
+  const pr = link.profile ?? STAGE; // Stage: A01-1 … A60-5, Ampero II: A01-1 … A75-4, Stomp: A00-1 … A99-3 (300 patches each)
   const files = [], failed = [], patches = [], lists = {}, active = await link.currentIndex();
   const read = async (what, fn) => {
     try { return await fn(); } catch (e) {
@@ -22,7 +22,7 @@ export async function makeBackup(link, { progress = () => {}, signal, count = (l
   for (const [key, fn] of [['patches', 'patchNames'], ['userIRs', 'irNames'], ['nam', 'namNames'], ['clones', 'cloneNames']]) {
     lists[key] = await read(`list ${key}`, () => link[fn]());
   }
-  for (const n of PAGES) {
+  for (const n of pagesOf(pr.id)) {
     const data = await read(`global page ${n}`, () => link.globalPage(n));
     if (data) files.push({ name: `global/page_${String(n).padStart(2, '0')}.bin`, data });
   }
@@ -46,5 +46,5 @@ export async function makeBackup(link, { progress = () => {}, signal, count = (l
     note: 'Restore is not available yet. Import of these .prst files in the Hotone software is not tested.' };
   files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 2) });
   const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}`;
-  return { blob: makeZip(files, now), fileName: `${pr === STAGE ? 'AmperoStage' : 'AmperoII'}_Backup_${stamp}${link.copy ? '_EDITED' : link.demo ? '_DEMO' : ''}.zip`, manifest };
+  return { blob: makeZip(files, now), fileName: `${({ stage: 'AmperoStage', stomp: 'AmperoStomp' })[pr.id] ?? 'AmperoII'}_Backup_${stamp}${link.copy ? '_EDITED' : link.demo ? '_DEMO' : ''}.zip`, manifest };
 }

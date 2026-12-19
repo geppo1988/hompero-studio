@@ -64,14 +64,14 @@ export class PatchEditor {
   /** Quick knobs and expression targets of a replaced effect are cleared, as on the pedal. */
   #forget(pos) {
     for (let i = 0; i < 3; i++) if (this.knobs.b[i] === pos) this.quick(i, 255, 0);
-    for (let i = 0; i < 12; i++) if (this.ex.b[2 + i] === pos) this.ex.b[2 + i] = 255;
+    for (let i = 0, X = this.profile.ex; i < X.T; i++) if (this.ex.b[X.POS + i] === pos) this.ex.b[X.POS + i] = 255;
   }
   /** Two positions change places. Footswitches, quick knobs and pedals follow their block. */
   swap(a, b) {
     const t = this.fx.b[a], f = (x) => (x === a ? b : x === b ? a : x);
     this.fx.b[a] = this.fx.b[b]; this.fx.b[b] = t;
     for (let i = 0; i < 3; i++) this.knobs.b[i] = f(this.knobs.b[i]);
-    for (let i = 0; i < 12; i++) this.ex.b[2 + i] = f(this.ex.b[2 + i]);
+    for (let i = 0, X = this.profile.ex; i < X.T; i++) this.ex.b[X.POS + i] = f(this.ex.b[X.POS + i]);
     for (let i = 0; i < this.profile.footswitches; i++) { const o = this.profile.ctrl(i), v = this.ct.b[o + a]; this.ct.b[o + a] = this.ct.b[o + b]; this.ct.b[o + b] = v; }
   }
 
@@ -98,10 +98,15 @@ export class PatchEditor {
   }
 
   // ---- controls
-  footswitch(i, code) { this.fs.b[i] = code === 'slots' ? SLOT_CODE[i] : code; }
+  footswitch(i, code) {
+    const c = code === 'slots' ? SLOT_CODE[i] : code;
+    // The Stomp stops its firmware on other jobs (Ctrl 4-7, Scene 4/5, …): only its own Ctrl n or these (dtnprt STOMP_FS_FIXED)
+    if (this.profile.id === 'stomp' && c !== SLOT_CODE[i] && ![27, 28, 29, 13, 41, 19, 18, 17, 255].includes(c)) throw new Error('the Stomp does not take this footswitch job');
+    this.fs.b[i] = c;
+  }
   footswitchSlot(i, pos, on) { if (!isSlotFunction(this.fs.b[i])) this.footswitch(i, 'slots'); this.ct.b[this.profile.ctrl(i) + pos] = on ? 1 : 0; }
   quick(i, pos, param) { this.knobs.b[i] = pos; this.knobs.b[3 + i] = param; }
-  target(e, t, pos, param, min, max) { const i = e * 4 + t; this.ex.b[2 + i] = pos; this.ex.b[14 + i] = param; this.ex.d.setFloat32(26 + 4 * i, min, true); this.ex.d.setFloat32(74 + 4 * i, max, true); }
-  targetRange(e, t, end, v) { this.ex.d.setFloat32((end ? 74 : 26) + 4 * (e * 4 + t), v, true); }
-  autoOff(e, t, on) { if (this.ex.b.length === 266) this.ex.d.setFloat32(170 + 4 * (e * 4 + t), on ? 1 : 0, true); }
+  target(e, t, pos, param, min, max) { const i = e * 4 + t, X = this.profile.ex; this.ex.b[X.POS + i] = pos; this.ex.b[X.PARAM + i] = param; this.ex.d.setFloat32(X.MIN + 4 * i, min, true); this.ex.d.setFloat32(X.MAX + 4 * i, max, true); }
+  targetRange(e, t, end, v) { const X = this.profile.ex; this.ex.d.setFloat32((end ? X.MAX : X.MIN) + 4 * (e * 4 + t), v, true); }
+  autoOff(e, t, on) { const X = this.profile.ex; if (this.ex.b.length === X.FULL) this.ex.d.setFloat32(X.AUTO + 4 * (e * 4 + t), on ? 1 : 0, true); }
 }

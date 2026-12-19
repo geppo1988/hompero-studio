@@ -73,16 +73,16 @@ export function decodePatch(raw) {
   routing.serial = routing.mix === null && routing.in[1].source === 5;
   const fs = s.get(3), ctrl = s.get(8), midi = s.get(9), kn = s.get(2), ex = s.get(7), dEx = view(7);
   const msg = (i) => (midi?.length === pr.lengths[9][0] ? { ch: midi[3 * i], cmd: midi[3 * i + 1], data: midi[3 * i + 2] } : null);
-  const full = ex.length === 266;
+  const X = pr.ex, full = ex.length === X.FULL;
   return withProfile(pr, {
     name: cString(info, 4, 17), scenes, blocks, routing,
     footswitches: Array.from({ length: pr.footswitches }, (_, i) => ({ code: fs[i],
       positions: isSlotFunction(fs[i]) ? Array.from(ctrl.subarray(pr.ctrl(i), pr.ctrl(i) + 12)).flatMap((v, p) => (v === 1 ? [p] : [])) : [],
       midi: [0, 1, 2].map((r) => msg(3 * i + r)).filter((m) => m && m.ch !== 0xff) })),
     quick: [0, 1, 2].map((i) => ({ pos: kn[i], param: kn[3 + i] })),
-    exp: [0, 1, 2].map((e) => ({ targets: [0, 1, 2, 3].map((t) => {
+    exp: Array.from({ length: X.pedals }, (_, e) => ({ targets: [0, 1, 2, 3].map((t) => {
       const i = e * 4 + t, f = (o) => dEx.getFloat32(o + 4 * i, true);
-      return { pos: ex[2 + i], param: ex[14 + i], min: f(26), max: f(74), curve: f(122), autoOff: full && f(170) !== 0, offTime: full ? f(218) : null };
+      return { pos: ex[X.POS + i], param: ex[X.PARAM + i], min: f(X.MIN), max: f(X.MAX), curve: f(X.CURVE), autoOff: full && f(X.AUTO) !== 0, offTime: full ? f(X.TIME) : null };
     }) })),
     patchMidi: [0, 1, 2, 3, 4, 5].map((r) => msg(pr.patchMidi + r)).filter((m) => m && m.ch !== 0xff),
     olderFile: !hasNames || !midi,

@@ -257,7 +257,7 @@ const ROUTES = { Parallel: ['M2 4H26M2 12H26', 'Two separate chains'], Serial: [
 function renderChain() {
   const [k, n] = st.sel.split(':'), p = st.patch, type = analyseRouting(p.routing).type;
   const linked = k === 'fs' ? [...p.footswitches[n].positions, ...(p.footswitches[n].code < 12 ? [p.footswitches[n].code] : [])] : k === 'knob' ? [p.quick[n].pos] : k === 'exp' ? p.exp[n].targets.map((t) => t.pos) : [];
-  $('chain').replaceChildren(drawChain(p, { scene: st.scene, selected: st.sel, linked: new Set(linked), flagged: flagged(), compact: phone.matches, nameOf: blockName, onSelect: select,
+  $('chain').replaceChildren(drawChain(p, { scene: st.scene, selected: st.sel, linked: new Set(linked), flagged: flagged(), compact: phone.matches, nameOf: blockName, onSelect: select, onMenu: (key, ev) => blockMenu(key, ev),
     onMove: canEdit() ? (a, b) => { if (a === b) { renderChain(); return; } st.sel = `block:${b}`; edit((e) => e.swap(a, b)); } : null }));
   $('chain-text').textContent = describeRouting(p.routing);
   $('routes').replaceChildren(...Object.entries(ROUTES).map(([name, [d, tip]]) => h('button', { type: 'button', title: tip, 'aria-pressed': String(type === name || (name === 'Parallel' && type === 'Chain A only')), 'data-ctl': `route-${name}`, onclick: () => edit((e) => e.route(name)) },
@@ -358,6 +358,21 @@ function fxCard(x, use, current) {
       h('button', { type: 'button', class: 'primary', disabled: current, onclick: use }, current ? 'In this place now' : `Use ${n}`)));
 }
 
+const TRASH = () => svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'trash' }, svg('path', { d: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6' }));
+/** Takes the block out of the chain (all scenes). Undo puts it back; on the pedal Save keeps the change. */
+async function removeBlock(pos) {
+  const b = st.patch.blocks[pos];
+  if (!canEdit() || b.empty) return;
+  if (!st.link.demo && !(await ask(`Remove ${blockName(b)}?`, `${posName(pos)} becomes empty in every scene. Its settings go with it; Undo puts it back. Press Save to keep the change on the pedal.`, 'Remove'))) return;
+  st.sel = `block:${pos}`; edit((e) => e.remove(pos)); toast(`${blockName(b)} removed from ${posName(pos)}.`);
+}
+/** Right click on a block of the chain. */
+function blockMenu(key, ev) {
+  const [k, n] = key.split(':'); if (k !== 'block') return;
+  const pos = +n, b = st.patch.blocks[pos]; select(key);
+  if (!canEdit()) return;
+  popMenu(ev, b.empty ? [[`Put an effect in ${posName(pos)}`, () => openPicker(pos)]] : [['Choose another effect', () => openPicker(pos)], ['Remove from the chain', () => removeBlock(pos), TRASH]]);
+}
 function openPicker(pos, start) {
   const b = st.patch.blocks[pos], tabs = h('div', { class: 'cats' }), list = h('div', { class: 'fx-list' }), card = h('div', { class: 'fx-side' }), find = h('input', { type: 'search', placeholder: 'Search all effects', 'aria-label': 'Search all effects' });
   let cat = start ?? (b.empty ? 0 : b.category), seen = b.empty ? null : allEffects().find((x) => x.code === b.code);
@@ -494,7 +509,7 @@ function renderDetail() {
     return dial(cat === 'EQ' && /hz$/i.test(q.name) ? fader : knob, o, all, put, 'detail');
   });
   const tips = hints.filter((c) => c.pos === n && c.scenes.includes(st.scene)).map((c) => c.text).join(' ');
-  plate(kind, colourOf(b.category), { icon: iconOf(b.category), title: blockName(b), pick: canEdit() && (() => openPicker(n)), tag: cat, side: usedBy(n).map(linkTo), note: tips, art: cat === 'CAB' && e && cabArt(b, e), body,
+  plate(kind, colourOf(b.category), { icon: iconOf(b.category), title: blockName(b), pick: canEdit() && (() => openPicker(n)), tag: cat, side: usedBy(n).map(linkTo), note: tips, art: cat === 'CAB' && e && cabArt(b, e), body: [...body, canEdit() && h('div', { class: 'ctl remove-ctl' }, h('button', { type: 'button', class: 'remove-btn', title: `Take ${blockName(b)} out of the chain`, onclick: () => removeBlock(n) }, TRASH()), h('span', { class: 'ctl-name' }, 'Remove'))],
     power: { lit: on, id: 'power', label: on ? 'Turn off in this scene' : 'Turn on in this scene', onPress: () => edit((x) => x.power([st.scene], n, !on)) } });
 }
 

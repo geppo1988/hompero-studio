@@ -23,7 +23,7 @@ const ICON = {
  * opts: {scene, selected, linked: Set of positions, flagged: Set of positions, compact, nameOf(block), onSelect(key), onMove(from, to) or null}
  * key = 'block:3' | 'split' | 'mix' | 'in:0' | 'out:1'.
  */
-export function drawChain(patch, { scene, selected, linked, flagged, compact, nameOf, onSelect, onMove }) {
+export function drawChain(patch, { scene, selected, linked, flagged, compact, nameOf, onSelect, onMove, onMenu }) {
   const r = patch.routing, info = analyseRouting(r);
   const g = compact ? { cw: 46, bs: 37, hex: 16, edge: 30, pad: 8, under: 33, low: 29 } : { cw: 122, bs: 64, hex: 27, edge: 60, pad: 10, under: 54, low: 48 };
   const { cw, bs, hex, edge } = g, yA = g.pad + bs / 2, yM = yA + bs / 2 + g.under, yB = yM + (compact ? 10 : 14) + bs / 2, W = edge * 2 + cw * 7, H = yB + bs / 2 + g.low;
@@ -56,6 +56,7 @@ export function drawChain(patch, { scene, selected, linked, flagged, compact, na
   const hit = (key, label, cls, ...kids) => {
     const e = svg('g', { class: `${cls}${selected === key ? ' sel' : ''}`, tabindex: 0, role: 'button', 'aria-label': label, 'aria-pressed': selected === key, 'data-key': key }, ...kids);
     e.addEventListener('click', () => onSelect(key));
+    if (onMenu) e.addEventListener('contextmenu', (ev) => { ev.preventDefault(); onMenu(key, ev); }); // right click: a small menu
     e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onSelect(key); } });
     root.append(e);
     return e;

@@ -177,3 +177,9 @@ body.start .frame { grid-template-columns: minmax(0, 1fr); } body.start aside { 
 .target-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #2b2e39; color: var(--lime); font-family: var(--head); font-weight: 500; }
 .target-what { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .target-what select { width: 240px; max-width: 100%; } .target-x { font-size: 13px; }
 .target.add { background: none; border: 1px dashed #6a6f8088; } .target.add .target-no { background: none; border: 1px dashed var(--lime); }
+
+/* Remove, as the last control of a block */
+.remove-ctl { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; align-self: end; }
+.remove-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: #1b1d25; color: #ff8a8a; }
+.remove-btn:hover { background: #3a2326; } .trash { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.row-menu .trash { width: 16px; height: 16px; color: #ff8a8a; }

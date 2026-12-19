@@ -450,13 +450,22 @@ function knobPlate(n) {
     quickDial(q, n, 'detail', 'knob'), wide('Turns', pickList({ ...locked(), id: 'turns', label: 'Turns', groups: targetGroups(), value: targetKey(q.pos, q.param), onInput: (v) => { const [a, b = 0] = parseTarget(v); edit((e) => e.quick(n, a, b)); } }))] });
 }
 function expPlate(n) {
-  const list = st.patch.exp[n].targets, free = list.findIndex((t) => t.pos > 13);
-  const card = (t, i) => {
+  const list = st.patch.exp[n].targets, used = list.map((t, i) => [t, i]).filter(([t]) => t.pos <= 13), free = list.findIndex((t) => t.pos > 13), name = `EXP ${n + 1}`;
+  const set = (i, v) => { const [a, b = 0] = parseTarget(v), np = targetParam(a, b); edit((e) => e.target(n, i, a, b, np?.min ?? 0, np?.max ?? 100)); };
+  const moves = targetGroups().slice(1); // without "Nothing": Remove takes a target away
+  const card = ([t, i], k) => {
     const p = targetParam(t.pos, t.param), end = (label, side, v) => one(knob, { id: `t${i}${label}`, label, min: p.min, max: p.max, step: p.step, options: p.options, value: v, text: (x) => paramText(p, x) }, (e, x) => e.targetRange(n, i, side, x));
-    return h('div', { class: 'target' }, pickList({ ...locked(), id: `t${i}`, label: `Target ${i + 1}`, groups: targetGroups(), value: targetKey(t.pos, t.param), onInput: (v) => { const [a, b = 0] = parseTarget(v), np = targetParam(a, b); edit((e) => e.target(n, i, a, b, np?.min ?? 0, np?.max ?? 100)); } }),
+    return h('div', { class: 'target' }, h('b', { class: 'target-no' }, k + 1),
+      h('div', { class: 'target-what' }, h('span', { class: 'ctl-name' }, 'Moves'), pickList({ ...locked(), id: `t${i}`, label: `${name}, target ${k + 1}`, groups: moves, value: targetKey(t.pos, t.param), onInput: (v) => set(i, v) }),
+        canEdit() && h('button', { type: 'button', class: 'link target-x', onclick: () => set(i, '255') }, 'Remove')),
       p && h('div', { class: 'ctls' }, end('Heel', 0, t.min), end('Toe', 1, t.max), t.pos < 12 && t.autoOff !== null && one(toggle, { id: `t${i}off`, label: 'Auto-off', value: t.autoOff }, (e, v) => e.autoOff(n, i, v))));
   };
-  plate('steel', STEEL, { title: `Expression pedal ${n + 1}`, note: 'Up to four things at once, each with its own value for heel and toe. Auto-off turns the block off when the heel is down.', body: list.map((t, i) => (t.pos <= 13 || (i === free && canEdit()) ? card(t, i) : null)) });
+  const add = free >= 0 && canEdit() && h('div', { class: 'target add' }, h('b', { class: 'target-no' }, '+'),
+    h('div', { class: 'target-what' }, h('span', { class: 'ctl-name' }, used.length ? `Add another (${used.length} of 4)` : 'Add what it moves'),
+      pickList({ id: `t${free}`, label: `${name}: add a target`, groups: [['', [['', 'Choose a control…']]], ...moves], value: '', onInput: (v) => v && set(free, v) })));
+  const none = !used.length && h('p', { class: 'quiet' }, `${name} moves nothing in this patch yet.`);
+  const swap = n < 2 ? ' The toe switch (a footswitch with the job EXP 1 / 2) changes between EXP 1 and EXP 2.' : '';
+  plate('steel', STEEL, { title: `Expression pedal: ${name}`, note: `What the pedal moves in this patch: up to four controls at once, each from its heel value to its toe value. Auto-off switches the block off when the heel is down.${swap}`, body: [none, ...used.map(card), add] });
 }
 
 /** Speaker with the microphone where the cab block has it. */

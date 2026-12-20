@@ -23,7 +23,7 @@ def setting_ok(cmd, data, n):
     if cmd != 0x30002 or size != 8: return False
     i, v = struct.unpack('<If', p)
     return i < 30 and math.isfinite(v) and -12 <= v <= 20000.5
-WRITE_TO = int(sys.argv[sys.argv.index('--write-to') + 1]) if '--write-to' in sys.argv else None
+WRITE_TO = {int(x) for x in sys.argv[sys.argv.index('--write-to') + 1].split(',')} if '--write-to' in sys.argv else set()  # one place or a list: 293,294
 next_part = None  # (offset, total) of the frame that must follow in an accepted whole-patch transfer
 def allowed(b):
     global next_part
@@ -40,7 +40,7 @@ def allowed(b):
     # Save: byte 8 is the LZO literal tag (21 + 17), then the patch number. Only the one given with --save-to.
     if cmd == 0x05000000: return SAVE_TO is not None and data[8] == 38 and int.from_bytes(data[9:13], 'little') == SAVE_TO
     if cmd == 0x01000001:  # long first LZO run (00, length): it starts with the patch number
-        ok = WRITE_TO is not None and data[8] == 0 and data[9] > 0 and int.from_bytes(data[10:14], 'little') == WRITE_TO
+        ok = data[8] == 0 and data[9] > 0 and int.from_bytes(data[10:14], 'little') in WRITE_TO
         next_part = (n, total) if ok and n < total else None
         return ok
     if SETTINGS is not None and n == total and cmd < 0x100000: return setting_ok(cmd, data, n)

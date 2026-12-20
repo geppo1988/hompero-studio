@@ -209,7 +209,7 @@ leaving a patch loses its unsaved edits, so ask first. App and documents in Engl
 **Pedal as left:** patch A60-1, all settings as before the tests, A59-5 empty. The owner's unsaved edit of A60-1 (first effect off in scene 2)
 was dropped with their OK; copy in `backups/edits/A60-1_edited_2026-12-17T2055.bin`.
 
-**Test tools** (`RE/tools/`, run with node, Chrome disconnected): `live_test`, `save_test`, `restore_test` (A59-5), `settings_test`, `setting_probe`,
+**Test tools** (`RE/tools/`, run with node, Chrome disconnected): `live_test`, `save_test`, `restore_test` (A59-5), `reorder_test` (A59-5 + A59-4), `settings_test`, `setting_probe`,
 `settings_restore_test`, `page_watch` (read only). All go through `midi_bridge.py`, which has its own whitelist.
 
 ## 1. Folder layout
@@ -395,6 +395,13 @@ Order: guide > app > firmware study (offline, read-only) > decide.
   only if the result is exactly the patch before ('exact'), or the same in the scene that plays when a block was put back ('scene': its other scenes then
   follow scene 1, as on the pedal). Refuses changes made in another patch or scene. Unit tests in `app/test/run.mjs`; not tried on the pedal.
 
+
+- **2026-12-20**: app 0.1.8 (reorder patches/banks, put a .prst file on the pedal) tried on the Stage with `RE/tools/reorder_test.mjs A59-5 --leave A01-1`,
+  owner's OK for A59-5 **and A59-4** (both empty): a real patch (A01-1 of the 12-17 backup) into A59-5, swap A59-5 <-> A59-4 with the app's
+  `applyPlan`, `putBack`, A59-5 empty again: **PASS**, all 300 names as before. One write + check ≈ 1.1-1.2 s over USB.
+  `midi_bridge.py --write-to` now takes a list (`293,294`). **A written place is never byte-identical**: the pedal sets section 1 byte 0 to 3
+  (empty factory place: 2) and three unused bytes of section 2 from 255 to 0; `samePatch` already ignores exactly these. A59-4 and A59-5 now carry
+  those bytes; their content (empty, name "Empty") is the same.
 
 ## 18. One platform for Stomp, Ampero II and Stage (firmware check, 2026-12-19)
 

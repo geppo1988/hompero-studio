@@ -14,7 +14,9 @@ import { StageLink } from './link.js';
 import { undoOn } from './undo.js';
 import { NotLive } from './live.js';
 import { DemoLink, BackupLink } from './demo.js';
-import { makeBackup, patchFile } from './backup.js';
+import { makeBackup, patchFile, partialBackup } from './backup.js';
+import { ReorderPlan, applyPlan, putBack } from './reorder.js';
+import { profileOf } from './profile.js';
 import { decodePrst } from './engine/prst.js';
 import { drawFiles, KINDS } from './files-view.js';
 import { prepareNam, prepareIr, slotName, NAME_MAX } from './files.js';
@@ -113,7 +115,7 @@ function render() {
   $('side-patches').hidden = inSettings || inFiles; $('side-groups').hidden = !inSettings;
   $('settings').hidden = !inSettings; $('files').hidden = !inFiles;
   document.querySelectorAll('[data-tab]').forEach((b) => { if (b !== document.body) b.setAttribute('aria-current', b.dataset.tab === st.tab || (b.dataset.tab === 'chain' && ['list', 'pedal'].includes(st.tab) && !phone.matches) ? 'page' : 'false'); });
-  $('m-connect').hidden = Boolean(st.link) || !navigator.requestMIDIAccess; $('m-disconnect').hidden = !st.link; $('m-backup').disabled = !st.link; $('m-restore').hidden = !onPedal();
+  $('m-connect').hidden = Boolean(st.link) || !navigator.requestMIDIAccess; $('m-disconnect').hidden = !st.link; $('m-backup').disabled = !st.link; $('m-restore').hidden = !onPedal(); $('m-import').hidden = !canWrite();
   $('m-disconnect').textContent = st.link?.copy ? 'Close the backup' : st.link?.demo ? 'Close the demo' : 'Disconnect';
   renderList();
   if (inSettings) renderSettings();
@@ -132,6 +134,9 @@ const dev = () => st.patch?.profile ?? st.link?.profile ?? STAGE;
 /** A01-1 … A60-5 on the Stage, A01-1 … A75-4 on the Ampero II. */
 const patchLabel = (i, p) => (p?.label ? p : dev()).label(i);
 const onPedal = () => Boolean(st.link && !st.link.demo && st.link.editing);
+/** Whole patches can be written: the demo, or a Stage connected for editing (not a backup, not read only). */
+const canWrite = () => Boolean(st.link && !st.link.copy && (st.link.demo || onPedal()) && st.link.restorePatch);
+const isEmptyName = (n) => !n || /^empty( patch)?$/i.test(n.trim());
 const canEdit = () => Boolean((st.link?.demo || (onPedal() && st.link.editing)) && !st.fileName);
 const locked = () => ({ locked: !canEdit(), onLocked: () => toast(st.fileName ? 'A file opens for reading only.' : st.link && !st.link.demo && !st.link.editing ? `${dev().name}: read only.` : 'Read only.') });
 let toastTimer, frame;
@@ -598,9 +603,12 @@ function renderPedal() {
 // ---------------------------------------------------------------- patch list
 
 function renderList() {
+  if (st.ro && !canWrite()) endReorder(false);
+  $('reorder').hidden = !canWrite() || Boolean(st.ro); $('search').hidden = Boolean(st.ro); $('ro-bar').hidden = !st.ro; document.body.classList.toggle('reordering', Boolean(st.ro));
+  if (st.ro) { renderReorder(); return; }
   const q = $('search').value.trim().toLowerCase(), box = $('patches');
   if (!st.names.length) { box.replaceChildren(h('li', { class: 'quiet pad' }, 'Your patches appear here when the pedal or the demo is open.')); return; }
-  const isEmpty = (n) => !n || /^empty( patch)?$/i.test(n.trim());
+  const isEmpty = isEmptyName;
   const item = (i) => h('li', { class: 'prow', oncontextmenu: (e) => { e.preventDefault(); rowMenu(e, i); } },
     h('button', { type: 'button', class: 'patch', 'aria-current': String(!st.fileName && i === st.index), onclick: () => openPatch(i) }, h('i', {}, (i % dev().perBank) + 1), h('span', { class: isEmpty(st.names[i]) ? 'none' : '' }, st.names[i] || 'No name')),
     !isEmpty(st.names[i]) && h('button', { type: 'button', class: 'export', title: `Export ${patchLabel(i)} as a .prst file`, 'aria-label': `Export ${patchLabel(i)}`, onclick: () => exportPatch(i) }, DOWNLOAD()));
@@ -637,7 +645,8 @@ function popMenu(e, items) {
   addEventListener('pointerdown', off, true); addEventListener('keydown', off, true);
 }
 /** Right click on a patch. */
-const rowMenu = (e, i) => popMenu(e, [[`Open ${patchLabel(i)}`, () => openPatch(i)], ['Export as .prst file', () => exportPatch(i), DOWNLOAD]]);
+const rowMenu = (e, i) => popMenu(e, [[`Open ${patchLabel(i)}`, () => openPatch(i)], ['Export as .prst file', () => exportPatch(i), DOWNLOAD],
+  ...(canWrite() ? ['hr', [`Put a .prst file into ${patchLabel(i)}…`, () => pickPrst(i)], ['Reorder patches…', startReorder]] : [])]);
 /** One patch to a .prst file. The open patch is saved as it is now, changes included; another one is read from the pedal. */
 async function exportPatch(i) {
   if (!st.link || st.busy) return;
@@ -660,6 +669,181 @@ async function openPatch(i) {
   if (!st.link || st.busy) return;
   if (!st.link.demo && i !== st.index && st.dirty && !st.skipAsk && !(await ask(`Open ${patchLabel(i)}?`, 'Changes in the current patch that you did not save are lost.', 'Open patch', true))) return;
   await run(`Reading ${patchLabel(i)}…`, async () => { const raw = await st.link.readPatch(i); st.scene = await st.link.currentScene(); st.tab = 'chain'; st.sel = null; setDirty(false); show(raw, i); scrollTo(0, 0); });
+}
+
+// ---------------------------------------------------------------- reorder patches and banks, a .prst file into a place
+
+const GRIP = () => h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿');
+const touchy = matchMedia('(hover: none)');
+function startReorder() {
+  if (!canWrite() || st.busy) { toast('Connect the pedal for editing, or open the demo, to reorder.'); return; }
+  st.ro = { plan: new ReorderPlan(dev().patches, dev().perBank), kind: 'patches', how: 'swap' };
+  $('search').value = ''; if (phone.matches && st.tab !== 'list') go('list');
+  renderList();
+}
+function endReorder(draw = true) { st.ro = null; document.querySelector('.ro-ghost')?.remove(); if (draw) renderList(); }
+/** The bank whose patches all came to bank b in order (b itself when it did not move as a whole). */
+const bankFrom = (plan, b, per) => { const f = Math.floor(plan.at[b * per] / per); return plan.at.slice(b * per, b * per + per).every((x, k) => x === f * per + k) ? f : b; };
+function renderReorder() {
+  const { plan, kind } = st.ro, d = dev(), per = d.perBank, n = plan.changes().length, box = $('patches');
+  const seg = (items, val, set) => h('div', { class: 'ro-seg' }, items.map(([v, t, tip]) => h('button', { type: 'button', title: tip ?? '', 'aria-pressed': String(v === val), onclick: () => { set(v); renderList(); } }, t)));
+  $('ro-bar').replaceChildren(...[
+    h('div', { class: 'ro-head' }, h('b', {}, 'Reorder'), h('button', { type: 'button', class: 'link', disabled: !plan.history.length, onclick: () => { if (plan.undo()) renderList(); } }, 'Undo')),
+    seg([['patches', 'Patches'], ['banks', 'Banks']], kind, (v) => { st.ro.kind = v; }),
+    kind === 'patches' && seg([['swap', 'Swap', 'The two patches change places'], ['move', 'Move', 'The patch goes there; the ones in between shift by one place']], st.ro.how, (v) => { st.ro.how = v; }),
+    h('p', {}, kind === 'banks' ? `Drag a bank by its name onto another bank: the two change places, ${per} patches each.` : st.ro.how === 'swap' ? 'Drag a patch onto another: the two change places.' : 'Drag a patch to another place: the ones in between shift.',
+      touchy.matches ? ' Hold ⠿ to drag, or use the arrows.' : '', ' Nothing is written until you press Apply.'),
+    h('div', { class: 'ro-act' }, h('span', { class: 'ro-count' }, n ? `${n} place${n === 1 ? '' : 's'} change` : 'Nothing moved yet'),
+      h('button', { type: 'button', onclick: () => endReorder() }, 'Cancel'), h('button', { type: 'button', class: 'primary', disabled: !n, onclick: confirmReorder }, n ? `Apply (${n})` : 'Apply'))].filter(Boolean));
+  const arrows = (up, down) => h('span', { class: 'ro-arrows' }, h('button', { type: 'button', 'aria-label': 'Up', disabled: !up, ...(up ? { onclick: up } : {}) }, '↑'), h('button', { type: 'button', 'aria-label': 'Down', disabled: !down, ...(down ? { onclick: down } : {}) }, '↓'));
+  const act = (f) => () => { if (f()) renderList(); };
+  const out = [];
+  for (let b = 0; b < d.banks; b++) {
+    const label = patchLabel(b * per).split('-')[0];
+    out.push(h('li', { class: `bank${kind === 'banks' ? ' ro' : ''}`, 'data-bank': b }, kind === 'banks' && GRIP(), label,
+      kind === 'banks' && h('small', {}, bankFrom(plan, b, per) !== b ? `was ${patchLabel(bankFrom(plan, b, per) * per).split('-')[0]}` : ''),
+      kind === 'banks' && arrows(b > 0 && act(() => plan.swapBanks(b, b - 1)), b < d.banks - 1 && act(() => plan.swapBanks(b, b + 1)))));
+    for (let k = 0; k < per; k++) {
+      const i = b * per + k, from = plan.at[i], name = st.names[from];
+      out.push(h('li', { class: `prow ro${plan.moved(i) ? ' moved' : ''}`, 'data-place': i, 'data-bank': b },
+        kind === 'patches' && GRIP(), h('span', { class: 'patch' }, h('i', {}, k + 1), h('span', { class: isEmptyName(name) ? 'none' : '' }, name || 'No name')),
+        plan.moved(i) && h('small', {}, `was ${patchLabel(from)}`),
+        kind === 'patches' && arrows(i > 0 && act(() => plan.swap(i, i - 1)), i < plan.at.length - 1 && act(() => plan.swap(i, i + 1)))));
+    }
+  }
+  const top = box.scrollTop; box.replaceChildren(...out); box.scrollTop = top;
+}
+/** Drag with a mouse anywhere on a row, with a finger on ⠿. The row under the pointer is the target. */
+function dragReorder(e) {
+  if (!st.ro || e.button > 0 || e.target.closest('.ro-arrows')) return;
+  const banks = st.ro.kind === 'banks', src = e.target.closest(banks ? '.bank[data-bank]' : '.prow[data-place]');
+  if (!src || (e.pointerType !== 'mouse' && !e.target.closest('.grip'))) return;
+  e.preventDefault();
+  const box = $('patches'), per = dev().perBank, key = banks ? +src.dataset.bank : +src.dataset.place;
+  const ghost = h('div', { class: `ro-ghost${banks ? ' bank' : ''}` }, banks ? [h('b', {}, '⠿ ', src.childNodes[1]?.textContent ?? ''), ...st.ro.plan.at.slice(key * per, key * per + per).map((f, k) => h('span', {}, `${k + 1} ${st.names[f] || ''}`))] : [GRIP(), src.querySelector('.patch').cloneNode(true)]);
+  document.body.append(ghost);
+  const lift = banks ? [...box.querySelectorAll(`[data-bank="${key}"]`)] : [src]; lift.forEach((x) => x.classList.add('lifted'));
+  let target = null, y = e.clientY;
+  const place = (x, yy) => { ghost.style.left = `${x + 12}px`; ghost.style.top = `${yy - 14}px`; };
+  const find = (x, yy) => {
+    const el = document.elementFromPoint(x, yy), hit = el?.closest(banks ? '[data-bank]' : '.prow[data-place]');
+    const t = hit && box.contains(hit) ? (banks ? box.querySelector(`.bank[data-bank="${hit.dataset.bank}"]`) : hit) : null;
+    if (t !== target) { target?.classList.remove('target'); target = t && t !== src ? t : null; target?.classList.add('target'); }
+  };
+  place(e.clientX, e.clientY);
+  const scroll = setInterval(() => { // near an edge the list (computer) or the page (phone) scrolls by itself
+    const r = box.getBoundingClientRect(), inside = box.scrollHeight > box.clientHeight + 2;
+    const top = inside ? r.top : 60, bottom = inside ? r.bottom : innerHeight - 140, dy = y < top + 40 ? -14 : y > bottom - 40 ? 14 : 0;
+    if (dy) { if (inside) box.scrollTop += dy; else scrollBy(0, dy); }
+  }, 30);
+  const move = (m) => { y = m.clientY; place(m.clientX, m.clientY); find(m.clientX, m.clientY); };
+  const up = () => {
+    clearInterval(scroll); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    ghost.remove(); lift.forEach((x) => x.classList.remove('lifted')); target?.classList.remove('target');
+    if (!target || !st.ro) return;
+    const p = st.ro.plan, to = banks ? +target.dataset.bank : +target.dataset.place;
+    if (banks ? p.swapBanks(key, to) : st.ro.how === 'move' ? p.move(key, to) : p.swap(key, to)) renderList();
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
+function confirmReorder() {
+  const changes = st.ro.plan.changes(), n = changes.length, banks = st.ro.kind === 'banks';
+  const save = h('input', { type: 'checkbox', checked: true });
+  const rows = changes.map(({ to, from }) => h('div', {}, h('b', {}, patchLabel(to)), h('span', {}, st.names[from] || 'No name'), h('em', {}, `← ${patchLabel(from)}`)));
+  sheet(`Write ${n} patch${n === 1 ? '' : 'es'}?`,
+    h('p', {}, `Each of these places gets the patch shown. The app reads the ${n} patches first, then writes each one and reads it back to check it.`),
+    h('div', { class: 'ro-plan' }, rows),
+    h('p', { class: 'ro-warn' }, 'A MIDI controller or a setlist that calls patches by number will get other sounds. NAM models and IRs stay as they are.'),
+    !st.link.demo && st.dirty && h('p', { class: 'ro-warn' }, 'Changes in the current patch that you did not save are lost.'),
+    h('label', { class: 'pick' }, save, h('span', {}, `Save these ${n} patches to a file first, as they are now (Restore from a backup puts them back)`)),
+    h('p', { class: 'quiet' }, `A few seconds per patch over USB, more over Bluetooth${banks ? '' : ''}. Do not touch the pedal until the end. If a write fails, the app stops and offers to put everything back.`),
+    h('div', { class: 'buttons' }, h('button', { type: 'button', onclick: () => $('sheet').close() }, 'Cancel'), h('button', { type: 'button', class: 'primary', onclick: () => writeReorder(changes, save.checked) }, `Write ${n} patch${n === 1 ? '' : 'es'}`)));
+}
+/** Reads, saves a file (if asked), writes, checks; then follows the open patch to its new place. */
+async function writeReorder(changes, saveFirst) {
+  if (st.busy) return;
+  const plan = st.ro.plan, home = st.index, total = new Set(changes.map((c) => c.to)).size + changes.length;
+  const bar = h('progress', { max: total, value: 0 }), note = h('p', { role: 'status' }, 'Reading…'), stop = h('button', { type: 'button', onclick: () => st.stop?.abort() }, 'Stop');
+  sheet('Reordering…', note, bar, h('div', { class: 'buttons' }, stop));
+  st.stop = new AbortController(); const { signal } = st.stop;
+  const io = { read: (i) => st.link.readPatch(i), write: (i, raw) => st.link.restorePatch(i, raw) };
+  let r = null, file = '';
+  await run('Reordering…', async () => {
+    r = await applyPlan(changes, { ...io, signal,
+      progress: (phase, k, to, from) => { bar.value += 1; note.textContent = phase === 'read' ? `Reading ${patchLabel(to)}…` : `${k} of ${changes.length} written and checked: ${patchLabel(to)} ← ${patchLabel(from)}`; },
+      beforeWrite: async (before) => {
+        if (!saveFirst) return;
+        const f = partialBackup([...before].map(([index, raw]) => ({ index, raw })), { profile: dev(), firmware: st.link.firmware, active: home });
+        const a = h('a', { href: URL.createObjectURL(f.blob), download: f.fileName }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); file = f.fileName;
+      } });
+    await afterWrite(plan.at.indexOf(home) >= 0 && r.written.includes(plan.at.indexOf(home)) ? plan.at.indexOf(home) : home);
+  });
+  st.stop = null; endReorder(false); render();
+  if (!r) return;
+  const done = r.written.length, again = h('button', { type: 'button' }, 'Put everything back');
+  again.onclick = async () => {
+    const back = h('progress', { max: done, value: 0 }), msg = h('p', { role: 'status' }, 'Putting back…');
+    sheet('Putting back…', msg, back); let err = '';
+    await run('Putting back…', async () => { try { await putBack(r, { ...io, progress: (k, to) => { back.value = k; msg.textContent = `${patchLabel(to)} put back (${k} of ${done})`; } }); } catch (e) { err = message(e); } await afterWrite(home); });
+    sheet(err ? 'Stopped' : 'Put back', h('p', {}, err ? `Stopped: ${err}` : `All ${done} places hold their old patches again, checked.`), h('div', { class: 'buttons' }, h('button', { type: 'button', class: 'primary', onclick: () => $('sheet').close() }, 'Close')));
+  };
+  const ok = !r.error;
+  sheet(ok ? 'Reordered' : 'Stopped',
+    h('p', {}, ok ? `${done} patch${done === 1 ? '' : 'es'} written and checked.` : `${r.error.message === 'stopped' ? 'Stopped' : `Stopped: ${message(r.error)}`}. ${done} of ${changes.length} places were written; they hold their new patches.`),
+    file && h('p', { class: 'quiet' }, `The patches as they were before: ${file}.`),
+    h('div', { class: 'buttons' }, done > 0 && again, h('button', { type: 'button', class: 'primary', onclick: () => $('sheet').close() }, 'Close')));
+}
+/** After whole patches were written: new names, and the pedal back on the patch that was open (maybe at its new place). */
+async function afterWrite(index) {
+  try { st.names = await st.link.patchNames(); } catch { /* the list stays as it was */ }
+  const raw = await st.link.readPatch(index); st.scene = await st.link.currentScene(); setDirty(false); st.sel = null; show(raw, index);
+}
+
+function pickPrst(place = null) { if (!canWrite()) return; st.importAt = place; $('prst').click(); }
+/** A .prst file into a place the user picks; the old patch can be put back. */
+async function openImport(file, place) {
+  let raw;
+  try {
+    raw = decodePrst(new Uint8Array(await file.arrayBuffer())); const pr = profileOf(raw);
+    if (pr !== st.link.profile) throw new Error(pr ? `it is a patch for an ${pr.name}, the pedal is an ${st.link.profile.name}` : 'it comes from another firmware or device');
+  } catch (e) { toast(`This file cannot be used: ${e.message}.`); return; }
+  const d = dev(), per = d.perBank, name = decodePatch(raw).name, firstEmpty = st.names.findIndex(isEmptyName);
+  let to = place ?? (firstEmpty >= 0 ? firstEmpty : st.index);
+  const bank = h('select', { 'aria-label': 'Bank', onchange: () => { to = +bank.value * per + (to % per); draw(); } }, Array.from({ length: d.banks }, (_v, b) => {
+    const free = st.names.slice(b * per, b * per + per).filter(isEmptyName).length;
+    return h('option', { value: String(b) }, `Bank ${patchLabel(b * per).split('-')[0]}${free ? ` · ${free} empty` : ''}`);
+  }));
+  const slots = h('div', { class: 'imp-slots' }), hint = h('p', { class: 'quiet' }), go = h('button', { type: 'button', class: 'primary', onclick: () => write() });
+  function draw() {
+    bank.value = String(Math.floor(to / per));
+    const b = Math.floor(to / per);
+    slots.replaceChildren(...Array.from({ length: per }, (_v, k) => { const i = b * per + k; return h('button', { type: 'button', 'aria-pressed': String(i === to), onclick: () => { to = i; draw(); } }, h('b', {}, patchLabel(i)), h('span', { class: isEmptyName(st.names[i]) ? 'none' : '' }, st.names[i] || 'No name')); }));
+    hint.textContent = isEmptyName(st.names[to]) ? `${patchLabel(to)} is empty.` : `${patchLabel(to)} holds ${st.names[to]}: it is replaced. You can put it back right after.`;
+    hint.textContent += ' The app writes the patch and reads it back to check it.';
+    go.textContent = `Write into ${patchLabel(to)}`;
+  }
+  async function write() {
+    if (st.busy) return;
+    if (!st.link.demo && st.dirty && !(await ask(`Write into ${patchLabel(to)}?`, 'Changes in the current patch that you did not save are lost.', 'Write'))) return;
+    const home = st.index, at = to; let was = null, err = '';
+    st.stop = new AbortController();
+    await run(`Writing ${patchLabel(at)}…`, async () => {
+      try { was = await st.link.readPatch(at); await st.link.restorePatch(at, raw); } catch (e) { err = message(e); }
+      await afterWrite(at === home ? at : home);
+    });
+    st.stop = null;
+    const back = was && !err && h('button', { type: 'button', onclick: async () => {
+      let e2 = ''; await run(`Putting back ${patchLabel(at)}…`, async () => { try { await st.link.restorePatch(at, was); } catch (e) { e2 = message(e); } await afterWrite(at === home ? at : home); });
+      sheet(e2 ? 'Stopped' : 'Put back', h('p', {}, e2 ? `Stopped: ${e2}` : `${patchLabel(at)} holds ${decodePatch(was).name} again.`), h('div', { class: 'buttons' }, h('button', { type: 'button', class: 'primary', onclick: () => $('sheet').close() }, 'Close')));
+    } }, isEmptyName(decodePatch(was).name) ? `Make ${patchLabel(at)} empty again` : `Put ${decodePatch(was).name} back`);
+    sheet(err ? 'Not written' : 'Written', h('p', {}, err ? `${patchLabel(at)} was not written: ${err}` : `${name} is now in ${patchLabel(at)}, checked.`),
+      h('div', { class: 'buttons' }, back, !err && at !== st.index && h('button', { type: 'button', onclick: () => { $('sheet').close(); openPatch(at); } }, `Open ${patchLabel(at)}`), h('button', { type: 'button', class: 'primary', onclick: () => $('sheet').close() }, 'Close')));
+  }
+  draw();
+  sheet('Put a patch on the pedal',
+    h('div', { class: 'imp-file' }, h('b', {}, name || 'No name'), h('span', { class: 'quiet' }, `${file.name} · ${d.name}`)),
+    h('p', {}, 'Where should it go?'), h('div', { class: 'imp-bank' }, bank, h('span', { class: 'quiet' }, 'The list counts the empty places of each bank.')), slots, hint,
+    h('div', { class: 'buttons' }, h('button', { type: 'button', onclick: () => $('sheet').close() }, 'Cancel'), go));
 }
 
 // ---------------------------------------------------------------- settings
@@ -891,6 +1075,7 @@ const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => ne
 };
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));
 on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout);
+on('#reorder', startReorder); $('patches').addEventListener('pointerdown', dragReorder); on('#m-import', () => pickPrst()); $('prst').addEventListener('change', (e) => { if (e.target.files[0]) openImport(e.target.files[0], st.importAt); e.target.value = ''; });
 on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#copy-scene', () => openCopyScene()); on('#patch-open', () => { if (phone.matches) go('list'); });
 document.querySelectorAll('button[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; });

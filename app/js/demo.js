@@ -114,7 +114,15 @@ export class DemoLink extends EventTarget {
   async currentIndex() { return this.index; }
   async currentScene() { return 0; }
   async readPatch(i) { this.index = i; return this.patches[i] ?? this.empty; }
-  async patchNames() { return Array.from({ length: this.profile.patches }, (_v, i) => this.list[i]?.name ?? 'Empty'); }
+  async patchNames() { return Array.from({ length: this.profile.patches }, (_v, i) => (this.patches[i] ? decodePatch(this.patches[i]).name : 'Empty')); }
+  /** As StageLink.restorePatch: the whole patch into place i (reorder, a .prst file). The demo ends on that patch, as the pedal does. */
+  async restorePatch(i, raw, wait = 120) {
+    if (this.copy) throw new Error('a backup opens for reading only');
+    if (profileOf(raw) !== this.profile) throw new Error('this patch comes from another firmware or device');
+    if (!Number.isInteger(i) || i < 0 || i >= this.profile.patches) throw new Error(`unexpected patch number ${i}`);
+    await new Promise((r) => setTimeout(r, wait)); // a little time, so the progress can be seen
+    this.patches[i] = raw; this.index = i; return raw;
+  }
   async irNames() { return [...(this.files.ir ??= ['Celestion V30 4x12', 'Greenback 2x12', 'Jensen 1x12', ...Array(47).fill('')])]; }
   async namNames() { return [...(this.files.nam ??= ['Plexi Crunch', 'Recto Lead', 'Tweed Edge', ...Array(27).fill('')])]; }
   async cloneNames() { return Array(30).fill(''); }

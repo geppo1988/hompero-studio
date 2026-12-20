@@ -15,6 +15,21 @@ export function patchFile(raw, index, pr = STAGE) {
   return { fileName: `${filePrefix(pr)}_${patchLabel(index, pr)}_${safe(name)}.prst`, data: encodePrst(raw) };
 }
 
+/** A backup that holds only some patches (before a reorder): same format, so Restore from a backup puts them back. */
+export function partialBackup(items, { profile: pr = STAGE, firmware = '', active = 0, why = 'Before reorder' } = {}) {
+  const now = new Date(), p2 = (v) => String(v).padStart(2, '0'), files = [], patches = [];
+  for (const { index: i, raw } of [...items].sort((a, b) => a.index - b.index)) {
+    const { name } = decodePatch(raw), file = `patches/${patchLabel(i, pr)}-${safe(name)}.prst`;
+    files.push({ name: file, data: encodePrst(raw) });
+    patches.push({ index: i, label: patchLabel(i, pr), name, file, size: raw.length, crc32: crc32(raw) });
+  }
+  const manifest = { format: 'ampero2-stage-backup', version: 1, created: now.toISOString(), firmware, device: pr.code, model: pr.name, active, patches, lists: {}, failed: [], partial: why,
+    notIncluded: ['the other patches', 'settings', 'user IR files', 'NAM files', 'Sound Clone files', 'user chain templates'] };
+  files.unshift({ name: 'manifest.json', data: JSON.stringify(manifest, null, 2) });
+  const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
+  return { blob: makeZip(files, now), fileName: `${filePrefix(pr)}_${safe(why).replace(/ /g, '_')}_${patches.length}_patches_${stamp}.zip`, manifest };
+}
+
 export async function makeBackup(link, { progress = () => {}, signal, count = (link.profile ?? STAGE).patches } = {}) {
   const pr = link.profile ?? STAGE; // Stage: A01-1 … A60-5, Ampero II: A01-1 … A75-4, Stomp: A00-1 … A99-3 (300 patches each)
   const files = [], failed = [], patches = [], lists = {}, active = await link.currentIndex();

@@ -183,3 +183,35 @@ body.start .frame { grid-template-columns: minmax(0, 1fr); } body.start aside { 
 .remove-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: #1b1d25; color: #ff8a8a; }
 .remove-btn:hover { background: #3a2326; } .trash { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .row-menu .trash { width: 16px; height: 16px; color: #ff8a8a; }
+
+/* reorder patches and banks (list on the left; on a phone the List tab) */
+.list-tools { display: flex; gap: 6px; } .list-tools input { flex: 1; min-width: 0; } #reorder { flex: none; padding: 6px 10px; font-size: 14px; }
+.ro-bar { display: grid; gap: 8px; padding: 10px; background: #1b1d25; border: 1px solid #c9f23d66; border-radius: 10px; }
+.ro-head { display: flex; justify-content: space-between; align-items: center; } .ro-head b { font-family: var(--head); font-weight: 500; color: var(--lime); font-size: 18px; } .ro-head .link { font-size: 13px; padding: 0 2px; }
+.ro-seg { display: flex; gap: 4px; } .ro-seg button { flex: 1; padding: 5px 6px; font-size: 13px; } .ro-seg button[aria-pressed=true] { background: var(--lime); color: var(--ink); }
+.ro-bar > p { font-size: 12.5px; color: var(--soft); line-height: 1.35; }
+.ro-act { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .ro-act button { flex: 1; padding: 7px 8px; } .ro-count { flex-basis: 100%; font-size: 12px; color: var(--dim); }
+body.reordering #patches { user-select: none; -webkit-user-select: none; }
+#patches .prow.ro { gap: 4px; border-radius: 5px; } #patches .prow.ro .patch { display: flex; align-items: center; gap: 10px; padding: 6px 4px; flex: 1; min-width: 0; cursor: grab; }
+#patches .grip { flex: none; width: 20px; display: grid; place-items: center; color: #7b8092; cursor: grab; touch-action: none; font-size: 15px; }
+#patches .prow.moved { box-shadow: inset 3px 0 #ffb547; background: #ffb5470f; } #patches .prow small, #patches .bank small { color: #ffb547; font-size: 10px; white-space: nowrap; font-family: var(--head); padding-right: 4px; margin-left: auto; }
+#patches .bank.ro { display: flex; align-items: center; gap: 6px; cursor: grab; padding: 8px 6px 4px; }
+#patches .target { outline: 2px dashed var(--lime); outline-offset: -2px; background: #c9f23d14; } #patches .lifted { opacity: .35; }
+.ro-arrows { display: none; flex: none; gap: 2px; } .ro-arrows button { width: 36px; height: 36px; padding: 0; font-size: 16px; }
+@media (hover: none), (max-width: 760px) { .ro-arrows { display: flex; } #patches .grip { width: 34px; height: 40px; font-size: 18px; } }
+.ro-ghost { position: fixed; z-index: 60; pointer-events: none; display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: #30323d; border: 1px solid var(--lime); border-radius: 8px; box-shadow: 0 14px 30px #000c; transform: rotate(-2deg); max-width: 260px; }
+.ro-ghost .patch { display: flex; gap: 8px; align-items: center; } .ro-ghost .grip { color: #7b8092; }
+.ro-ghost.bank { display: grid; gap: 2px; width: 210px; } .ro-ghost.bank b { font-family: var(--head); font-weight: 500; color: var(--lime); } .ro-ghost.bank span { font-size: 13px; color: var(--soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ro-plan { display: grid; gap: 3px; max-height: min(40vh, 320px); overflow-y: auto; background: #0a0b0f; border-radius: 8px; padding: 8px 10px; margin: 10px 0; font-size: 14px; }
+.ro-plan div { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; } .ro-plan b { font-family: var(--head); font-weight: 500; color: var(--lime); } .ro-plan span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .ro-plan em { color: var(--dim); font-style: normal; }
+.ro-warn { background: #ffb5471a; border-left: 3px solid #ffb547; padding: 8px 10px; border-radius: 6px; font-size: 13.5px; margin: 8px 0; }
+.imp-file { display: grid; gap: 2px; background: #0a0b0f; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; } .imp-file b { font-family: var(--head); font-weight: 500; font-size: 19px; } .imp-file span { font-size: 13px; overflow-wrap: anywhere; }
+.imp-bank { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; } .imp-bank select { width: auto; } .imp-bank span { font-size: 13px; }
+.imp-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; } .imp-slots button { display: grid; gap: 2px; padding: 8px; text-align: left; font-size: 13px; min-width: 0; }
+.imp-slots button b { font-family: var(--head); font-weight: 500; color: var(--lime); } .imp-slots button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .imp-slots button[aria-pressed=true] { outline: 2px solid var(--lime); background: #c9f23d22; }
+@media (max-width: 760px) {
+  body.reordering .ro-act { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 7; background: #292b35; border-top: 1px solid #c9f23d66; padding: 8px 10px; flex-wrap: nowrap; }
+  body.reordering .ro-count { flex: 1 1 auto; flex-basis: auto; } body.reordering .ro-act button { flex: none; padding: 10px 14px; }
+  body.reordering #patches { padding-bottom: 70px; }
+}
+.ro-arrows button:disabled { opacity: .25; }

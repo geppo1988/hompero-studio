@@ -31,11 +31,13 @@
     <li><a href="#save">Save and Undo</a></li>
     <li><a href="#settings">Settings</a></li>
     <li><a href="#files">NAM models and IRs</a></li>
-    <li><a href="#backup">Backups and patch files</a></li>
+    <li><a href="#backup">Backups and patch files</a> <span class="badge upd">UPDATED</span></li>
+    <li><a href="#import">Put a patch file on the pedal</a> <span class="badge new">NEW</span></li>
+    <li><a href="#reorder">Reorder patches and banks</a> <span class="badge new">NEW</span></li>
     <li><a href="#phone">On a phone</a></li>
     <li><a href="#help">Problems and help</a></li>
   </ol>
-  <p class="toc-note">For app 0.1.7. <span class="badge new">NEW</span> and <span class="badge upd">UPDATED</span> mark what changed in this version.</p>
+  <p class="toc-note">For app 0.1.8. <span class="badge new">NEW</span> and <span class="badge upd">UPDATED</span> mark what changed in this version.</p>
 </aside>
 
 <main class="doc">
@@ -82,7 +84,7 @@
 </section>
 
 <section id="remove">
-  <h2>4. Remove a block <span class="badge new">NEW</span></h2>
+  <h2>4. Remove a block</h2>
   <figure><img src="img/block.webp" alt="Block panel of Black Twin with the red Remove button after the last knob" loading="lazy" width="1394" height="676"></figure>
   <p>Select the block in the chain. After its last knob there is a round button with a red bin: <b>Remove</b>. Press it and the place becomes empty.</p>
   <figure><img src="img/block_menu.webp" alt="Right-click menu on a block: Choose another effect, Remove from the chain" loading="lazy" width="1391" height="266"></figure>
@@ -132,7 +134,7 @@
 </section>
 
 <section id="exp">
-  <h2>8. Expression pedals <span class="badge upd">UPDATED</span></h2>
+  <h2>8. Expression pedals</h2>
   <figure><img src="img/exp.webp" alt="Expression pedal EXP 1: two numbered targets, Patch volume and Green Drive Gain, each with Heel and Toe, and Add another (2 of 4)" loading="lazy" width="1394" height="499"></figure>
   <p>Below the drawn pedal, a small treadle shows each expression pedal with what it moves (or <i>Off</i>). Click the label to open its panel.</p>
   <ul>
@@ -146,7 +148,7 @@
 </section>
 
 <section id="press">
-  <h2>9. Connect an expression pedal <span class="badge new">NEW</span></h2>
+  <h2>9. Connect an expression pedal</h2>
   <p>Example with a pedal that has two jacks, an expression output and a toe switch output (like the Ampero II Press), on the Stage. Use two TRS (stereo) cables.</p>
   <ol>
     <li><b>Expression output → EXP/CTRL 1.</b> In Settings → <i>Footswitches and pedals</i>: <b>EXP/CTRL 1 FUNC = EXP 1/2</b>.</li>
@@ -188,23 +190,59 @@
 </section>
 
 <section id="backup">
-  <h2>13. Backups and patch files</h2>
-  <figure class="pair"><img src="img/main_menu.webp" alt="Menu: Back up the pedal, Open a backup or patch file, Open the demo, About, Report a bug" loading="lazy" width="288" height="375"><img src="img/patch_menu.webp" alt="Right-click menu on a patch: Open, Export as .prst file" loading="lazy" width="371" height="879"></figure>
+  <h2>13. Backups and patch files <span class="badge upd">UPDATED</span></h2>
+  <figure class="pair"><img src="img/main_menu.webp" alt="Menu: Back up the pedal, Put a patch file on the pedal, Open a backup or patch file, Manual, About, Report a bug" loading="lazy" width="288" height="469"><img src="img/patch_menu.webp" alt="Right-click menu on a patch: Open, Export as .prst file, Put a .prst file into, Reorder patches" loading="lazy" width="371" height="879"></figure>
+  <p>Everything is in the menu at the top right and in the right-click menu of a patch (press and hold on a phone).</p>
   <ul>
-    <li><b>Back up the pedal</b> (menu at the top right): all patches and the settings in one ZIP file (NAM models and IRs are not in it: keep your own copies of those files). The file says which model it comes from, and the app will not restore it into a different model.</li>
-    <li><b>Open a backup or patch file</b> opens a backup or a <code>.prst</code> file for reading. From an open backup you can <b>restore</b> it into the pedal.</li>
+    <li><b>Back up the pedal:</b> all patches and the settings in one ZIP file, with the names of your NAM models and IRs (not the files themselves: keep your own copies of those). The file says which model it comes from.</li>
+    <li><b>Restore from a backup</b> (pedal connected): choose a backup file, then tick the patches you want back, all or some, with a search box and <i>All / none</i>. Each one goes back to its own place and replaces what is there. Tick <i>Settings too</i> for inputs, outputs, EXP/CTRL jacks and Global EQ bands. When it is done, <i>Put back what was replaced</i> undoes it. A backup of another model is refused before anything is written.</li>
+    <li><b>Open a backup or patch file</b> opens a backup or a <code>.prst</code> file for reading: look around, compare, export single patches from it. Nothing is sent to the pedal.</li>
     <li><b>Export one patch:</b> the download icon on a patch row, or right-click → <i>Export as .prst file</i>. The file name carries the model and the place, for example <code>AmperoStage_A01-1_Twin Split.prst</code>.</li>
   </ul>
 </section>
 
+<section id="import">
+  <h2>14. Put a patch file on the pedal <span class="badge new">NEW</span></h2>
+  <figure><img src="img/import.webp" alt="Put a patch on the pedal: the file, a bank list with the empty places, five places to choose from, Write into A02-3" loading="lazy" width="958" height="428"></figure>
+  <ol>
+    <li>Menu → <b>Put a patch file on the pedal</b>, or right-click a place in the list → <i>Put a .prst file into …</i>.</li>
+    <li>Choose the <code>.prst</code> file. A file made for another model is refused.</li>
+    <li>Pick the bank and the place. The bank list says how many places are empty; the app starts on the first empty one. If the place holds a patch, the dialog says it will be replaced.</li>
+    <li>Press <b>Write into …</b>. The app writes the patch and reads it back to check it.</li>
+  </ol>
+  <p>Afterwards <i>Put … back</i> returns the old patch to that place, and <i>Open …</i> goes to the new one.</p>
+</section>
+
+<section id="reorder">
+  <h2>15. Reorder patches and banks <span class="badge new">NEW</span></h2>
+  <figure><img src="img/reorder.webp" alt="Reorder mode: the list with handles, two patches swapped and marked was A01-4 and was A01-1, Apply (2)" loading="lazy" width="700" height="1000"></figure>
+  <p>Press <b>Reorder</b> next to the search box (or right-click a patch → <i>Reorder patches…</i>). The list changes: every row gets a handle ⠿ and nothing opens when you click.</p>
+  <ul>
+    <li><b>Patches · Swap:</b> drag a patch onto another and the two change places.</li>
+    <li><b>Patches · Move:</b> drag a patch to another place; the ones in between shift by one. It can rewrite many places: the Apply button counts them.</li>
+    <li><b>Banks:</b> drag a bank by its name onto another bank and the two change places, all their patches with them.</li>
+    <li>On a phone, hold ⠿ to drag, or use the <b>↑ ↓</b> arrows. Near the top or bottom edge the list scrolls by itself.</li>
+    <li>Every place that gets another patch is marked in orange with where it comes from (<i>was A01-4</i>). <b>Undo</b> takes back the last step, <b>Cancel</b> drops the whole plan.</li>
+  </ul>
+  <figure><img src="img/reorder_confirm.webp" alt="Write 10 patches? Each place with the patch it gets, a MIDI warning, and Save these patches to a file first" loading="lazy" width="958" height="678"></figure>
+  <p>Nothing is written until you press <b>Apply</b>. The dialog lists each place and the patch it gets, then:</p>
+  <ol>
+    <li>the app reads all the patches involved;</li>
+    <li>if <i>Save these patches to a file first</i> is ticked (it is, unless you untick it), it saves them in a small backup: <i>Restore from a backup</i> can put them back later;</li>
+    <li>it writes each place and reads it back to check it. <b>Stop</b> ends it after the current patch.</li>
+  </ol>
+  <p>When it is done, or if it stopped, <b>Put everything back</b> writes the old patches into the places already written. The patch you had open is followed to its new place.</p>
+  <p class="tip">A MIDI controller or a setlist that calls patches by number will get other sounds after a reorder. NAM models and IRs are not touched: the patches keep pointing to the same slots.</p>
+</section>
+
 <section id="phone">
-  <h2>14. On a phone</h2>
+  <h2>16. On a phone</h2>
   <figure class="pair"><img src="img/phone_chain.webp" alt="Phone: Chain tab with scenes, chain and block panel" loading="lazy" width="780" height="1688"><img src="img/phone_pedal.webp" alt="Phone: Pedal tab with footswitches, expression pedals and the footswitch panel" loading="lazy" width="780" height="1688"></figure>
   <p>On a phone the same app is split into tabs at the bottom: <b>Chain</b> (scenes, chain and block), <b>Pedal</b> (footswitches, knobs and expression pedals), <b>Settings</b> and <b>NAM/IR</b>. The patch name at the top opens the patch list. Where the computer version uses a right-click, press and hold.</p>
 </section>
 
 <section id="help">
-  <h2>15. Problems and help</h2>
+  <h2>17. Problems and help</h2>
   <ul>
     <li><b>"The pedal does not answer":</b> close the Hotone software and any other app that may use the pedal, unplug and plug in again.</li>
     <li><b>Something looks wrong or a feature is missing:</b> <a href="https://github.com/geppo1988/hompero-studio/issues/new?template=bug.yml" target="_blank" rel="noopener">report a bug</a>. Say which pedal, which app (web, Windows, Android) and what you did.</li>

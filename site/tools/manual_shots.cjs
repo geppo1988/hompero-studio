@@ -56,6 +56,23 @@ const W = 1366, H = 820;
   await p.close();
   p = await page(); await p.click('button[data-tab=files]'); await p.waitForTimeout(800); await shot(p, 'files'); await p.close();
 
+  if (want('c')) {
+    p = await page();
+    await p.click('#reorder'); await p.waitForTimeout(200);
+    const drag = async (a, z) => { const A = await p.locator(a).boundingBox(), B = await p.locator(z).boundingBox(); await p.mouse.move(A.x + 60, A.y + A.height / 2); await p.mouse.down(); await p.mouse.move(A.x + 70, A.y + 20, { steps: 4 }); await p.mouse.move(B.x + 60, B.y + B.height / 2, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(200); };
+    await drag('#patches .prow[data-place="0"]', '#patches .prow[data-place="3"]');
+    await p.mouse.move(700, 400);
+    await p.screenshot({ path: `${out}/reorder.png`, clip: { x: 0, y: 0, width: 560, height: 800 } }); console.log('shot reorder');
+    await p.locator('.ro-seg button', { hasText: 'Banks' }).click(); await drag('#patches .bank[data-bank="0"]', '#patches .bank[data-bank="2"]');
+    await p.locator('.ro-act .primary').click(); await p.waitForTimeout(400); await shot(p, 'reorder_confirm', '#sheet'); await p.close();
+    p = await page();
+    await p.locator('#patches .prow').nth(7).click({ button: 'right' }); await p.waitForTimeout(200);
+    await clip(p, 'patch_menu', ['#side-patches', '.row-menu']);
+    const fc = p.waitForEvent('filechooser'); await p.locator('.row-menu button', { hasText: 'Put a .prst' }).click();
+    await (await fc).setFiles(process.argv[5]); await p.waitForTimeout(500); await shot(p, 'import', '#sheet'); await p.keyboard.press('Escape');
+    await p.click('#chip'); await p.waitForTimeout(400); await clip(p, 'main_menu', ['#chip', '#menu']); await p.close();
+    await b.close(); return;
+  }
   p = await page('?demo', 390, 844); await shot(p, 'phone_chain'); await p.click('button[data-tab=pedal]'); await p.waitForTimeout(400); await shot(p, 'phone_pedal'); await p.close();
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -86,7 +86,8 @@ export class AmperoDevice extends EventTarget {
         : 'no answer from an Ampero II on this port');
     }
     this.firmware = cString(v, 0, v.length);
-    if (!/^V\d+\.\d+/.test(this.firmware)) throw new Error(`unexpected answer "${this.firmware}" – not an Ampero II`);
+    // Stock Hotone firmware answers "V1.7.0"; modified firmwares may leave out the V ("1.70.34", "1.7.0-34"): accepted, the app warns once.
+    if (!/^V?\d+\.\d+/.test(this.firmware)) throw new Error(`unexpected answer "${this.firmware}" – not an Ampero II`);
     this.connectedAt = performance.now();
     this._log(`connected, firmware ${this.firmware}`);
     return this.firmware;
@@ -393,3 +394,6 @@ export class AmperoDevice extends EventTarget {
 }
 
 export { PRESET_COUNT };
+
+/** True for the way Hotone's own firmware names itself ("V1.7.0"); anything else is probably a modified firmware. */
+export const isStockFirmware = (v) => /^V\d+\.\d+\.\d+$/.test(String(v ?? '').trim());

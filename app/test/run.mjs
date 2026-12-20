@@ -117,6 +117,15 @@ AmperoDevice.prototype.open = async () => {};
 StageLink.prototype.currentIndex = function stop() { dev = this.dev; throw new Error('stop'); };
 await assert.rejects(StageLink.connect(() => {}), /stop/);
 Object.assign(AmperoDevice.prototype, { open }); StageLink.prototype.currentIndex = currentIndex;
+// Firmware names: stock "V1.7.0", modified firmwares without the V ("1.70.34", "1.7.0-34") are accepted too (the app warns once).
+{
+  const { isStockFirmware } = await import('../js/engine/device.js');
+  for (const [answer, ok, stock] of [['V1.7.0', true, true], ['1.70.34', true, false], ['1.7.0-34', true, false], ['V1.7.0-34', true, false], ['Midi Through', false, false]]) {
+    const d = new AmperoDevice(port(), port()); d.bluetooth = true; d.request = async () => new TextEncoder().encode(`${answer}\0`);
+    if (ok) { assert.equal(await d.open(), answer); assert.equal(isStockFirmware(d.firmware), stock, answer); } else await assert.rejects(d.open(), /not an Ampero II/);
+    d.close();
+  }
+}
 // Live editing: only edit-buffer commands, only the scene that plays, nothing without a confirmed command.
 {
   const { live, NotLive, LiveEditor, LIVE } = await import('../js/live.js'), { PatchEditor: PE } = await import('../js/edit.js'), raw = demo.original(0), e = new LiveEditor(raw, 0), was = S.decodePatch(raw);

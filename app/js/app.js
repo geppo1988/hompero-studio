@@ -24,6 +24,7 @@ import * as T3K from './t3k.js';
 import { bleAvailable } from './ble.js';
 import { pickDevice } from './device-picker.js';
 import { aboutBody } from './about.js';
+import { isStockFirmware } from './engine/device.js';
 import { startUpdateChecks } from './update.js';
 import { sceneDiff, picked, applyCopy, alsoChanged } from './scenecopy.js';
 
@@ -1071,6 +1072,13 @@ const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => ne
   if (l && !l.demo && !l.profile.tested) {
     const go = await ask(`${l.profile.name}: not tested yet`, `Hompero Studio was made on an Ampero II Stage. The ${l.profile.name} should take the same commands, but nobody has tried them on one yet. Make a backup first (menu > Backup). Changes are heard at once and kept only with Save. If something looks wrong, switch the pedal off and on, and please report it on GitHub.`, 'Edit anyway');
     if (st.link === l) { l.editing = go; render(); toast(go ? 'Live: what you change is heard at once. Press Save to keep it.' : `${l.profile.name}: read only.`); }
+  }
+  // a modified (custom) firmware: say it once per connection, block nothing
+  if (l && !l.demo && st.link === l && !isStockFirmware(l.firmware)) {
+    sheet('This firmware does not look stock',
+      h('p', {}, `The pedal says its firmware is "${l.firmware}". Hotone's own firmware answers like "V1.7.0", so this is probably a modified or custom firmware.`),
+      h('p', {}, 'Hompero Studio was made and tested on the stock V1.7.0. Everything stays available, but nobody has tried it on this firmware: you use it at your own risk. Make a backup first (menu > Back up the pedal) and please report anything odd on GitHub.'),
+      h('div', { class: 'buttons' }, h('button', { type: 'button', class: 'primary', onclick: () => $('sheet').close() }, 'I understand')));
   }
 };
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));

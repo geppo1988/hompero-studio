@@ -4,7 +4,7 @@
 import { AmperoDevice, requestMidi, listPorts } from './engine/device.js';
 import { KIND_GET, cString, rd32 } from './engine/protocol.js';
 import { PATCHES, sections } from './stage.js';
-import { STAGE, profileOf } from './profile.js';
+import { STAGE, profileOf, completePatch, patchSize } from './profile.js';
 import { settingMessage, eqMessage, eqSwitchMessage, eqOutputMessage, isSettingMessage, settingChanges } from './globals.js';
 import { LIVE, SAVE, WRITE, SET, live, LiveEditor } from './live.js';
 
@@ -118,12 +118,12 @@ export class StageLink extends EventTarget {
     if (stored !== cString(message[1], 4, 17)) throw new Error(`the pedal did not confirm the save (name in the list: ${stored})`);
     return now;
   }
-  /** Writes a whole patch from a backup into place index and reads it back. The pedal ends on that patch. */
-  async restorePatch(index, raw) {
-    const s = sections(raw);
+  /** Writes a whole patch (backup or .prst file) into place index and reads it back. The pedal ends on that patch. */
+  async restorePatch(index, file) {
+    const raw = completePatch(file) ?? file, s = sections(raw); // Hotone's .prst files are shorter than what the pedal wants
     if (!this.profile.live || profileOf(raw) !== this.profile) throw new Error('this patch comes from another firmware or device');
-    const size = 18 + Object.values(this.profile.lengths).reduce((n, l) => n + 8 + l[0], 0); // Stage 7701 bytes, scenes 6439
-    if (raw.length !== size || s.get(5).length !== this.profile.sc.SIZE) throw new Error('this patch comes from another firmware or device');
+    if (raw.length !== patchSize(this.profile) || // Stage 7701 bytes, scenes 6439
+      s.get(5).length !== this.profile.sc.SIZE) throw new Error('this patch comes from another firmware or device');
     if (!Number.isInteger(index) || index < 0 || index >= PATCHES) throw new Error(`unexpected patch number ${index}`);
     await this.push([]);
     this.dev.writeTo = index;

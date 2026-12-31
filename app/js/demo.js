@@ -1,6 +1,6 @@
 // Demo pedal: invented patches, one for each chain type. Same interface as StageLink.
 import { decodePatch } from './stage.js';
-import { STAGE, profileOf, profileByCode } from './profile.js';
+import { STAGE, profileOf, profileByCode, completePatch, patchSize } from './profile.js';
 import { readZip } from './engine/zip.js';
 import { decodePrst } from './engine/prst.js';
 
@@ -116,9 +116,10 @@ export class DemoLink extends EventTarget {
   async readPatch(i) { this.index = i; return this.patches[i] ?? this.empty; }
   async patchNames() { return Array.from({ length: this.profile.patches }, (_v, i) => (this.patches[i] ? decodePatch(this.patches[i]).name : 'Empty')); }
   /** As StageLink.restorePatch: the whole patch into place i (reorder, a .prst file). The demo ends on that patch, as the pedal does. */
-  async restorePatch(i, raw, wait = 120) {
+  async restorePatch(i, file, wait = 120) {
+    const raw = completePatch(file) ?? file;
     if (this.copy) throw new Error('a backup opens for reading only');
-    if (profileOf(raw) !== this.profile) throw new Error('this patch comes from another firmware or device');
+    if (profileOf(raw) !== this.profile || raw.length !== patchSize(this.profile)) throw new Error('this patch comes from another firmware or device');
     if (!Number.isInteger(i) || i < 0 || i >= this.profile.patches) throw new Error(`unexpected patch number ${i}`);
     await new Promise((r) => setTimeout(r, wait)); // a little time, so the progress can be seen
     this.patches[i] = raw; this.index = i; return raw;

@@ -16,7 +16,7 @@ import { NotLive } from './live.js';
 import { DemoLink, BackupLink } from './demo.js';
 import { makeBackup, patchFile, partialBackup } from './backup.js';
 import { ReorderPlan, applyPlan, putBack } from './reorder.js';
-import { profileOf } from './profile.js';
+import { profileOf, completePatch } from './profile.js';
 import { decodePrst } from './engine/prst.js';
 import { drawFiles, KINDS } from './files-view.js';
 import { prepareNam, prepareIr, slotName, NAME_MAX } from './files.js';
@@ -805,8 +805,9 @@ function pickPrst(place = null) { if (!canWrite()) return; st.importAt = place; 
 async function openImport(file, place) {
   let raw;
   try {
-    raw = decodePrst(new Uint8Array(await file.arrayBuffer())); const pr = profileOf(raw);
+    const got = decodePrst(new Uint8Array(await file.arrayBuffer())); raw = completePatch(got) ?? got; const pr = profileOf(raw);
     if (pr !== st.link.profile) throw new Error(pr ? `it is a patch for an ${pr.name}, the pedal is an ${st.link.profile.name}` : 'it comes from another firmware or device');
+    if (decodePatch(raw).blocks.some((b) => !b.empty && !effect(b.code))) throw new Error('it uses an effect this app does not know, so it is not sent to the pedal');
   } catch (e) { toast(`This file cannot be used: ${e.message}.`); return; }
   const d = dev(), per = d.perBank, name = decodePatch(raw).name, firstEmpty = st.names.findIndex(isEmptyName);
   let to = place ?? (firstEmpty >= 0 ? firstEmpty : st.index);
@@ -1009,7 +1010,7 @@ async function openRestore(file) {
   count();
   sheet('Restore from a backup', h('p', {}, `${b.title}, ${list.length} patches. Each one goes back to its own place and replaces what is there now.`),
     h('p', { class: 'quiet' }, 'Changes you did not save in the current patch are lost. IR and NAM files are not in the backup. Do not touch the pedal until the end.'),
-    h('label', { class: 'pick', title: 'Inputs, outputs, EXP/CTRL jacks, display mode and Global EQ bands' }, sets, h('span', {}, 'Settings too: inputs, outputs, EXP/CTRL jacks and Global EQ bands. MIDI, USB levels and colours stay as they are.')),
+    h('label', { class: 'pick', title: 'Inputs, outputs, USB levels, MIDI, EXP/CTRL jacks, display and Global EQ' }, sets, h('span', {}, 'Settings too: inputs, outputs, USB levels, MIDI, EXP/CTRL jacks, display (with colours) and Global EQ.')),
     h('div', { class: 'find' }, find, all), h('div', { class: 'picks' }, rows.map((r) => r.el)), bar, note, h('div', { class: 'buttons' }, back, stop, go));
 }
 const openAbout = () => { const l = st.link; sheet('About', ...aboutBody(!l ? null : { kind: l.copy ? 'file' : l.demo ? 'demo' : l.bluetooth ? 'bt' : 'usb', firmware: l.firmware, title: l.title })); };
@@ -1055,7 +1056,7 @@ async function openFile(file) {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (/\.zip$/i.test(file.name)) { const link = await BackupLink.open(getLibrary(), bytes); if (st.link) detach(); await attach(async () => link); return; }
-    const raw = decodePrst(bytes);
+    const got = decodePrst(bytes), raw = profileOf(got) ? got : completePatch(got) ?? got; // files of an older Hotone version lack whole sections
     st.scene = 0; st.tab = 'chain'; st.sel = null; show(raw, st.index ?? 0, file.name);
     if (!st.link) status('File');
   } catch (e) { status(`This file cannot be opened: ${e.message}`, 'bad'); }

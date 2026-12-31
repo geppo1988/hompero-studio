@@ -403,6 +403,12 @@ Order: guide > app > firmware study (offline, read-only) > decide.
   (empty factory place: 2) and three unused bytes of section 2 from 255 to 0; `samePatch` already ignores exactly these. A59-4 and A59-5 now carry
   those bytes; their content (empty, name "Empty") is the same.
 
+- **2026-12-31**: GitHub issue 1 (sebastien-ashm): "Put a patch file" refused the .prst files of Hotone's software. True: they leave out the
+  auto-off data of section 7 (Stage 7605 bytes instead of 7701, Stomp 5004 instead of 5068). Older files (six "9CORE" ones on the owner's PC, 7472) also have
+  6 counts in section 0, no scene names, no section 9. `completePatch` (profile.js) fills the gaps with what all 300 patches of the owner's Stage
+  hold (auto-off 0, 600 ms, "Scene n", MIDI ff 00 00). Tests `app/test/shortprst.mjs`; real files tried in the demo, **not on the pedal yet**.
+  The 2026-12-20 PASS used a backup patch (already 7701), so it did not show this. Restore text corrected: MIDI, USB levels and colours ARE restored.
+
 ## 18. One platform for Stomp, Ampero II and Stage (firmware check, 2026-12-19)
 
 Unpacked Ampero II V1.4.0 (MP-350) and Stage V1.7.0 (MP-380) with dtnprt's `ampero_fw.py`; Stomp V2.5.0 (MP-300) sizes from FORMAT.md. [F]

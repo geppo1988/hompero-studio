@@ -93,6 +93,34 @@ export function profileOf(raw) {
   return PROFILES.find((p) => fits(p, map)) ?? null;
 }
 
+/** Size of a whole patch as the pedal keeps it: section 0 (10 bytes) + every section at its current length (Stage 7701). */
+export const patchSize = (p) => 18 + Object.values(p.lengths).reduce((n, l) => n + 8 + l[0], 0);
+
+/** The whole patch the pedal wants, from a shorter .prst file; a whole patch comes back as it is, an unknown one gives null.
+ * Hotone's software leaves out the auto-off data at the end of section 7 (Stage 7605 bytes). Files of an older version (Stage 7472)
+ * also have 6 counts instead of 10 in section 0, no scene names and no MIDI section 9. What is missing gets the values that
+ * all 300 patches of a real Stage hold: auto-off off, 600 ms, "Scene 1".., no MIDI. Bytes that are in the file never change. */
+export function completePatch(raw) {
+  const map = tlv(raw), d = map?.get(0), known = profileOf(raw);
+  if (known && raw.length === patchSize(known)) return raw;
+  if (!d || (d.length !== 10 && d.length !== 6)) return null;
+  const p = known ?? PROFILES.find((x) => x.descriptor.slice(0, 6).every((v, i) => v === d[i]));
+  if (!p) return null;
+  const { sc, ex, scenes } = p, out = new Map([[0, Uint8Array.from(p.descriptor)]]);
+  for (const [t, l] of Object.entries(p.lengths)) {
+    const have = map.get(+t);
+    if (have ? !l.includes(have.length) : +t !== 9) return null;
+    const s = new Uint8Array(l[0]); if (+t === 9 && !have) for (let i = 0; i < s.length; i += 3) s[i] = 0xff;
+    if (have) s.set(have);
+    if (+t === 5 && have.length < sc.SIZE) for (let n = 0; n < scenes; n++) s.set(new TextEncoder().encode(`Scene ${n + 1}`), sc.NAMES + 8 * n);
+    if (+t === 7 && have.length < ex.FULL) { const v = new DataView(s.buffer); for (let i = 0; i < ex.T; i++) v.setFloat32(ex.TIME + 4 * i, 600, true); }
+    out.set(+t, s);
+  }
+  const whole = new Uint8Array(patchSize(p)), v = new DataView(whole.buffer); let o = 0;
+  for (const [t, s] of out) { v.setUint32(o, t, true); v.setUint32(o + 4, s.length, true); whole.set(s, o + 8); o += 8 + s.length; }
+  return whole;
+}
+
 /** Profile by id ('stage' / 'ampero2' / 'stomp'), for the demo and saved files. */
 export const profileById = (id) => PROFILES.find((p) => p.id === id) ?? null;
 /** Profile by model code ('MP-380' / 'MP-350' / 'MP-300'), as backups write it. */

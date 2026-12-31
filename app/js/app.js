@@ -678,7 +678,7 @@ const GRIP = () => h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿');
 const touchy = matchMedia('(hover: none)');
 function startReorder() {
   if (!canWrite() || st.busy) { toast('Connect the pedal for editing, or open the demo, to reorder.'); return; }
-  st.ro = { plan: new ReorderPlan(dev().patches, dev().perBank), kind: 'patches', how: 'swap' };
+  st.ro = { plan: new ReorderPlan(dev().patches, dev().perBank), kind: 'patches', how: 'swap', sel: new Set(), anchor: null };
   $('search').value = ''; if (phone.matches && st.tab !== 'list') go('list');
   renderList();
 }
@@ -690,10 +690,11 @@ function renderReorder() {
   const seg = (items, val, set) => h('div', { class: 'ro-seg' }, items.map(([v, t, tip]) => h('button', { type: 'button', title: tip ?? '', 'aria-pressed': String(v === val), onclick: () => { set(v); renderList(); } }, t)));
   $('ro-bar').replaceChildren(...[
     h('div', { class: 'ro-head' }, h('b', {}, 'Reorder'), h('button', { type: 'button', class: 'link', disabled: !plan.history.length, onclick: () => { if (plan.undo()) renderList(); } }, 'Undo')),
-    seg([['patches', 'Patches'], ['banks', 'Banks']], kind, (v) => { st.ro.kind = v; }),
+    seg([['patches', 'Patches'], ['banks', 'Banks'], ['several', 'Several', 'Select patches or whole banks and move them together']], kind, (v) => { st.ro.kind = v; }),
     kind === 'patches' && seg([['swap', 'Swap', 'The two patches change places'], ['move', 'Move', 'The patch goes there; the ones in between shift by one place']], st.ro.how, (v) => { st.ro.how = v; }),
-    h('p', {}, kind === 'banks' ? `Drag a bank by its name onto another bank: the two change places, ${per} patches each.` : st.ro.how === 'swap' ? 'Drag a patch onto another: the two change places.' : 'Drag a patch to another place: the ones in between shift.',
-      touchy.matches ? ' Hold ⠿ to drag, or use the arrows.' : '', ' Nothing is written until you press Apply.'),
+    kind === 'several' && severalBar(),
+    h('p', {}, kind === 'several' ? 'Click patches or bank names to select them, Shift+click for a range. They move together, the others close up.' : kind === 'banks' ? `Drag a bank by its name onto another bank: the two change places, ${per} patches each.` : st.ro.how === 'swap' ? 'Drag a patch onto another: the two change places.' : 'Drag a patch to another place: the ones in between shift.',
+      touchy.matches && kind !== 'several' ? ' Hold ⠿ to drag, or use the arrows.' : '', ' Nothing is written until you press Apply.'),
     h('div', { class: 'ro-act' }, h('span', { class: 'ro-count' }, n ? `${n} place${n === 1 ? '' : 's'} change` : 'Nothing moved yet'),
       h('button', { type: 'button', onclick: () => endReorder() }, 'Cancel'), h('button', { type: 'button', class: 'primary', disabled: !n, onclick: confirmReorder }, n ? `Apply (${n})` : 'Apply'))].filter(Boolean));
   const arrows = (up, down) => h('span', { class: 'ro-arrows' }, h('button', { type: 'button', 'aria-label': 'Up', disabled: !up, ...(up ? { onclick: up } : {}) }, '↑'), h('button', { type: 'button', 'aria-label': 'Down', disabled: !down, ...(down ? { onclick: down } : {}) }, '↓'));
@@ -701,22 +702,54 @@ function renderReorder() {
   const out = [];
   for (let b = 0; b < d.banks; b++) {
     const label = patchLabel(b * per).split('-')[0];
-    out.push(h('li', { class: `bank${kind === 'banks' ? ' ro' : ''}`, 'data-bank': b }, kind === 'banks' && GRIP(), label,
+    out.push(h('li', { class: `bank${kind === 'banks' ? ' ro' : ''}`, 'data-bank': b }, kind === 'banks' && GRIP(), kind === 'several' ? tick(Array.from({ length: per }, (_v, k) => b * per + k), label) : label,
       kind === 'banks' && h('small', {}, bankFrom(plan, b, per) !== b ? `was ${patchLabel(bankFrom(plan, b, per) * per).split('-')[0]}` : ''),
       kind === 'banks' && arrows(b > 0 && act(() => plan.swapBanks(b, b - 1)), b < d.banks - 1 && act(() => plan.swapBanks(b, b + 1)))));
     for (let k = 0; k < per; k++) {
       const i = b * per + k, from = plan.at[i], name = st.names[from];
-      out.push(h('li', { class: `prow ro${plan.moved(i) ? ' moved' : ''}`, 'data-place': i, 'data-bank': b },
-        kind === 'patches' && GRIP(), h('span', { class: 'patch' }, h('i', {}, k + 1), h('span', { class: isEmptyName(name) ? 'none' : '' }, name || 'No name')),
+      const text = h('span', { class: 'patch' }, h('i', {}, k + 1), h('span', { class: isEmptyName(name) ? 'none' : '' }, name || 'No name'));
+      out.push(h('li', { class: `prow ro${plan.moved(i) ? ' moved' : ''}${kind === 'several' && st.ro.sel.has(from) ? ' picked' : ''}`, 'data-place': i, 'data-bank': b },
+        kind === 'patches' && GRIP(), kind === 'several' ? tick([i], text) : text,
         plan.moved(i) && h('small', {}, `was ${patchLabel(from)}`),
         kind === 'patches' && arrows(i > 0 && act(() => plan.swap(i, i - 1)), i < plan.at.length - 1 && act(() => plan.swap(i, i + 1)))));
     }
   }
   const top = box.scrollTop; box.replaceChildren(...out); box.scrollTop = top;
 }
+/** "Several": a checkbox for one place or a whole bank. The selection holds the patches (where they come from), so it follows them after a move or Undo. */
+function tick(places, text) {
+  const { plan, sel } = st.ro, on = places.filter((i) => sel.has(plan.at[i])).length, id = `ro-tick-${places.length > 1 ? 'b' : 'p'}${places[0]}`;
+  const box = h('input', { type: 'checkbox', id, checked: on === places.length, onclick: (e) => {
+    const a = st.ro.anchor, all = e.shiftKey && a != null ? range(Math.min(a, places[0]), Math.max(a, places.at(-1))) : places, add = e.target.checked || (e.shiftKey && a != null);
+    for (const i of all) sel[add ? 'add' : 'delete'](plan.at[i]);
+    if (!e.shiftKey) st.ro.anchor = places[0];
+    renderList(); $(id)?.focus({ preventScroll: true });
+  } });
+  box.indeterminate = on > 0 && on < places.length;
+  return h('label', { class: 'ro-tick', onmousedown: (e) => { if (e.shiftKey) e.preventDefault(); } }, box, text); // no text selection on Shift+click
+}
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_v, k) => a + k);
+/** "Several": how many are selected, where they go, Move. */
+function severalBar() {
+  const { plan, sel } = st.ro, d = dev(), count = plan.at.length;
+  const places = plan.at.flatMap((from, i) => (sel.has(from) ? [i] : []));
+  const to = h('select', { id: 'ro-to', 'aria-label': 'Move to', onchange: (e) => { st.ro.to = e.target.value; } },
+    [['end', `the end (${patchLabel(count - 1)})`], ['used', 'after the last used patch'], ...Array.from({ length: d.banks }, (_v, b) => [String(b * d.perBank), b ? `before ${patchLabel(b * d.perBank)}` : `the start (${patchLabel(0)})`])]
+      .map(([v, t]) => h('option', { value: v }, t)));
+  to.value = st.ro.to ?? 'end';
+  const go = () => {
+    const last = plan.at.findLastIndex((from) => !sel.has(from) && !isEmptyName(st.names[from]));
+    if (!plan.moveMany(places, to.value === 'end' ? count : to.value === 'used' ? last + 1 : +to.value)) { toast('These patches are already there.'); return; }
+    st.ro.anchor = null; renderList();
+    $('patches').querySelector('.picked')?.scrollIntoView({ block: 'center' });
+  };
+  return h('div', { class: 'ro-several' },
+    h('div', { class: 'ro-head' }, h('span', { role: 'status' }, `${places.length} selected`), h('button', { type: 'button', class: 'link', disabled: !places.length, onclick: () => { sel.clear(); st.ro.anchor = null; renderList(); } }, 'Select none')),
+    h('label', {}, 'Move to ', to), h('button', { type: 'button', disabled: !places.length, onclick: go }, places.length ? `Move ${places.length} patch${places.length === 1 ? '' : 'es'}` : 'Move'));
+}
 /** Drag with a mouse anywhere on a row, with a finger on ⠿. The row under the pointer is the target. */
 function dragReorder(e) {
-  if (!st.ro || e.button > 0 || e.target.closest('.ro-arrows')) return;
+  if (!st.ro || st.ro.kind === 'several' || e.button > 0 || e.target.closest('.ro-arrows')) return;
   const banks = st.ro.kind === 'banks', src = e.target.closest(banks ? '.bank[data-bank]' : '.prow[data-place]');
   if (!src || (e.pointerType !== 'mouse' && !e.target.closest('.grip'))) return;
   e.preventDefault();

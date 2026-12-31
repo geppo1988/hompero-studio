@@ -16,6 +16,15 @@ export class ReorderPlan {
     if (from === to || !this.#ok(from) || !this.#ok(to)) return false;
     this.#keep(); const [x] = this.at.splice(from, 1); this.at.splice(to, 0, x); return true;
   }
+  /** The patches at `places` go together, in their order, in front of the place `before` (the count = the very end); the others close up. */
+  moveMany(places, before) {
+    const set = new Set(places), n = this.at.length;
+    if (!set.size || ![...set].every((i) => this.#ok(i)) || !Number.isInteger(before) || before < 0 || before > n) return false;
+    const pick = (f) => this.at.filter((_x, i) => f(i)), group = pick((i) => set.has(i));
+    const next = [...pick((i) => i < before && !set.has(i)), ...group, ...pick((i) => i >= before && !set.has(i))];
+    if (next.every((x, i) => x === this.at[i])) return false;
+    this.#keep(); this.at = next; return true;
+  }
   /** Bank x and bank y change places, all their patches with them. */
   swapBanks(x, y) {
     const n = this.at.length / this.per;

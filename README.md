@@ -73,6 +73,9 @@ Not in the repository: backups of the owner's pedal, copies of other projects an
 ## Next
 
 - Bluetooth works (live edits and Undo tested on a Stage); still to test over Bluetooth: backups, NAM/IR uploads, the Android app. NAM/IR uploads on the real pedal, signed release builds.
+- Maybe later, if people ask for it: moving several patches at once in Reorder ([pull request 3](https://github.com/geppo1988/hompero-studio/pull/3)).
+  Not now: the other patches shift, so one move can rewrite most of the pedal, one place at a time, and a connection lost
+  midway (above all over Bluetooth) leaves the list half moved.
 - Maybe later: custom firmware research for the Ampero family, if the app alone is not enough.
 
 ## Thanks

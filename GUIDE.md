@@ -1,7 +1,12 @@
 # Ampero II Stage: practical guide to every function
 
 For the Hotone Ampero II Stage (MP-380), firmware **V1.7.0**. Written from the official V1.7.0 manual, the V1.7.0 effect
-list, and the MIDI and drum lists (all in `RE/refs/manual/`). Nothing here has been tried on the pedal yet.
+list, and the MIDI and drum lists, in our own words. The Ampero II and the Ampero II Stomp work the same way with fewer
+scenes and footswitches: see [section 14](#14-ampero-ii-and-stomp-what-is-different).
+
+**What was tried on a real Stage** (V1.7.0): building and changing patches, scenes, the five routings, footswitch, quick knob and
+expression jobs, saving, global settings, loading a NAM and an IR, all through the Hompero Studio app. **From the manual only:**
+looper, drums, Sound Clone, re-amping, four-cable method, most MIDI commands. The advice on sound is a starting point: your ears decide.
 
 Check your firmware first: GLOBAL > System > About. Items marked **[1.7]** are in the V1.7.0 manual and not in the V1.5.1
 one. Per Hotone's release notes NAM needs V1.7.0; Auto-OFF, Link VOL, Hi-Prec and the Tuner / Looper footswitch
@@ -21,6 +26,8 @@ jobs arrived in V1.6.4.
 10. [MIDI map](#10-midi-map)
 11. [When something is wrong](#11-when-something-is-wrong)
 12. [Learning path](#12-learning-path)
+13. [Building a good sound](#13-building-a-good-sound)
+14. [Ampero II and Stomp: what is different](#14-ampero-ii-and-stomp-what-is-different)
 
 ---
 
@@ -201,7 +208,8 @@ This wiring is the standard method applied to the FX LOOP block; the manual docu
 | **IR** | 50 user | IR module | WAV, mono, 24-bit, 44.1 kHz, 1024 or 2048 points |
 | **Sound Clone** (.clo) | 30 | CLONE module | Made on the pedal, or downloaded |
 
-NAM and IR files are loaded with Hotone's editor. If the capture already includes a cab, leave CAB and IR off.
+NAM and IR files are loaded with Hotone's editor or with Hompero Studio (*NAM & IR*, also straight from TONE3000). A file that is
+replaced cannot be read back from the pedal: keep the originals. If the capture already includes a cab, leave CAB and IR off.
 
 ### ...capture my own amp or pedal
 
@@ -248,11 +256,12 @@ Bluetooth > AUDIO on, pair with *Ampero II Stage Audio*. Or use AUX IN. Bluetoot
 | Pedal: GLOBAL > Internet > Backup and Restore | All data, **global settings included** (per the manual) | Hotone cloud, tied to your account |
 | PC software 1.5.1: *Machine Backup* | Present in the program files, **not found in the menus** by the owner | Hotone cloud |
 | PC software: export of the selected patches | Patches only (`.prst`) | Files on your PC |
+| **Hompero Studio: Backup** | All patches and the global settings. **Not** the NAM, IR and Sound Clone files | One file on your computer or phone |
 
 Hotone does not list what "all data" contains: whether your own IR and NAM files are included is **not confirmed**.
 
-Do both a cloud backup and a patch export. Loading a cloud backup **overwrites** what is on the pedal. Keep your original
-IR and NAM files on the PC, and photograph the GLOBAL pages: no file export of the global settings was found.
+Make a file backup before big changes and before every firmware update. Loading a cloud backup **overwrites** what is on the
+pedal. Keep your original IR and NAM files on the PC.
 
 ### ...hold a chord and solo over it
 
@@ -472,7 +481,8 @@ can **mute everything**. Guitar in INPUT L = *Input L*.
 
 Complete map from Hotone's *MIDI Control Information List* V1.0.2. **It is still the current list**: checked on Hotone's
 support page on 2026-12-17, there is no newer one for the Stage. The release notes up to V1.7.0 mention no change to these
-commands, and the V1.7.0 manual only refers to that list. Not tested on the pedal with V1.7.0.
+commands, and the V1.7.0 manual only refers to that list. Tried on a Stage with V1.7.0: CC 28 (mode) and CC 60 (tuner). The
+others are from the list.
 
 The CC numbers are fixed. Receive channel and source are set in GLOBAL > MIDI. "Any" = any value 0-127.
 
@@ -564,3 +574,129 @@ One session each, in this order. Each builds on the previous one.
 8. **Looper and drums.**
 9. **Your files.** One IR, one NAM.
 10. **USB.** Record wet and dry, then re-amp.
+
+## 13. Building a good sound
+
+The rest of this guide says what each function does. This section says how to put them together. The numbers are places to
+start from, not measured on the pedal.
+
+### Decide these four things first
+
+1. **Where does the sound come out?** Headphones, FRFR, mixer or USB: the patch needs a cab. A real guitar amp: it does not
+   (see the table in section 4).
+2. **How many sounds in one song?** Each one is a scene. Put every block that any scene needs in the chain now.
+3. **One amp or two?** One is easier to mix. Two make a wide or layered sound, and use more DSP.
+4. **What must the feet do?** Choose the footswitches last, when the chain is finished.
+
+### Which routing
+
+| You want | Routing | How |
+|---|---|---|
+| One guitar, up to 6 blocks | **Parallel**, only chain A used | Set the input of chain B to *None* |
+| One guitar, 7 to 12 blocks | **Serial** | Gate, drives, amp and cab on A; EQ, modulation, delay and reverb on B |
+| Two amps at the same time | **Split-Mix** | Gate and drives before the split. One amp + cab on each path. Delay and reverb after the mix |
+| Clear repeats that do not blur the dry sound | **Split-Mix** | Split after the cab. Delay and reverb on B with a high Mix, and set how much you hear with *Level B* in the mixer |
+| Stage amp and mixer | **Y-A/B** | Shared effects before the split. Path to the mixer with a cab, path to the amp without |
+| Two instruments, two outputs | **Parallel** | Each chain with its own input and output |
+| Two instruments, one output | **A/B-Y** | Each has its own amp; shared reverb after the mix |
+
+Two rules for two paths:
+
+- **Each path needs its own cab.** An amp on B does not use the cab that is on A before the mix.
+- **Pan needs stereo.** Two amps panned left and right only sound wide on two speakers or headphones. On one speaker leave
+  both in the centre, and compare B POLARITY both ways: keep the fuller one.
+
+### Order of the blocks
+
+`gate > wah > compressor > drive / fuzz > amp > cab > EQ > modulation > delay > reverb`
+
+| Change it when | Move |
+|---|---|
+| The gate cuts long notes | Lower Threshold first. Only then try the gate after the drive |
+| You want the drive to push the amp | Drive before the amp, low Gain, high Volume |
+| You want a vintage phaser or vibe | Modulation before the amp: it is less clear, more part of the sound |
+| You want a volume pedal for swells | VOL before the delay, so the repeats ring on |
+| You want a master volume pedal | VOL last |
+| Stereo effects sound mono | Put them after the last mono block |
+
+### Amp, cab and gain
+
+- **Choose the amp for its gain range**, then set the gain. A clean amp pushed to the limit and a high-gain amp turned down do not
+  sound the same.
+- **Use less gain than you think.** Fast palm-muted parts stay clear with less gain, and double-tracked guitars need even less.
+- **Drive + amp:** for tight rhythm, Gain near 0 to 20 and Volume high on a mid-push drive (Green Drive, Precise Attack). For
+  the sound of the pedal itself, a clean amp with a full drive or fuzz.
+- **Start with the family cab:** a small open 1x12 or 2x12 for clean and edge-of-breakup amps, a closed 4x12 for rock and metal.
+  Changing the cab changes the sound more than most amp knobs do.
+- **IR blocks have Low Cut and High Cut.** About 80-100 Hz and 6-9 kHz remove rumble and fizz on full-range speakers.
+
+| Sound | Amp family | Usual helpers |
+|---|---|---|
+| Clean | Black, Silver, Jazz | Light compressor, spring reverb |
+| Funk | Black, Jazz | Compressor with a fast attack, less bass |
+| Chime, edge of breakup | Voxy, Match, Emperor | Slap or dotted-eighth delay |
+| Blues | Tweed, Baseman, Marshell Blues | Low-gain drive on a footswitch |
+| Classic rock | Marshell 45, 50, SLP | Boost for the solo, plate reverb |
+| Hard rock | Marshell 800, 900, Fryman | Gate, mid boost for the solo |
+| Metal rhythm | Rector, Eddie, Engle, Dizzle, Soloist Lead | Gate, tight drive before the amp, almost no reverb |
+| Ambient | Any clean amp | Volume swells, long delay and reverb, parallel path |
+| Bass | Ampage, Tang Bass, Messe Bass | Compressor, bass cab, a clean path under the drive (Split-Mix) |
+
+The names are Hotone's nicknames. The effect picker of Hompero Studio says what each one is based on.
+
+### Levels
+
+1. **Turn the speakers down** before you try a patch you do not know, and before you change amp, drive or cab.
+2. Set the sound with the *gain* controls, then the loudness with the *Output* or *Volume* of the amp. The two are different things.
+3. Switch each drive on and off: unless it is a boost, both should be about equally loud. Correct with the drive's Volume.
+4. Match patches with **patch volume**, at the volume you really play. Louder always seems better, so compare carefully.
+5. **Solo scene:** raise patch volume by a few points, and add a little middle. More gain alone makes a solo quieter in the mix.
+6. If it is still too quiet at the end, raise the amp's Output, not the reverb or the delay.
+
+### Scenes that work live
+
+- **Build scene 1 completely**, then make the others. A value you have not changed in a scene follows scene 1.
+- **Change few things per scene:** drive on or off, amp gain, delay Mix, patch volume. Big changes are easier to hear, but harder to
+  keep equally loud.
+- **A scene cannot swap an effect model.** For two different amps, put both in the chain and switch them.
+- Turn **Trail** on in delay and reverb, so the repeats go on over the change.
+- **Give scenes names** you can read from above: CLEAN, CRUNCH, SOLO (7 characters at most).
+
+### Space effects
+
+- Delay and reverb after the cab. Start with a Mix of 15 to 25 and turn them up in the band, not alone in the room.
+- Turn on **SYNC** (most delays have it), set the patch tempo and put Tap Tempo on a footswitch.
+- One reverb for the whole patch is enough, and it saves DSP. The more distortion, the less reverb.
+
+### Check the patch before you save
+
+- [ ] Every amp has one cab on its path, and only one (none into a real amp).
+- [ ] A capture (NAM or clone) that already includes a cab has no other cab after it.
+- [ ] The gate's *Side Chain* is the input you use.
+- [ ] The input node listens to *Input*, not to USB.
+- [ ] No mono block after a stereo effect.
+- [ ] Patch volume is above 0 in every scene.
+- [ ] Footswitches, quick knobs and expression pedals point to blocks that exist.
+- [ ] The DSP % leaves some room.
+
+Hompero Studio checks most of these by itself (not the DSP %): the **!** next to the patch name lists what it finds.
+
+## 14. Ampero II and Stomp: what is different
+
+The three pedals share the effects engine: two chains of 6 blocks, the same five routings, the same way to build a sound.
+Sections 2 to 8 describe the Stage: menus, combinations and jacks of the others may differ, so check Hotone's manual for them.
+These facts come from Hotone's documents and from other projects; we have only tried the Stage.
+
+| | Stage (MP-380) | Ampero II (MP-350) | Stomp (MP-300) |
+|---|---|---|---|
+| Patches | 300: 60 banks of 5 | 300: 75 banks of 4 | 300: 100 banks of 3 |
+| Names | A01-1 to A60-5 | A01-1 to A75-4 | **A00-1** to A99-3 |
+| Scenes per patch | 5 | 4 | **3** |
+| Footswitches | 7, plus MODE | 4 | 3 |
+| Expression pedal | External, up to 2 | Built in, plus 1 external | Built in, plus 1 external |
+| Quick knobs | 3 | None | 3 |
+| Bluetooth, Wi-Fi | Yes | No | No |
+
+- **Plan the scenes for the smallest pedal you use.** With 3 scenes: clean, rhythm, solo.
+- **Patch files do not move between models.** A Stage patch cannot be loaded into a Stomp: build it again with the same blocks.
+- Newer effects depend on the firmware of each model: if one is missing, look for an update.

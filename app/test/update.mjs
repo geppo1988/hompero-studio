@@ -23,4 +23,19 @@ assert.equal(shown[0][0], '0.2.0'); assert.equal(shown[0][1].kind, 'windows'); a
 shown[0][1].later(); assert.equal(shown[1][0], undefined);
 await new Promise((r) => setTimeout(r, 50)); assert.equal(shown.length, 2, 'no notice again after Later');
 stop(); delete globalThis.hompero;
+
+// Mac: the file for this processor; no Mac file in the feed -> no notice; the button sends the page to the .dmg
+const mac = { ...feed, files: { ...feed.files, 'mac-arm64': { name: 'HomperoStudio-Mac-arm64-0.2.0.dmg' }, 'mac-x64': { name: 'HomperoStudio-Mac-x64-0.2.0.dmg' } } };
+const macRun = async (arch, f) => {
+  const got = []; globalThis.hompero = { platform: 'mac', version: async () => '0.1.0', arch: async () => arch };
+  globalThis.fetch = async () => ({ ok: true, json: async () => f });
+  const end = startUpdateChecks((r, a) => got.push([r, a]), { first: 0, every: 1e6 }); await new Promise((r) => setTimeout(r, 20)); end(); delete globalThis.hompero; return got;
+};
+const newer = (f) => ({ ...f, version: '0.3.0' }); // 0.2.0 was put off above
+for (const arch of ['arm64', 'x64']) {
+  const [[r, a]] = await macRun(arch, newer(mac)); let went = '';
+  globalThis.location = { assign: (u) => { went = u; } }; await a.install();
+  assert.equal(a.kind, 'mac'); assert.equal(went, r.url); assert.match(went, new RegExp(`/v0\\.3\\.0/HomperoStudio-Mac-${arch}-`));
+}
+assert.equal((await macRun('arm64', newer(feed))).length, 0, 'no Mac file: no notice');
 console.log('update ok');

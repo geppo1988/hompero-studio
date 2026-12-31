@@ -1,0 +1,68 @@
+# Builds the Mac app (mac/) for Apple silicon and Intel. It publishes nothing: the two .dmg files are this run's artifacts.
+# Start it by hand (Actions > Mac app > Run workflow); it also runs on every push to the test branch mac-app.
+name: Mac app
+on:
+  workflow_dispatch:
+  push:
+    branches: [mac-app]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: mac/ is in step with windows/
+        run: |
+          python3 mac/make.py
+          git diff --exit-code
+          test "$(node -p "require('./mac/package.json').version")" = "$(node -p "require('./windows/package.json').version")"
+      - run: node app/test/run.mjs
+      - run: node app/test/update.mjs
+      - run: npm ci
+        working-directory: mac
+      - run: npm run dist
+        working-directory: mac
+      - name: Signature and processor of each app
+        working-directory: mac/dist
+        run: |
+          for d in mac-arm64:arm64 mac:x86_64; do
+            a="${d%%:*}/Hompero Studio.app"
+            codesign --verify --deep --strict --verbose=2 "$a"
+            lipo -archs "$a/Contents/MacOS/Hompero Studio" | grep -qx "${d##*:}"
+          done
+          ls -l ./*.dmg; shasum -a 256 ./*.dmg
+      - name: Start the Apple silicon app (demo) and check it
+        working-directory: mac/dist
+        timeout-minutes: 3
+        run: |
+          HOMPERO_SELFTEST=1 "mac-arm64/Hompero Studio.app/Contents/MacOS/Hompero Studio" | tee selftest.txt
+          grep -q '"arch":"arm64"' selftest.txt
+          grep -q '"pictures":\[200,200,200\]' selftest.txt
+          cp "$TMPDIR/hompero-selftest.png" .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HomperoStudio-Mac-arm64
+          path: mac/dist/*arm64*.dmg
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HomperoStudio-Mac-x64
+          path: mac/dist/*x64*.dmg
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: selftest
+          path: |
+            mac/dist/selftest.txt
+            mac/dist/hompero-selftest.png
+          retention-days: 7

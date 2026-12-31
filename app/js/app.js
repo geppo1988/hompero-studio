@@ -1101,17 +1101,17 @@ if (!navigator.requestMIDIAccess) { $('no-midi').hidden = false; document.queryS
 render();
 if (new URLSearchParams(location.search).has('demo')) demo(profileById(new URLSearchParams(location.search).get('demo')) ?? STAGE); // ?demo, ?demo=ampero2, ?demo=stomp
 
-// Windows / Android apps: "a new version is available" (update.js); nothing happens in a browser.
+// Windows / Mac / Android apps: "a new version is available" (update.js); nothing happens in a browser.
 startUpdateChecks((r, a) => {
   const bar = $('update-bar'), btns = $('update-buttons');
   bar.hidden = !r; if (!r) return;
   $('update-title').textContent = `Hompero Studio ${r.version} is available`;
   const text = (t, bad = false) => { $('update-text').textContent = t; $('update-text').classList.toggle('bad', bad); };
-  text(`You have ${a.mine}.${r.size ? ` Download: ${r.size}.` : ''}${a.kind === 'android' ? ' Android asks to install it over this app; your settings stay.' : ' The setup replaces this app; your settings stay.'}`);
+  text(`You have ${a.mine}.${r.size ? ` Download: ${r.size}.` : ''}${{ android: ' Android asks to install it over this app; your settings stay.', mac: ' You replace this app with the new one; your settings stay.' }[a.kind] ?? ' The setup replaces this app; your settings stay.'}`);
   const go = h('button', { class: 'primary' }, a.kind === 'windows' ? 'Download and install' : 'Download'), wait = h('button', {}, 'Later');
   go.onclick = async () => {
     go.disabled = wait.disabled = true;
-    try { await a.install((p) => text(`Downloading… ${Math.round(p * 100)} %`)); if (a.kind === 'android') { text('The download opens in the browser. Open the file when it is done.'); wait.disabled = false; wait.textContent = 'Close'; } }
+    try { await a.install((p) => text(`Downloading… ${Math.round(p * 100)} %`)); if (a.kind !== 'windows') { text(a.kind === 'mac' ? 'The download opens in the browser. When it is done, quit this app, open the file and drag Hompero Studio into Applications. macOS may ask you to allow it again in System Settings > Privacy & Security.' : 'The download opens in the browser. Open the file when it is done.'); wait.disabled = false; wait.textContent = 'Close'; } }
     catch (x) { text(`The update did not work: ${x.message ?? x}. Try again later, or download it from the website.`, true); go.disabled = wait.disabled = false; }
   };
   wait.onclick = a.later;

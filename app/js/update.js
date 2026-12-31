@@ -1,8 +1,10 @@
-// "A new version of the app is available", for the Windows and Android apps only (as in the Sonicake CFW apps).
-// The feed is the site's site.json: {"repo", "version", "files": {"windows": {"name", "bytes", "sha256"}, "android": {...}}}.
+// "A new version of the app is available", for the Windows, Mac and Android apps only (as in the Sonicake CFW apps).
+// The feed is the site's site.json: {"repo", "version", "files": {"windows": {"name", "bytes", "sha256"}, "android": {...},
+// "mac-arm64": {...}, "mac-x64": {...}}}.
 // The installers are assets of the GitHub release v<version>. The app checks a few seconds after start and every 6 hours.
 // Windows: "Download and install" fetches the setup in the app (size + sha256 checked), starts it and closes the app.
 // Android: the button opens the APK in the browser; Android then asks to install it over the app (same package and key).
+// Mac: the button opens the .dmg for this processor in the browser; the user drags the new app over the old one.
 // The web app never checks: it is always the newest on the site.
 
 export const FEED = 'https://geppo1988.github.io/hompero-studio/site.json';
@@ -10,6 +12,7 @@ export const FEED = 'https://geppo1988.github.io/hompero-studio/site.json';
 /** The native app around this page, or null in a browser. */
 export function nativeApp(w = globalThis) {
   if (w.hompero?.platform === 'windows') return { kind: 'windows', version: () => w.hompero.version(), install: (r, p) => w.hompero.installUpdate(r, p) };
+  if (w.hompero?.platform === 'mac') return { kind: 'mac', version: () => w.hompero.version(), file: async () => `mac-${await w.hompero.arch()}` };
   if (w.HomperoAndroid?.version) return { kind: 'android', version: async () => w.HomperoAndroid.version() };
   return null;
 }
@@ -45,13 +48,13 @@ export function startUpdateChecks(banner, { feed = FEED, first = 5000, every = 6
     if (!native) return;
     try {
       const [mine, j] = await Promise.all([native.version(), fetch(feed, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))]);
-      const r = releaseFor(j, native.kind);
+      const r = releaseFor(j, native.file ? await native.file() : native.kind);
       if (!r || !isNewer(r.version, mine) || (later && !isNewer(r.version, later))) return;
       banner(r, {
         mine,
         kind: native.kind,
         later: () => { later = r.version; banner(null); },
-        // Windows: in the app, with progress; Android: the browser downloads, Android installs
+        // Windows: in the app, with progress; Android and Mac: the browser downloads (the Mac app sends outside links to it)
         install: native.kind === 'windows' ? (progress) => native.install(r, progress) : async () => { location.assign(r.url); },
       });
     } catch { /* offline or no feed: try again later */ }

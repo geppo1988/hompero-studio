@@ -48,6 +48,13 @@ function bluetoothChooser(win) {
   ipcMain.on('hompero:bt-choose', (_e, id) => { const cb = pick; pick = null; cb?.(typeof id === 'string' ? id : ''); });
 }
 
+/** Update notice (app/js/update.js): the version and the processor, to name the right .dmg. The browser downloads it.
+ *  An Intel app on an Apple silicon Mac (Rosetta) is offered the Apple silicon file. */
+function about() {
+  ipcMain.handle('hompero:version', () => require('./package.json').version); // not app.getVersion(): unpacked runs give Electron's
+  ipcMain.handle('hompero:arch', () => (app.runningUnderARM64Translation ? 'arm64' : process.arch));
+}
+
 /** The Mac menu. Without an Edit menu, Cmd+C / Cmd+V do nothing on a Mac. Cmd+Z: the text field's own undo, else the page's Undo. */
 function undo(win) {
   win.webContents.executeJavaScript(`(() => { const e = document.activeElement;
@@ -77,6 +84,7 @@ async function start() {
     app.quit(); return;
   }
   permissions(session.defaultSession);
+  about();
   const win = new BrowserWindow({ width: 1400, height: 900, minWidth: 380, minHeight: 600, backgroundColor: '#14151b', title: 'Hompero Studio',
     icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false, spellcheck: false } });
@@ -108,7 +116,7 @@ function selftest(win) {
       r.info = (await (await fetch('data/effect_info.json')).json()) ? 'ok' : 'no';
       r.demo = document.querySelector('#patch-name')?.textContent;
       r.pictures = await Promise.all(['img/aco/jumbo.webp', 'fonts/Oswald.ttf', 'data/library.json'].map((u) => fetch(u).then((x) => x.status)));
-      r.subtle = Boolean(crypto.subtle); r.platform = window.hompero.platform; r.updater = 'installUpdate' in window.hompero;
+      r.subtle = Boolean(crypto.subtle); r.platform = window.hompero.platform; r.version = await window.hompero.version(); r.arch = await window.hompero.arch();
       const mode = ${JSON.stringify(process.env.HOMPERO_SELFTEST)};
       if (mode === 'pedal' || mode === 'bt') { // the real pedal: the Connect button (USB) or the Bluetooth link, read only
         document.querySelector(mode === 'bt' ? '[data-bt]' : '[data-connect]').click();

@@ -34,6 +34,7 @@
     <li><a href="#backup">Backups and patch files</a> <span class="badge upd">UPDATED</span></li>
     <li><a href="#import">Put a patch file on the pedal</a> <span class="badge upd">UPDATED</span></li>
     <li><a href="#reorder">Reorder patches and banks</a></li>
+    <li><a href="#agent">Agent access (advanced)</a></li>
     <li><a href="#phone">On a phone</a></li>
     <li><a href="#help">Problems and help</a></li>
   </ol>
@@ -237,14 +238,28 @@
   <p class="tip">A MIDI controller or a setlist that calls patches by number will get other sounds after a reorder. NAM models and IRs are not touched: the patches keep pointing to the same slots.</p>
 </section>
 
+<section id="agent">
+  <h2>16. Agent access (advanced)</h2>
+  <p>Lets an AI agent on the same computer, such as Claude or Codex, use the app with you: "make the solo scenes of bank A05 a little louder", "move the factory patches to the end", "put these 40 files into the empty places". Only in the computer app. It is off each time the app starts.</p>
+  <ol>
+    <li>Menu → <b>Agent access</b>. Under <b>Connect an agent</b>, follow the lines for your program. You do this once. For the Claude desktop app, press <b>Install in Claude</b>.</li>
+    <li>Choose what it may do. <b>Read only</b> changes nothing. <b>Live changes</b> also changes the patch that plays, without saving it. <b>Write, with your OK</b> also stores on the pedal.</li>
+    <li>Press <b>Turn on</b>, then ask your agent. A bar at the top shows what it does. <b>Turn off</b> ends it at once.</li>
+    <li>Before anything is stored, a window lists every place that would change. Nothing is written until you press the button. <b>Refuse</b> tells the agent no. <b>Decide later</b> lets you look around first; after 30 minutes without an answer the request is taken back.</li>
+    <li>The app saves a safety copy before it writes patches, and reads each patch back. <b>Put back</b>, under <b>What happened</b>, undoes a job as long as the pedal stays connected. After that, the safety copy can be restored like any backup.</li>
+  </ol>
+  <p>An agent can never touch the firmware, reset the pedal or send raw commands.</p>
+  <p class="tip">Try it in the demo first. An agent cannot hear: turn the volume down before live changes, and judge the sound yourself. What the agent reads, such as patch names and settings, goes to the company that runs it. The app itself opens only on this computer and asks for a key.</p>
+</section>
+
 <section id="phone">
-  <h2>16. On a phone</h2>
+  <h2>17. On a phone</h2>
   <figure class="pair"><img src="img/phone_chain.webp" alt="Phone: Chain tab with scenes, chain and block panel" loading="lazy" width="780" height="1688"><img src="img/phone_pedal.webp" alt="Phone: Pedal tab with footswitches, expression pedals and the footswitch panel" loading="lazy" width="780" height="1688"></figure>
   <p>On a phone the same app is split into tabs at the bottom: <b>Chain</b> (scenes, chain and block), <b>Pedal</b> (footswitches, knobs and expression pedals), <b>Settings</b> and <b>NAM/IR</b>. The patch name at the top opens the patch list. Where the computer version uses a right-click, press and hold.</p>
 </section>
 
 <section id="help">
-  <h2>17. Problems and help</h2>
+  <h2>18. Problems and help</h2>
   <ul>
     <li><b>"The pedal does not answer":</b> close the Hotone software and any other app that may use the pedal, unplug and plug in again.</li>
     <li><b>Something looks wrong or a feature is missing:</b> <a href="https://github.com/geppo1988/hompero-studio/issues/new?template=bug.yml" target="_blank" rel="noopener">report a bug</a>. Say which pedal, which app (web, Windows, Android) and what you did.</li>

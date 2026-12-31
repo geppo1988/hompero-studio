@@ -6,6 +6,7 @@ const { spawn } = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { agentHost } = require('./agent/host.js');
 
 const PORT = process.env.HOMPERO_SELFTEST ? 47809 : 47808; // fixed (the self-test uses its own, beside an open app), so the TONE3000 return address stays the same: http://localhost:47808/t3k_callback.html
 const ROOT = path.join(__dirname, 'web');
@@ -87,6 +88,7 @@ async function start() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
   win.removeMenu();
   bluetoothChooser(win);
+  agentHost(win, ORIGIN); // Agent access: off until the user switches it on in the app
   // TONE3000 sign-in opens as a child window (it must keep `opener`); other links open in the normal browser.
   win.webContents.setWindowOpenHandler(({ url, frameName }) => {
     if (frameName === 't3k_select' || ours(url) && url.endsWith('t3k_callback.html')) {

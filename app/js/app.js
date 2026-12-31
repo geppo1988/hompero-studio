@@ -17,6 +17,7 @@ import { DemoLink, BackupLink } from './demo.js';
 import { makeBackup, patchFile, partialBackup } from './backup.js';
 import { ReorderPlan, applyPlan, putBack } from './reorder.js';
 import { openInstall, readPatchFiles } from './install.js';
+import { agentView } from './agent/view.js';
 import { profileOf, completePatch } from './profile.js';
 import { decodePrst } from './engine/prst.js';
 import { drawFiles, KINDS } from './files-view.js';
@@ -30,6 +31,7 @@ import { startUpdateChecks } from './update.js';
 import { sceneDiff, picked, applyCopy, alsoChanged } from './scenecopy.js';
 
 const $ = (id) => document.getElementById(id);
+let agent = null; // Agent access (agent/view.js), only in the desktop apps
 const phone = matchMedia('(max-width: 760px)');
 // On a computer the patch view needs about 880 px of height (chain, selected effect and footswitches). A laptop window is
 // often lower (1920x1080 at 125 % = 730 px): scale the whole page down a little, as browser zoom 80 % would, so it all fits.
@@ -73,6 +75,7 @@ function show(raw, index, fileName = null) {
   const patch = decodePatch(raw);
   if (index !== st.index || fileName) Object.assign(st, { tread: [0, 0, 0], expSel: 0 });
   Object.assign(st, { raw, patch, index, fileName });
+  if (!st.dirty && !fileName) st.stored = { link: st.link, index, raw }; // as it is stored on the pedal
   if (!st.sel || !valid(st.sel)) st.sel = firstBlock();
   render();
 }
@@ -110,18 +113,20 @@ function go(tab) {
 
 function status(text, kind = '') { $('chip-text').textContent = text; $('chip').className = `chip ${kind}`; }
 function render() {
-  const has = Boolean(st.patch), inSettings = st.tab === 'settings', inFiles = st.tab === 'files';
+  const has = Boolean(st.patch), inSettings = st.tab === 'settings', inFiles = st.tab === 'files', inAgent = st.tab === 'agent', other = inSettings || inFiles || inAgent;
   document.body.dataset.tab = st.tab;
-  $('welcome').hidden = has || inSettings || inFiles; document.body.classList.toggle('start', !$('welcome').hidden);
-  $('rig').hidden = !has || inSettings || inFiles;
-  $('side-patches').hidden = inSettings || inFiles; $('side-groups').hidden = !inSettings;
-  $('settings').hidden = !inSettings; $('files').hidden = !inFiles;
+  $('welcome').hidden = has || other; document.body.classList.toggle('start', !$('welcome').hidden);
+  $('rig').hidden = !has || other;
+  $('side-patches').hidden = other; $('side-groups').hidden = !inSettings;
+  $('settings').hidden = !inSettings; $('files').hidden = !inFiles; $('agent').hidden = !inAgent;
   document.querySelectorAll('[data-tab]').forEach((b) => { if (b !== document.body) b.setAttribute('aria-current', b.dataset.tab === st.tab || (b.dataset.tab === 'chain' && ['list', 'pedal'].includes(st.tab) && !phone.matches) ? 'page' : 'false'); });
   $('m-connect').hidden = Boolean(st.link) || !navigator.requestMIDIAccess; $('m-disconnect').hidden = !st.link; $('m-backup').disabled = !st.link; $('m-restore').hidden = !onPedal(); $('m-import').hidden = !canWrite();
   $('m-disconnect').textContent = st.link?.copy ? 'Close the backup' : st.link?.demo ? 'Close the demo' : 'Disconnect';
   renderList();
   if (inSettings) renderSettings();
   if (inFiles) renderFiles();
+  if (inAgent) agent?.draw($('agent'));
+  agent?.look();
   if (!has) return;
   $('older').hidden = !st.patch.olderFile;
   const empty = isEmptyPatch(st.patch) && !canEdit();
@@ -155,7 +160,7 @@ function edit(fn, { from = '', first = true, undo: keep = true } = {}) {
   cancelAnimationFrame(frame); frame = requestAnimationFrame(() => paint(from));
 }
 function paint(except = '') {
-  if (!st.patch || st.tab === 'settings') return;
+  if (!st.patch || ['settings', 'agent'].includes(st.tab)) return;
   if (!valid(st.sel)) st.sel = firstBlock();
   const focus = document.activeElement?.dataset?.ctl;
   renderChecks(); renderChain();
@@ -174,7 +179,7 @@ function openSave() {
     if (!name.value.replace(/[^\x20-\x7e]/g, '').trim()) { note.textContent = 'Give the patch a name first.'; return; }
     const i = st.index; go.disabled = true; let ok = false;
     await run('Saving…', async () => {
-      try { const raw = await st.link.savePatch(i, name.value); st.raw = raw; st.patch = decodePatch(raw); st.names[i] = st.patch.name; ok = true; } catch (e) { note.textContent = `Not saved. ${message(e)}`; throw e; }
+      try { const raw = await st.link.savePatch(i, name.value); st.raw = raw; st.patch = decodePatch(raw); st.names[i] = st.patch.name; st.stored = { link: st.link, index: i, raw }; ok = true; } catch (e) { note.textContent = `Not saved. ${message(e)}`; throw e; }
     });
     go.disabled = false;
     if (ok) { setDirty(false); $('sheet').close(); render(); toast(`Saved in ${patchLabel(i)}.`); }
@@ -206,9 +211,9 @@ async function undo() {
     try { r = undoOn(e, u.raw, st.scene); } catch (x) { if (!(x instanceof NotLive) && x.message !== 'not a number') throw x; } // nothing is sent when r is false
     if (!r) { st.undo.push(u); toast('This one cannot be undone on the pedal. Change it back by hand, or open the patch again to drop all changes.'); return; }
     st.raw = e.raw; st.patch = decodePatch(e.raw); setDirty(true);
-    st.link.push(e.out, st.scene).then(() => (e.reread || r === 'scene') && reread()).catch((x) => status(message(x), 'bad'));
+    const sent = st.link.push(e.out, st.scene).then(() => (e.reread || r === 'scene') && reread()).catch((x) => status(message(x), 'bad'));
     if (r === 'scene') toast('Undone in this scene. The block put back starts again from scene 1\'s values in the other scenes.');
-    render(); return;
+    render(); await sent; return;
   }
   st.link.save(u.index, u.raw);
   st.names[u.index] = decodePatch(u.raw).name;
@@ -670,8 +675,9 @@ async function exportPatch(i) {
 async function openPatch(i) {
   if (!st.link || st.busy) return;
   if (!st.link.demo && i !== st.index && st.dirty && !st.skipAsk && !(await ask(`Open ${patchLabel(i)}?`, 'Changes in the current patch that you did not save are lost.', 'Open patch', true))) return;
-  await run(`Reading ${patchLabel(i)}…`, async () => { const raw = await st.link.readPatch(i); st.scene = await st.link.currentScene(); st.tab = 'chain'; st.sel = null; setDirty(false); show(raw, i); scrollTo(0, 0); });
+  await run(`Reading ${patchLabel(i)}…`, async () => { st.tab = 'chain'; await loadPatch(i); scrollTo(0, 0); });
 }
+async function loadPatch(i) { const raw = await st.link.readPatch(i); st.scene = await st.link.currentScene(); st.sel = null; setDirty(false); show(raw, i); }
 
 // ---------------------------------------------------------------- reorder patches and banks, a .prst file into a place
 
@@ -1111,7 +1117,7 @@ async function openFile(file) {
 await loadLibrary();
 loadEffectInfo();
 T3K.loadConfig().then(() => { if (st.tab === 'files') renderFiles(); });
-const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary(), profile)); }, connect = async (bt = false) => { if (st.busy) return; const made = await pickDevice({ bt: bt === true, open: (ports) => StageLink.connect((t) => console.debug(t), ports) }); if (made) await attach(async () => { const link = made; link.editing = true; st.scene = await link.currentScene(); if (!link.profile.tested) return link; toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; });
+const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => new DemoLink(getLibrary(), profile)); }, connect = async (bt = false, direct = false) => { if (st.busy) return; const made = direct ? await StageLink.connect((t) => console.debug(t)) : await pickDevice({ bt: bt === true, open: (ports) => StageLink.connect((t) => console.debug(t), ports) }); if (made) await attach(async () => { const link = made; link.editing = true; st.scene = await link.currentScene(); if (!link.profile.tested) return link; toast(link.bluetooth ? 'Live over Bluetooth. Press Save to keep a change. For backups and NAM/IR files a USB cable is faster.' : 'Live: what you change is heard at once. Press Save to keep it.'); return link; });
   // a device we could not test ourselves: say so once, and let the user stay read only
   const l = st.link;
   if (l && !l.demo && !l.profile.tested) {
@@ -1126,15 +1132,44 @@ const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => ne
       h('div', { class: 'buttons' }, h('button', { type: 'button', class: 'primary', onclick: () => $('sheet').close() }, 'I understand')));
   }
 };
+/** What an agent may use (agent/desk.js): the functions behind the buttons, waiting for the end and with their errors. */
+agent = agentView({ st, dev, canWrite, canEdit, isEmptyName, message, toast, ask, go, render, reread, toScene, undo, run, load: loadPatch, library: getLibrary, label: (i) => patchLabel(i),
+  stored: () => (st.stored?.link === st.link && st.stored.index === st.index ? st.stored.raw : null), said: (short = false) => (short ? $('toast') : $('chip-text')).textContent,
+  names: async () => { if (!st.link.demo) st.names = await st.link.patchNames(); }, keepName: () => { if (st.link.demo) { st.names[st.index] = st.patch.name; renderList(); } },
+  /** One job on the pedal that can be stopped; its error comes back to the caller. */
+  async job(text, fn) {
+    if (st.busy || st.stop) throw new Error('The app is busy with the pedal. Try again in a moment');
+    const { signal } = (st.stop = new AbortController()); let r, err = null;
+    await run(text, async () => { try { r = await fn(signal); } catch (e) { err = e; if (!/^(stopped|cancelled)$/.test(e.message)) throw e; } });
+    st.stop = null; render(); if (err) throw err; return r;
+  },
+  /** One live change, sent and read back. */
+  async change(fn) {
+    const { link } = st, demo = link.demo; edit(fn); if (demo) return;
+    try { await link.push([]); } catch (e) { await reread().catch(() => {}); throw new Error(`${message(e)}. Not every change reached the pedal: look at the patch again`); }
+    await reread();
+  },
+  /** Back to a patch and the scene that played, after other patches were read or written. */
+  async home(index, scene = 0, names = false) {
+    const { link } = st; if (names) { try { st.names = await link.patchNames(); } catch { /* the list stays as it was */ } }
+    const raw = await link.readPatch(index); if (scene && !link.demo) await link.goScene(scene);
+    st.scene = link.demo ? scene : await link.currentScene(); setDirty(false); show(raw, index);
+  },
+  async save(i, name) { let r, err = null; try { r = await st.link.savePatch(i, name); } catch (e) { err = e; } if (err) throw err; st.raw = r; st.patch = decodePatch(r); st.names[i] = st.patch.name; st.stored = { link: st.link, index: i, raw: r }; setDirty(false); render(); return r; },
+  /** Opens the demo or the pedal on USB, without the list of devices. */
+  async open(what) { if (what === 'demo') demo(); else connect(false, true).catch((e) => status(message(e), 'bad')); await new Promise((r) => setTimeout(r, 50)); for (let k = 0; k < 400 && (st.busy || (!st.link && !$('chip').classList.contains('bad') && k < 100)); k++) await new Promise((r) => setTimeout(r, 100)); } });
+$('m-agent').hidden = !agent;
+
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));
-on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout); 
+on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout); on('#m-agent', () => go('agent'));
 on('#reorder', startReorder); $('patches').addEventListener('pointerdown', dragReorder); on('#m-import', () => pickPrst()); $('prst').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length) importFiles(files, st.importAt); });
 on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#copy-scene', () => openCopyScene()); on('#patch-open', () => { if (phone.matches) go('list'); });
 document.querySelectorAll('button[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; });
 $('search').addEventListener('input', renderList);
-phone.addEventListener('change', () => { if (!phone.matches && st.tab !== 'settings') st.tab = 'chain'; render(); });
+phone.addEventListener('change', () => { if (!phone.matches && ['list', 'pedal'].includes(st.tab)) st.tab = 'chain'; render(); });
 addEventListener('keydown', (e) => {
+  if (st.tab === 'agent') return; // no undo, scene or block keys behind that screen
   if ((e.ctrlKey || e.metaKey) && e.key === 'z' && st.patch && e.target.tagName !== 'INPUT') { e.preventDefault(); undo(); return; }
   if (!st.patch || st.tab === 'settings' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
   if (/^[1-9]$/.test(e.key) && +e.key <= st.patch.scenes.length) toScene(e.key - 1);

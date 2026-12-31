@@ -73,7 +73,7 @@ export function openInstall(items, refused, app) {
     if (+to.value < a) to.value = String(rangeOf(a, names.length - 1, { names, onlyEmpty, isEmptyName }).slice(0, items.length).at(-1) ?? a);
   }
   from.addEventListener('change', follow);
-  const says = h('div', { id: 'ins-says', role: 'status' }), next = h('button', { type: 'button', class: 'primary', id: 'ins-next', onclick: () => second() }, 'Next'), ticks = h('div', { class: 'cal-list picks', id: 'ins-ticks' });
+  const says = h('div', { id: 'ins-says', role: 'status' }), next = h('button', { type: 'button', class: 'primary', id: 'ins-next', onclick: () => second() }, 'Next'), ticks = h('div', { class: 'adv-list picks', id: 'ins-ticks' });
   const add = (list, on = true) => { list.forEach((i) => chosen[on ? 'add' : 'delete'](i)); };
   function choose() {
     const shown = names.map((_n, i) => i).filter((i) => !onlyEmpty || isEmptyName(names[i])), top = ticks.scrollTop;

@@ -11,7 +11,7 @@ const FS_CODES = [[41], [15, 16], [38, 39], [27, 28, 29, 30, 31], [0, 1, 2, 3, 4
 const dbText = (v) => (v <= -61 ? 'Mute' : `${v > 0 ? '+' : ''}${v} dB`), idOf = (s) => `${s.page ?? 'x'}-${s.name}`;
 
 /** Raw value of a setting or null (not readable / not read). */
-function rawValue(s, pages, extra = {}) {
+export function rawValue(s, pages, extra = {}) {
   if (!s.page) return extra[idOf(s)] ?? null;
   const b = pages?.[s.page];
   if (!b) return null;
@@ -21,7 +21,7 @@ function rawValue(s, pages, extra = {}) {
   if (s.at >= b.length) return null;
   return s.kind === 'bpm' ? b[s.at] | (b[s.at + 1] << 8) : s.kind === 'db' ? (b[s.at] << 24) >> 24 : b[s.at];
 }
-function store(s, v, { pages, extra }) {
+export function store(s, v, { pages, extra }) {
   const b = pages?.[s.page];
   if (!s.page) extra[idOf(s)] = v;
   else if (s.at === 'eq') eqPut(b, 0, v);
@@ -29,6 +29,7 @@ function store(s, v, { pages, extra }) {
   else if (s.at === 'eqvol') eqPut(b, 31, v);
   else { b[s.at] = v & 255; if (s.kind === 'bpm') b[s.at + 1] = v >> 8; }
 }
+export { text as valueName, warning as settingWarning };
 function text(s, v) {
   if (s.kind === 'db') return dbText(v);
   if (s.kind === 'bpm') return `${v} BPM`;
@@ -97,7 +98,7 @@ function card(s, ctx, again) {
 
 // ---- Global EQ (standard biquad filters: close to the pedal, not measured)
 const EQ_AT = [0, 3, 7, 11, 15, 19, 23, 27]; // first float of each band: on, freq, Q, gain
-const eqPut = (b, i, v) => new DataView(b.buffer, b.byteOffset, b.byteLength).setFloat32(4 * i, v, true);
+export const eqPut = (b, i, v) => new DataView(b.buffer, b.byteOffset, b.byteLength).setFloat32(4 * i, v, true);
 function gainAt(f, b) {
   const fs = 48000, w0 = (2 * Math.PI * Math.min(b.freq, 20000)) / fs, c = Math.cos(w0), al = Math.sin(w0) / (2 * b.q), A = 10 ** ((b.gain ?? 0) / 40), q = 2 * Math.sqrt(A) * al;
   const k = { 'Low cut': [(1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al], 'High cut': [(1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al],

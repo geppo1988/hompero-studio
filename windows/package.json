@@ -8,9 +8,9 @@
   "main": "main.js",
   "private": true,
   "scripts": {
-    "copy": "node copy-app.mjs",
-    "start": "node copy-app.mjs && electron .",
-    "dist": "node copy-app.mjs && electron-builder --win nsis --x64"
+    "copy": "node copy-app.mjs && node agent/pack.mjs",
+    "start": "npm run copy && electron .",
+    "dist": "npm run copy && electron-builder --win nsis --x64"
   },
   "build": {
     "appId": "io.github.hompero.studio",
@@ -22,6 +22,8 @@
     "files": [
       "main.js",
       "preload.js",
+      "agent/*.js",
+      "agent/hompero.mcpb",
       "web/**/*",
       "build/icon.png",
       "package.json"

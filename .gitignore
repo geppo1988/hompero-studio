@@ -18,6 +18,8 @@ RE/render/preview_*/
 *.blend1
 windows/dist/
 windows/web/
+mac/dist/
+mac/web/
 windows/selftest.png
 site/app/
 site/downloads/

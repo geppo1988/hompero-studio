@@ -1,0 +1,54 @@
+{
+  "name": "hompero-studio",
+  "productName": "Hompero Studio",
+  "version": "0.1.10",
+  "description": "Hompero Studio for the Hotone Ampero II Stage (unofficial)",
+  "author": "geppo1988",
+  "license": "MIT",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "copy": "node copy-app.mjs",
+    "start": "npm run copy && electron .",
+    "dist": "npm run copy && electron-builder --mac"
+  },
+  "build": {
+    "appId": "io.github.hompero.studio",
+    "productName": "Hompero Studio",
+    "artifactName": "HomperoStudio-Mac-${arch}-${version}.${ext}",
+    "publish": null,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.music",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "minimumSystemVersion": "13.0",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "Hompero Studio uses Bluetooth to connect to the pedal."
+      }
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

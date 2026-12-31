@@ -16,6 +16,7 @@ import { NotLive } from './live.js';
 import { DemoLink, BackupLink } from './demo.js';
 import { makeBackup, patchFile, partialBackup } from './backup.js';
 import { ReorderPlan, applyPlan, putBack } from './reorder.js';
+import { openInstall, readPatchFiles } from './install.js';
 import { profileOf, completePatch } from './profile.js';
 import { decodePrst } from './engine/prst.js';
 import { drawFiles, KINDS } from './files-view.js';
@@ -833,7 +834,17 @@ async function afterWrite(index) {
   const raw = await st.link.readPatch(index); st.scene = await st.link.currentScene(); setDirty(false); st.sel = null; show(raw, index);
 }
 
-function pickPrst(place = null) { if (!canWrite()) return; st.importAt = place; $('prst').click(); }
+function pickPrst(place = null) { if (!canWrite()) return; st.importAt = place; $('prst').multiple = place === null; $('prst').accept = place === null ? '.prst,.zip' : '.prst'; $('prst').click(); }
+/** Several files, or a zip of them: the dialog of install.js. One .prst keeps its own dialog. */
+async function importFiles(files, place) {
+  if (files.length === 1 && !/\.zip$/i.test(files[0].name)) { openImport(files[0], place); return; }
+  const { items, refused } = await readPatchFiles(files, st.link.profile); install(items, refused);
+}
+function install(items, refused = []) {
+  if (!canWrite() || st.busy) { toast('One moment: the app is still busy with the pedal.'); return; }
+  openInstall(items, refused, { link: st.link, names: st.names, home: st.index, label: (i) => patchLabel(i), isEmptyName, sheet, close: () => $('sheet').close(), run, message, after: afterWrite, unsaved: !st.link.demo && st.dirty,
+    signal: () => (st.stop = new AbortController()).signal, stop: () => st.stop?.abort(), end: () => { st.stop = null; } });
+}
 /** A .prst file into a place the user picks; the old patch can be put back. */
 async function openImport(file, place) {
   let raw;
@@ -1116,8 +1127,8 @@ const demo = (profile = STAGE) => { if (st.link) detach(); attach(async () => ne
   }
 };
 const on = (sel, fn) => document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if ($('menu').matches(':popover-open')) $('menu').hidePopover(); fn(); }));
-on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout);
-on('#reorder', startReorder); $('patches').addEventListener('pointerdown', dragReorder); on('#m-import', () => pickPrst()); $('prst').addEventListener('change', (e) => { if (e.target.files[0]) openImport(e.target.files[0], st.importAt); e.target.value = ''; });
+on('[data-connect]', () => connect()); on('[data-bt]', () => connect(true)); if (bleAvailable()) $('bt-hint').hidden = false; on('[data-demo]', () => demo()); on('[data-file]', () => $('file').click()); on('#m-disconnect', detach); on('#m-backup', openBackup); on('#m-restore', () => $('zip').click()); $('zip').addEventListener('change', (e) => { if (e.target.files[0]) openRestore(e.target.files[0]); e.target.value = ''; }); on('#m-about', openAbout); 
+on('#reorder', startReorder); $('patches').addEventListener('pointerdown', dragReorder); on('#m-import', () => pickPrst()); $('prst').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length) importFiles(files, st.importAt); });
 on('#check-chip', openChecks); on('#undo', undo); on('#rename', openRename); on('#save', openSave); on('#compare', openCompare); on('#copy-scene', () => openCopyScene()); on('#patch-open', () => { if (phone.matches) go('list'); });
 document.querySelectorAll('button[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; });

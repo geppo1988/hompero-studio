@@ -154,6 +154,7 @@ export class AmperoDevice extends EventTarget {
   }
 
   _onMessage(data) {
+    if (data[0] === 0xf8) { this._clock(performance.now()); return; }
     this._record('IN', data);
     if (data[0] !== 0xf0) return; // CC, clock, active sensing …
     this.lastRx = performance.now();
@@ -204,6 +205,11 @@ export class AmperoDevice extends EventTarget {
     }
     return false;
   }
+
+  /** MIDI clock, 24 a beat: sent by the pedal when CLOCK OUT (USB) is on. */
+  _clock(t) { const c = this.ticks ??= []; if (c.length && t - c.at(-1) > 500) c.length = 0; c.push(t); if (c.length > 97) c.shift(); }
+  /** The tempo of that clock, or null when none came lately. */
+  clockTempo(now = performance.now()) { const c = this.ticks ?? []; return c.length < 25 || now - c.at(-1) > 500 ? null : Math.round(60000 * (c.length - 1) / (24 * (c.at(-1) - c[0]))); }
 
   _onTransfer({ cmd, kind, payload, ambiguous }) {
     // The pedal answers and reports with kind 0x12 only. A transfer with kind 0x11 is a request – our own one

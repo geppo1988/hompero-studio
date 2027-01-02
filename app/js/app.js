@@ -189,7 +189,34 @@ async function watch() {
   const link = st.link;
   if (!onPedal() || st.fileName || st.busy || st.stop || link.pumping || document.hidden) return;
   const n = await link.currentScene().catch(() => st.scene);
-  if (st.link === link && !link.pumping && !st.busy && n !== st.scene) { st.scene = n; await reread(); render(); }
+  if (st.link === link && !link.pumping && !st.busy && n !== st.scene) { st.scene = n; await reread(); render(); return; }
+  if (++ticks % 3 === 0 && st.link === link && !st.busy && !link.pumping) await followTempo(link).catch(() => {});
+}
+let ticks = 0;
+/** The tempo that counts: the clock of the pedal if it sends one, GLOBAL TEMPO if it is on, else that of the scene. */
+function beat() {
+  const clock = onPedal() ? st.link.dev?.clockTempo?.() : null, g = st.global;
+  return clock || (g && g.link === st.link && g.on ? g.bpm : 0) || st.patch.scenes[st.scene].tempo;
+}
+const setBeat = () => { const s = `${60 / beat()}s`; for (const x of document.querySelectorAll('.stomp.tap')) if (x.style.getPropertyValue('--beat') !== s) x.style.setProperty('--beat', s); };
+/** A tempo tapped on the pedal is not announced either. Only while a Tap Tempo footswitch is on the screen: ask for GLOBAL TEMPO, and for the patch as it plays now. */
+async function followTempo(link) {
+  if (st.following || !document.querySelector('.stomp.tap')) return;
+  st.following = true;
+  try { await tappedTempo(link); await globalTempo(link); } finally { st.following = false; }
+  if (st.link === link && st.patch) setBeat();
+}
+async function globalTempo(link) {
+  if (dev() !== STAGE || st.global?.link === link && st.global.mute) return;
+  const p = await link.globalPage(7).catch(() => null), bpm = p ? p[16] | (p[17] << 8) : 0;
+  st.global = { link, mute: !p, bpm, on: p?.[15] === 1 && bpm >= 40 && bpm <= 300 };
+}
+async function tappedTempo(link) {
+  const i = st.index, before = st.raw, now = await link.readPatch(i);
+  if (st.link === link && st.index === i && st.raw === before && !st.fileName && !st.busy && !link.pending.size && !link.pumping && !document.querySelector('input:active, button:active, [role=slider]:active')) {
+    const a = decodePatch(now).scenes, b = st.patch.scenes;
+    if (a.some((x, n) => x.tempo !== b[n].tempo)) { st.raw = now; st.patch = decodePatch(now); paint(); }
+  }
 }
 setInterval(watch, 1500);
 const done = () => { cancelAnimationFrame(frame); paint(); };
@@ -585,7 +612,7 @@ function renderPedal() {
       c = tap ? '#5a96ff' : pos.length === 1 ? colourOf(p.blocks[pos[0]].category) : pos.length > 1 ? '#ff9440' : '#f3f5f9';
     } else { const per = dev().perBank, b = i < per ? bankPatch(i) : null; job = b ? b.name || patchLabel(b.n, dev()) : i === per ? 'Bank −' : 'Bank +'; lit = b?.here; }
     const s = stomp({ lit, color: c, mark: i + 1, label: `Footswitch ${i + 1}: ${job || 'off'}`, id: `fs${i}`, onPress: () => press(i) });
-    if (tap) { s.classList.add('tap'); s.style.setProperty('--beat', `${60 / p.scenes[st.scene].tempo}s`); }
+    if (tap) { s.classList.add('tap'); s.style.setProperty('--beat', `${60 / beat()}s`); }
     return h('div', { class: `sw fs${i + 1}` }, s, label(`fs:${i}`, job));
   };
   const flip = () => { st.foot = stompMode ? 'patch' : 'stomp'; if (onPedal() && st.link.editing) { try { st.link.setMode(st.foot === 'stomp'); } catch (e) { toast(message(e)); } } renderPedal(); if (st.sel.startsWith('fs')) renderDetail(); };

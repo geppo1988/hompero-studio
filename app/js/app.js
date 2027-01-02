@@ -11,7 +11,7 @@ import { drawSettings, settingWarnings } from './settings-view.js';
 import { drawChain, colourOf, iconOf } from './chain.js';
 import { h, svg } from './dom.js';
 import { StageLink } from './link.js';
-import { undoOn } from './undo.js';
+import { undoOn, sameSound } from './undo.js';
 import { NotLive } from './live.js';
 import { DemoLink, BackupLink } from './demo.js';
 import { makeBackup, patchFile, partialBackup } from './backup.js';
@@ -72,6 +72,7 @@ function show(raw, index, fileName = null) {
   const patch = decodePatch(raw);
   if (index !== st.index || fileName) Object.assign(st, { tread: [0, 0, 0], expSel: 0 });
   Object.assign(st, { raw, patch, index, fileName });
+  if (!st.dirty && !fileName) st.stored = { link: st.link, index, raw }; // as it is stored on the pedal
   if (!st.sel || !valid(st.sel)) st.sel = firstBlock();
   render();
 }
@@ -164,6 +165,14 @@ function paint(except = '') {
   if (focus && document.activeElement?.dataset?.ctl !== focus) document.querySelector(`[data-ctl="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
 function setDirty(on) { st.dirty = on; $('save').disabled = !on; }
+/** Would leaving the patch that plays lose anything? The pedal keeps its "edited" mark (*) after everything was undone, so the
+ *  app reads the patch as it is now and compares it with the stored one. When in doubt: yes. */
+async function unsaved() {
+  const { link, index, stored } = st;
+  if (!link || link.demo || !st.dirty) return false;
+  if (st.busy || st.fileName || !stored || stored.link !== link || stored.index !== index) return true;
+  try { await link.pumping; const now = await link.readPatch(index); return st.link !== link || st.index !== index || !sameSound(now, stored.raw); } catch { return true; }
+}
 /** Stores the patch on the pedal. Always asks: the version from before is gone. */
 function openSave() {
   if (!onPedal() || st.busy) return;
@@ -173,7 +182,7 @@ function openSave() {
     if (!name.value.replace(/[^\x20-\x7e]/g, '').trim()) { note.textContent = 'Give the patch a name first.'; return; }
     const i = st.index; go.disabled = true; let ok = false;
     await run('Saving…', async () => {
-      try { const raw = await st.link.savePatch(i, name.value); st.raw = raw; st.patch = decodePatch(raw); st.names[i] = st.patch.name; ok = true; } catch (e) { note.textContent = `Not saved. ${message(e)}`; throw e; }
+      try { const raw = await st.link.savePatch(i, name.value); st.raw = raw; st.patch = decodePatch(raw); st.names[i] = st.patch.name; st.stored = { link: st.link, index: i, raw }; ok = true; } catch (e) { note.textContent = `Not saved. ${message(e)}`; throw e; }
     });
     go.disabled = false;
     if (ok) { setDirty(false); $('sheet').close(); render(); toast(`Saved in ${patchLabel(i)}.`); }
@@ -655,7 +664,7 @@ async function exportPatch(i) {
   const give = (raw, extra = '') => { const f = patchFile(raw, i, pr), a = h('a', { href: URL.createObjectURL(new Blob([f.data], { type: 'application/octet-stream' })), download: f.fileName }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast(`Saved ${f.fileName}${extra}`); };
   if (here) { give(st.raw, st.dirty && !st.link.demo ? ', with the changes not yet saved on the pedal.' : '.'); return; }
   // reading another patch makes the pedal play it: unsaved changes would be lost
-  if (!st.link.demo && st.dirty && !(await ask(`Export ${patchLabel(i)}?`, 'To read it the pedal switches to it and back. Changes in the current patch that you did not save are lost.', 'Export'))) return;
+  if (await unsaved() && !(await ask(`Export ${patchLabel(i)}?`, 'To read it the pedal switches to it and back. Changes in the current patch that you did not save are lost.', 'Export'))) return;
   const home = st.index;
   st.stop = new AbortController(); // the pedal's "patch changed" messages are ours: do not follow them
   await run(`Reading ${patchLabel(i)}…`, async () => {
@@ -668,7 +677,7 @@ async function exportPatch(i) {
 }
 async function openPatch(i) {
   if (!st.link || st.busy) return;
-  if (!st.link.demo && i !== st.index && st.dirty && !st.skipAsk && !(await ask(`Open ${patchLabel(i)}?`, 'Changes in the current patch that you did not save are lost.', 'Open patch', true))) return;
+  if (i !== st.index && !st.skipAsk && await unsaved() && !(await ask(`Open ${patchLabel(i)}?`, 'Changes in the current patch that you did not save are lost.', 'Open patch', true))) return;
   await run(`Reading ${patchLabel(i)}…`, async () => { const raw = await st.link.readPatch(i); st.scene = await st.link.currentScene(); st.tab = 'chain'; st.sel = null; setDirty(false); show(raw, i); scrollTo(0, 0); });
 }
 
@@ -747,7 +756,8 @@ function dragReorder(e) {
   };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
-function confirmReorder() {
+async function confirmReorder() {
+  const lose = await unsaved(); if (!st.ro) return;
   const changes = st.ro.plan.changes(), n = changes.length, banks = st.ro.kind === 'banks';
   const save = h('input', { type: 'checkbox', checked: true });
   const rows = changes.map(({ to, from }) => h('div', {}, h('b', {}, patchLabel(to)), h('span', {}, st.names[from] || 'No name'), h('em', {}, `← ${patchLabel(from)}`)));
@@ -755,7 +765,7 @@ function confirmReorder() {
     h('p', {}, `Each of these places gets the patch shown. The app reads the ${n} patches first, then writes each one and reads it back to check it.`),
     h('div', { class: 'ro-plan' }, rows),
     h('p', { class: 'ro-warn' }, 'A MIDI controller or a setlist that calls patches by number will get other sounds. NAM models and IRs stay as they are.'),
-    !st.link.demo && st.dirty && h('p', { class: 'ro-warn' }, 'Changes in the current patch that you did not save are lost.'),
+    lose && h('p', { class: 'ro-warn' }, 'Changes in the current patch that you did not save are lost.'),
     h('label', { class: 'pick' }, save, h('span', {}, `Save these ${n} patches to a file first, as they are now (Restore from a backup puts them back)`)),
     h('p', { class: 'quiet' }, `A few seconds per patch over USB, more over Bluetooth${banks ? '' : ''}. Do not touch the pedal until the end. If a write fails, the app stops and offers to put everything back.`),
     h('div', { class: 'buttons' }, h('button', { type: 'button', onclick: () => $('sheet').close() }, 'Cancel'), h('button', { type: 'button', class: 'primary', onclick: () => writeReorder(changes, save.checked) }, `Write ${n} patch${n === 1 ? '' : 'es'}`)));
@@ -826,7 +836,7 @@ async function openImport(file, place) {
   }
   async function write() {
     if (st.busy) return;
-    if (!st.link.demo && st.dirty && !(await ask(`Write into ${patchLabel(to)}?`, 'Changes in the current patch that you did not save are lost.', 'Write'))) return;
+    if (await unsaved() && !(await ask(`Write into ${patchLabel(to)}?`, 'Changes in the current patch that you did not save are lost.', 'Write'))) return;
     const home = st.index, at = to; let was = null, err = '';
     st.stop = new AbortController();
     await run(`Writing ${patchLabel(at)}…`, async () => {
@@ -1038,7 +1048,7 @@ async function attach(make) {
     Object.assign(st, { link, index: link.index, pages: null, sel: null });
     link.addEventListener('close', () => { if (st.link === link) { detach(); status('Connection lost', 'bad'); } });
     setDirty(!link.demo); // the pedal may hold edits from before: better one question too many
-    link.addEventListener('dirty', (e) => { if (st.link === link) setDirty(e.detail); });
+    link.addEventListener('dirty', (e) => { if (st.link !== link) return; if (!e.detail && !st.busy) st.stored = null; setDirty(e.detail); }); // "as stored" while the app does nothing: saved on the pedal itself, so what the app knows is old
     link.addEventListener('mode', (e) => { if (st.link === link && st.foot !== e.detail) { st.foot = e.detail; renderPedal(); } }); // MODE pressed on the pedal
     link.addEventListener('patch', (e) => { if (!st.stop) { setDirty(false); st.scene = 0; show(e.detail.raw, e.detail.index); link.currentScene().then((s) => { st.scene = s; render(); }).catch(() => {}); } });
     st.scene = await link.currentScene();

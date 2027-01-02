@@ -6,7 +6,16 @@ const { contextBridge, ipcRenderer } = require('electron');
 let btListener = null;
 ipcRenderer.on('hompero:bt-devices', (_e, list) => btListener?.(list));
 
+// Agent access (app/js/agent/): only for the app's own page. main.js checks the sender of every call again (agent/host.js).
+const agentCall = (name) => (...a) => ipcRenderer.invoke(`hompero:agent-${name}`, ...a);
+const agent = location.protocol === 'http:' && location.hostname === 'localhost' && !window.opener ? {
+  info: agentCall('info'), start: agentCall('start'), stop: agentCall('stop'), result: agentCall('result'), newKey: agentCall('new-key'), copy: agentCall('copy'), attention: agentCall('attention'), awake: agentCall('awake'),
+  readFiles: agentCall('read-files'), save: agentCall('save'), showFolder: agentCall('show-folder'), installExtension: agentCall('install-extension'),
+  onCall: (cb) => { ipcRenderer.removeAllListeners('hompero:agent-call'); ipcRenderer.on('hompero:agent-call', (_e, c) => cb(c)); }, onCancel: (cb) => { ipcRenderer.removeAllListeners('hompero:agent-cancel'); ipcRenderer.on('hompero:agent-cancel', (_e, id) => cb(id)); },
+} : null;
+
 contextBridge.exposeInMainWorld('hompero', {
+  ...(agent ? { agent } : {}),
   platform: 'windows',
   /** Bluetooth scan results for the "Select a device" popup, and the user's pick ('' = cancel). */
   bt: { on: (cb) => { btListener = cb; }, off: () => { btListener = null; }, choose: (id) => ipcRenderer.send('hompero:bt-choose', String(id ?? '')) },

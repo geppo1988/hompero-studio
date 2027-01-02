@@ -18,6 +18,7 @@ RE/render/preview_*/
 *.blend1
 windows/dist/
 windows/web/
+windows/agent/hompero.mcpb
 windows/selftest.png
 site/app/
 site/downloads/

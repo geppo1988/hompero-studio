@@ -23,15 +23,17 @@
   <button type="button" id="m-connect" data-connect>Connect the pedal</button>
   <button type="button" id="m-backup">Back up the pedal</button>
   <button type="button" id="m-restore">Restore from a backup</button>
-  <button type="button" id="m-import">Put a patch file on the pedal</button>
+  <button type="button" id="m-import">Put patch files on the pedal</button>
   <button type="button" data-file>Open a backup or patch file</button>
   <button type="button" data-demo>Open the demo</button>
+  <button type="button" id="m-agent" title="Advanced: let an AI agent on this computer use the app with you" hidden>Agent access…</button>
   <button type="button" id="m-about">About</button>
   <a id="m-manual" href="https://geppo1988.github.io/hompero-studio/manual/" target="_blank" rel="noopener">Manual</a>
   <a id="m-bug" href="https://github.com/geppo1988/hompero-studio/issues/new?template=bug.yml" target="_blank" rel="noopener">Report a bug</a>
   <button type="button" id="m-disconnect">Disconnect</button>
 </div>
 
+<div id="agent-bar" role="region" aria-label="Agent access" hidden></div>
 <div class="frame">
 <aside>
   <div id="side-patches"><div class="list-tools"><input id="search" type="search" placeholder="Search patches" aria-label="Search patches" autocomplete="off"><button type="button" id="reorder" title="Change the order of patches or banks">Reorder</button></div><div id="ro-bar" class="ro-bar" hidden></div><ul id="patches"></ul></div>
@@ -70,6 +72,7 @@
   </div>
 
   <div id="files" hidden></div>
+  <div id="agent" hidden></div>
   <div id="settings" hidden><p id="settings-hint" class="quiet">Connect the pedal to see your own values.</p><div id="settings-body"></div></div>
 </main>
 </div>
@@ -77,8 +80,9 @@
 <div id="work" class="veil" hidden><div class="update-card" role="alertdialog" aria-modal="true" aria-labelledby="work-title" aria-describedby="work-text"><b id="work-title"></b><p id="work-text"></p><progress id="work-bar" max="1"></progress><p class="quiet" id="work-note">Keep the pedal connected and on.</p></div></div>
 <div id="update-bar" hidden><div class="update-card" role="dialog" aria-modal="true" aria-labelledby="update-title"><b id="update-title"></b><p id="update-text"></p><span id="update-buttons" class="buttons"></span></div></div>
 <div id="toast" role="status"></div>
-<input id="file" type="file" accept=".prst,.zip" hidden><input id="zip" type="file" accept=".zip" hidden><input id="prst" type="file" accept=".prst" hidden>
+<input id="file" type="file" accept=".prst,.zip" hidden><input id="zip" type="file" accept=".zip" hidden><input id="prst" type="file" accept=".prst,.zip" multiple hidden>
 <dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet-head"><h2 id="sheet-title"></h2><form method="dialog"><button class="ghost" aria-label="Close">Close</button></form></div><div id="sheet-body"></div></dialog>
+<dialog id="agent-ask" aria-labelledby="agent-ask-title"></dialog>
 <dialog id="ask" aria-labelledby="ask-title"><form method="dialog"><h2 id="ask-title"></h2><p id="ask-text"></p><label id="ask-remember"><input type="checkbox" id="ask-again"> Do not ask again until I reload the page</label><div class="buttons"><button value="no">Cancel</button><button value="yes" id="ask-yes" class="primary"></button></div></form></dialog>
 <script type="module" src="js/app.js"></script>
 </body>

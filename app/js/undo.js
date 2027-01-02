@@ -1,7 +1,7 @@
 // Undo on the connected pedal. The pedal has no undo of its own and a whole-patch write would store the patch,
 // so the way back is made of the same live changes the app sends while editing: compare the patch now with the
 // patch before, call the editor for every difference, and send only if the result is exactly the patch before.
-import { SLOTS, PARAMS, EMPTY, decodePatch, analyseRouting } from './stage.js';
+import { SLOTS, PARAMS, EMPTY, decodePatch, analyseRouting, sections } from './stage.js';
 import { PatchEditor } from './edit.js';
 import { effect } from './library.js';
 import { samePatch } from './link.js';
@@ -27,6 +27,18 @@ function plays(x, n) {
   v.push(volume(x, n), tempo(x, n));
   for (let k = 0; k < x.profile.scenes; k++) v.push(...text(x, k));
   return v;
+}
+
+/** True when two versions of a patch play the same in every scene. Undo can leave a scene with its own copy of a value it took
+ *  from scene 1 before: nothing you can hear, so nothing to warn about. */
+export function sameSound(a, b) {
+  if (samePatch(a, b)) return true;
+  if (a.length !== b.length) return false;
+  const table = (raw, from) => { const c = raw.slice(); sections(c).get(5).set(sections(from).get(5)); return c; };
+  if (!samePatch(table(a, b), b)) return false; // something outside the scene table differs
+  const x = new PatchEditor(table(b, a)), y = new PatchEditor(b);
+  for (let n = 0; n < x.profile.scenes; n++) { const p = plays(x, n), q = plays(y, n); if (p.length !== q.length || !p.every((v, i) => eq(v, q[i]))) return false; }
+  return true;
 }
 
 /** Makes the changes on e (an editor on the patch now) that lead back to raw `to`.

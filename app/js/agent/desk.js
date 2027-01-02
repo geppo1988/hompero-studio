@@ -17,6 +17,7 @@ import { profileOf } from '../profile.js';
 import { LEVELS, TOOLS, levelOf, schemaOf, check } from './tools.js';
 import { describePatch, describeSettings, patchDiff, placeOf, placesOf, searchEffects, settingRows, settingValueOf, mayWrite } from './read.js';
 import { applyChanges, usesScene } from './edits.js';
+import { makeNow, makeTools } from '../make/tools.js';
 
 const EQ_FIRST = [0, 3, 7, 11, 15, 19, 23, 27]; // first field of each Global EQ band: on, frequency, Q, gain (globals.js)
 const WAITS = 30 * 60 * 1000, RIGHTS = { read: 'read only', live: 'live changes', write: 'write (each time with the user\'s OK)' };
@@ -421,4 +422,5 @@ const TODO = {
   },
   async put_back(d, { job: id }, who) { d.writable(); const old = d.jobs.find((x) => x.id === id); if (!old) throw new Error(`There is no job ${id}`); if (old.undo?.kind !== 'settings') d.saved(); d.backPlan(old); await d.app.names(); return d.start('put_back', `Put job ${id} back`, who, async () => { const p = d.backPlan(old); return { ...p, title: `${p.title}?` }; }); },
 };
+Object.assign(NOW, makeNow); Object.assign(TODO, makeTools); // making a patch for a song
 Desk.prototype.addFile = function addFile(x) { const id = ++this.fileCount; this.files.set(id, x); return { file: id, name: x.name, from: x.file }; };

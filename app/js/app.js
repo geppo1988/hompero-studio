@@ -12,6 +12,7 @@ import { drawChain, colourOf, iconOf } from './chain.js';
 import { h, svg } from './dom.js';
 import { StageLink } from './link.js';
 import { undoOn } from './undo.js';
+import { openRenamePatch, renamed, clean } from './rename.js';
 import { NotLive } from './live.js';
 import { DemoLink, BackupLink } from './demo.js';
 import { makeBackup, patchFile, partialBackup } from './backup.js';
@@ -35,7 +36,7 @@ const phone = matchMedia('(max-width: 760px)');
 // Phones and tablets keep their own layouts (max-width 1180 px).
 const FIT_H = 880, fit = () => { const z = innerWidth > 1180 ? Math.max(0.75, Math.min(1, innerHeight / FIT_H)) : 1; document.body.style.zoom = z < 1 ? z.toFixed(3) : ''; };
 fit(); addEventListener('resize', fit);
-const st = { raw: null, undo: [], tread: [0, 0, 0], expSel: 0, extra: {}, link: null, patch: null, index: null, fileName: null, scene: 0, sel: null, foot: 'stomp', names: [], lists: { ir: [], nam: [], clone: [] }, pages: null, group: 0, tab: 'chain', busy: false, skipAsk: false, stop: null };
+const st = { raw: null, title: null, undo: [], tread: [0, 0, 0], expSel: 0, extra: {}, link: null, patch: null, index: null, fileName: null, scene: 0, sel: null, foot: 'stomp', names: [], lists: { ir: [], nam: [], clone: [] }, pages: null, group: 0, tab: 'chain', busy: false, skipAsk: false, stop: null };
 
 // ---------------------------------------------------------------- names
 
@@ -71,7 +72,7 @@ function usedBy(pos) {
 function show(raw, index, fileName = null) {
   const patch = decodePatch(raw);
   if (index !== st.index || fileName) Object.assign(st, { tread: [0, 0, 0], expSel: 0 });
-  Object.assign(st, { raw, patch, index, fileName });
+  Object.assign(st, { raw, patch, index, fileName, title: null });
   if (!st.sel || !valid(st.sel)) st.sel = firstBlock();
   render();
 }
@@ -173,16 +174,18 @@ function openSave() {
     if (!name.value.replace(/[^\x20-\x7e]/g, '').trim()) { note.textContent = 'Give the patch a name first.'; return; }
     const i = st.index; go.disabled = true; let ok = false;
     await run('Saving…', async () => {
-      try { const raw = await st.link.savePatch(i, name.value); st.raw = raw; st.patch = decodePatch(raw); st.names[i] = st.patch.name; ok = true; } catch (e) { note.textContent = `Not saved. ${message(e)}`; throw e; }
+      try { const raw = await st.link.savePatch(i, name.value); st.title = null; st.raw = raw; st.patch = decodePatch(raw); st.names[i] = st.patch.name; ok = true; } catch (e) { note.textContent = `Not saved. ${message(e)}`; throw e; }
     });
     go.disabled = false;
     if (ok) { setDirty(false); $('sheet').close(); render(); toast(`Saved in ${patchLabel(i)}.`); }
   } }, h('label', { class: 'field' }, h('span', {}, 'Name'), name), h('p', {}, `This replaces "${old}" in ${patchLabel(st.index)}. The version from before is lost, unless you have a backup.`), note, h('div', { class: 'buttons' }, h('button', { type: 'button', onclick: () => $('sheet').close() }, 'Cancel'), go)));
 }
+/** The pedal has no command for the name of the patch that plays: it only takes one with Save. Until then the app keeps the new name. */
+const titled = (raw) => (st.title === null ? raw : renamed(raw, st.title));
 /** After a new effect the pedal may also change the routing: take its own version. */
 async function reread() {
   const link = st.link, i = st.index, raw = await link.readPatch(i);
-  if (st.link === link && st.index === i && !st.fileName && !link.pending.size && !link.pumping) { st.raw = raw; st.patch = decodePatch(raw); paint(); }
+  if (st.link === link && st.index === i && !st.fileName && !link.pending.size && !link.pumping) { st.raw = titled(raw); st.patch = decodePatch(st.raw); paint(); }
 }
 /** A scene chosen with the foot is not announced by the pedal: ask now and then. */
 async function watch() {
@@ -199,6 +202,7 @@ async function undo() {
   if (onPedal()) {
     // live changes back to the patch before (undo.js); the pedal only takes changes to the patch that plays
     if (u.index !== st.index) { st.undo = st.undo.filter((x) => x.index === st.index); toast('That change was in another patch. Undo works on the patch that plays.'); render(); return; }
+    if ('title' in u) { st.title = u.title; st.raw = renamed(st.raw, decodePatch(u.raw).name); st.patch = decodePatch(st.raw); setDirty(true); render(); return; } // the name belongs to all scenes
     if (u.scene !== st.scene) { st.undo.push(u); toast(`That change was made in ${st.patch.scenes[u.scene]?.name || `scene ${u.scene + 1}`}. Go back to that scene to undo it.`); return; }
     const e = st.link.editor(st.raw, st.scene);
     let r = false;
@@ -342,9 +346,22 @@ function openCopyScene(from = st.scene, to = (st.scene + 1) % st.patch.scenes.le
   draw();
   sheet('Copy a scene', top, quick, list, extra, note, h('div', { class: 'buttons' }, h('button', { type: 'button', onclick: () => $('sheet').close() }, 'Cancel'), go));
 }
+/** A new name for the patch that plays, handled like the names of its scenes: seen at once, kept on the pedal with Save. */
+function namePatch(v) {
+  const to = clean(v).slice(0, 16);
+  if (to === st.patch.name) return;
+  if (!to || isEmptyName(to)) { toast(to ? 'The pedal uses this name for empty places. Choose another one.' : 'The patch needs a name.'); return; }
+  if (!onPedal()) { edit((e) => e.name(to)); st.names[st.index] = st.patch.name; renderList(); return; }
+  st.undo.push({ index: st.index, raw: st.raw, scene: st.scene, title: st.title }); if (st.undo.length > 60) st.undo.shift();
+  st.title = to; st.raw = renamed(st.raw, to); st.patch = decodePatch(st.raw); setDirty(true); paint();
+}
+/** All names of the open patch in one place. */
 function openRename() {
-  const field = (label, value, max, put) => h('label', { class: 'field' }, h('span', {}, label), h('input', { type: 'text', value, maxLength: max, onchange: (ev) => { edit((e) => put(e, ev.target.value)); st.names[st.index] = st.patch.name; renderList(); } }));
-  sheet('Names', !onPedal() && field('Patch', st.patch.name, 16, (e, v) => e.name(v)), ...st.patch.scenes.map((s, i) => field(`Scene ${i + 1}`, s.name, 7, (e, v) => e.sceneName(i, v))));
+  const field = (label, value, max, put, now) => h('label', { class: 'field' }, h('span', {}, label), h('input', { type: 'text', value, maxLength: max, onchange: (ev) => { put(ev.target.value); ev.target.value = now(); } }));
+  sheet('Names', field('Patch', st.patch.name, 16, namePatch, () => st.patch.name),
+    ...st.patch.scenes.map((s, i) => field(`Scene ${i + 1}`, s.name, 7, (v) => edit((e) => e.sceneName(i, v)), () => st.patch.scenes[i].name)),
+    onPedal() && h('p', { class: 'quiet' }, 'Press Save to keep the names on the pedal.'));
+  const first = $('sheet').querySelector('.field input'); first.focus(); first.select();
 }
 
 // ---------------------------------------------------------------- effect list
@@ -647,7 +664,7 @@ function popMenu(e, items) {
 }
 /** Right click on a patch. */
 const rowMenu = (e, i) => popMenu(e, [[`Open ${patchLabel(i)}`, () => openPatch(i)], ['Export as .prst file', () => exportPatch(i), DOWNLOAD],
-  ...(canWrite() ? ['hr', [`Put a .prst file into ${patchLabel(i)}…`, () => pickPrst(i)], ['Reorder patches…', startReorder]] : [])]);
+  ...(canWrite() ? ['hr', ...(isEmptyName(st.names[i]) ? [] : [[`Rename ${patchLabel(i)}…`, () => renamePatch(i)]]), [`Put a .prst file into ${patchLabel(i)}…`, () => pickPrst(i)], ['Reorder patches…', startReorder]] : [])]);
 /** One patch to a .prst file. The open patch is saved as it is now, changes included; another one is read from the pedal. */
 async function exportPatch(i) {
   if (!st.link || st.busy) return;
@@ -801,6 +818,12 @@ async function afterWrite(index) {
 }
 
 function pickPrst(place = null) { if (!canWrite()) return; st.importAt = place; $('prst').click(); }
+/** Another name for a stored patch. */
+async function renamePatch(i) {
+  if (!canWrite() || st.busy) { toast('One moment: the app is still busy with the pedal.'); return; }
+  if (i === st.index && !st.fileName && canEdit()) { openRename(); return; } // the open patch: the same place as for its scenes
+  openRenamePatch(i, { link: st.link, old: st.names[i], home: st.index, label: patchLabel(i), lose: !st.link.demo && st.dirty, isEmptyName, sheet, close: () => $('sheet').close(), run, message, toast, after: afterWrite });
+}
 /** A .prst file into a place the user picks; the old patch can be put back. */
 async function openImport(file, place) {
   let raw;
@@ -1038,7 +1061,7 @@ async function attach(make) {
     Object.assign(st, { link, index: link.index, pages: null, sel: null });
     link.addEventListener('close', () => { if (st.link === link) { detach(); status('Connection lost', 'bad'); } });
     setDirty(!link.demo); // the pedal may hold edits from before: better one question too many
-    link.addEventListener('dirty', (e) => { if (st.link === link) setDirty(e.detail); });
+    link.addEventListener('dirty', (e) => { if (st.link === link) setDirty(e.detail || st.title !== null); }); // a new name waits for Save, the pedal does not know it
     link.addEventListener('mode', (e) => { if (st.link === link && st.foot !== e.detail) { st.foot = e.detail; renderPedal(); } }); // MODE pressed on the pedal
     link.addEventListener('patch', (e) => { if (!st.stop) { setDirty(false); st.scene = 0; show(e.detail.raw, e.detail.index); link.currentScene().then((s) => { st.scene = s; render(); }).catch(() => {}); } });
     st.scene = await link.currentScene();
@@ -1051,7 +1074,7 @@ async function attach(make) {
   });
   if (st.link && st.tab === 'settings') renderSettings();
 }
-function detach() { const l = st.link; Object.assign(st, { raw: null, undo: [], extra: {}, link: null, names: [], pages: null, patch: null, fileName: null, index: null }); if (st.tab !== 'settings') st.tab = 'chain'; l?.close(); status('Not connected'); render(); }
+function detach() { const l = st.link; Object.assign(st, { raw: null, title: null, undo: [], extra: {}, link: null, names: [], pages: null, patch: null, fileName: null, index: null }); if (st.tab !== 'settings') st.tab = 'chain'; l?.close(); status('Not connected'); render(); }
 async function openFile(file) {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());

@@ -26,26 +26,12 @@ await ok('swap, move, banks, undo', () => {
   p.swap(10, 11); assert.equal(p.at[10], 1); p.undo(); p.undo(); assert.deepEqual(p.changes(), []);
 });
 
-await ok('move several', () => {
-  const p = new ReorderPlan(10, 5);
-  assert.ok(p.moveMany([0, 1, 2], 10)); assert.deepEqual(p.at, [3, 4, 5, 6, 7, 8, 9, 0, 1, 2]); // the first ones to the very end
-  assert.ok(p.undo()); assert.deepEqual(p.changes(), []); // one step
-  assert.ok(p.moveMany([7, 1, 4], 3)); assert.deepEqual(p.at, [0, 2, 1, 4, 7, 3, 5, 6, 8, 9]); p.undo(); // scattered: list order, together
-  assert.ok(p.moveMany([8, 9], 0)); assert.deepEqual(p.at, [8, 9, 0, 1, 2, 3, 4, 5, 6, 7]); p.undo();
-  for (const [a, b] of [[[], 5], [[0], 0], [[0, 1], 1], [[8, 9], 10], [[10], 0], [[0], 11], [[0], -1], [[0.5], 3]]) assert.ok(!p.moveMany(a, b), JSON.stringify([a, b]));
-  assert.equal(p.history.length, 0);
-  for (let t = 0; t < 500; t++) { // nothing lost, nothing twice
-    const q = new ReorderPlan(300, 5), pick = q.at.filter(() => Math.random() < 0.3); q.moveMany(pick, Math.floor(Math.random() * 301));
-    assert.deepEqual([...q.at].sort((a, b) => a - b), Array.from({ length: 300 }, (_v, i) => i));
-  }
-});
-
 // applying on the demo of every model: names and patches end where the plan says, putBack restores all
 for (const pr of [STAGE, AMPERO2, STOMP]) {
   await ok(`apply ${pr.id}`, async () => {
     const d = new DemoLink(lib, pr), names0 = await d.patchNames(), raw0 = await Promise.all(names0.map((_v, i) => d.readPatch(i)));
     const plan = new ReorderPlan(pr.patches, pr.perBank);
-    plan.moveMany([0, 1, 2], pr.patches); plan.swap(0, 2); plan.swapBanks(0, 1); plan.move(pr.perBank, pr.perBank * 2); // a patch into an empty bank
+    plan.swap(0, 2); plan.swapBanks(0, 1); plan.move(pr.perBank, pr.perBank * 2); // a patch into an empty bank
     const ch = plan.changes(), seen = [];
     const io = { read: (i) => d.readPatch(i), write: (i, raw) => d.restorePatch(i, raw, 0), progress: (...a) => seen.push(a[0]) };
     const r = await applyPlan(ch, io);

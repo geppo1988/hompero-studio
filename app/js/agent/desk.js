@@ -3,7 +3,7 @@
 import { decodePatch } from '../stage.js';
 import { PatchEditor } from '../edit.js';
 import { samePatch } from '../link.js';
-import { ReorderPlan, applyPlan } from '../reorder.js';
+import { applyPlan } from '../reorder.js';
 import { partialBackup, makeBackup } from '../backup.js';
 import { BackupLink } from '../demo.js';
 import { readPatchFiles, checkPlaces, freeRuns } from '../install.js';
@@ -243,7 +243,6 @@ function planChanges(d, list, title, yes, why, warnings = []) {
   const { app } = d, lines = list.flatMap(({ i, was, raw }) => { const c = patchDiff(was, raw, app.st.lists); return [{ place: app.label(i), text: decodePatch(was).name, note: `${c.length} change${c.length === 1 ? '' : 's'}` }, ...c.map((text) => ({ text, more: true }))]; });
   return { title, text: 'Only these places are written. The app reads each one again, saves a safety copy, writes, and reads back to check.', lines, warnings, yes, go: (job, signal) => d.write(job, signal, list, { was: new Map(list.map((x) => [x.i, x.was])), why }) };
 }
-const SHUFFLE = 'A MIDI controller or a setlist that calls patches by number will get other sounds.';
 
 const TODO = {
   // ---- read
@@ -332,27 +331,6 @@ const TODO = {
       if (bad.length) throw new Error(`Not possible in ${plural(bad.length)}: ${bad.slice(0, 5).join('; ')}${bad.length > 5 ? ` and ${bad.length - 5} more` : ''}`);
       if (!out.length) throw new Error('Nothing would change: the patches are like this already');
       return planChanges(d, out, `Change ${plural(out.length)}?`, `Write ${plural(out.length)}`, 'Before changes');
-    });
-  },
-  async move_patches(d, { steps }, who) {
-    d.writable(); d.saved(); const { app } = d, pr = app.dev(), plan = new ReorderPlan(pr.patches, pr.perBank);
-    steps.forEach((s, k) => {
-      if (Boolean(s.swap) === Boolean(s.move)) throw new Error(`Step ${k + 1}: give either "move" with "before", or "swap"`);
-      if (s.swap) { if (!plan.swap(...s.swap.map((x) => d.place(x)))) throw new Error(`Step ${k + 1}: two different places are needed`); return; }
-      if (s.before === undefined) throw new Error(`Step ${k + 1}: "before" is missing (a place, or "end")`);
-      if (!plan.moveMany(d.places(s.move), /^end$/i.test(s.before.trim()) ? pr.patches : d.place(s.before))) throw new Error(`Step ${k + 1}: these patches are already there`);
-    });
-    const changes = plan.changes(); if (!changes.length) throw new Error('Nothing would move');
-    return d.start('move_patches', `Reorder ${plural(changes.length)}`, who, async () => {
-      await app.names(); const { st } = app, names = [...st.names];
-      return { title: `Reorder: ${plural(changes.length, 'place changes', 'places change')}?`, text: 'Each of these places gets the patch shown. The app reads them all, saves a safety copy, writes, and reads back to check.', lines: changes.map(({ to, from }) => ({ place: app.label(to), text: names[from] || 'No name', note: `← ${app.label(from)}` })), warnings: [SHUFFLE], yes: `Write ${plural(changes.length)}`,
-        go: async (job, signal) => {
-          const { link } = st, home = st.index, total = new Set(changes.flatMap((c) => [c.to, c.from])).size + changes.length; let copy = '', n = 0;
-          const r = await applyPlan(changes, { signal, read: (i) => link.readPatch(i), write: (i, raw) => link.restorePatch(i, raw), progress: (what, _k, to) => job.step(++n, total, `${what === 'read' ? 'Reading' : 'Written and checked:'} ${app.label(to)}`),
-            beforeWrite: async (before) => { checkPlaces(before, names, app); copy = await d.copy([...before].map(([index, raw]) => ({ index, raw })), 'Before reorder'); } });
-          const at = plan.at.indexOf(home); st.undo = []; await app.home(r.written.includes(at) ? at : home, 0, true); const from = new Map(changes.map((c) => [c.to, c.from]));
-          return { ...ended(r, `${r.written.length} of ${changes.length} places written and checked.`, app), safety_copy: copy, undo: r.written.length ? { link, kind: 'patches', before: new Map(r.written.map((i) => [i, r.before.get(i)])), after: new Map(r.written.map((i) => [i, r.before.get(from.get(i))])) } : null };
-        } };
     });
   },
   async copy_patches(d, { copies, replace = false }, who) {

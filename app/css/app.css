@@ -186,15 +186,11 @@ body.start .frame { grid-template-columns: minmax(0, 1fr); } body.start aside { 
 
 /* reorder patches and banks (list on the left; on a phone the List tab) */
 .list-tools { display: flex; gap: 6px; } .list-tools input { flex: 1; min-width: 0; } #reorder { flex: none; padding: 6px 10px; font-size: 14px; }
-.ro-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; background: #1b1d25; border: 1px solid #c9f23d66; border-radius: 10px; }
+.ro-bar { display: grid; gap: 8px; padding: 10px; background: #1b1d25; border: 1px solid #c9f23d66; border-radius: 10px; }
 .ro-head { display: flex; justify-content: space-between; align-items: center; } .ro-head b { font-family: var(--head); font-weight: 500; color: var(--lime); font-size: 18px; } .ro-head .link { font-size: 13px; padding: 0 2px; }
 .ro-seg { display: flex; gap: 4px; } .ro-seg button { flex: 1; padding: 5px 6px; font-size: 13px; } .ro-seg button[aria-pressed=true] { background: var(--lime); color: var(--ink); }
 .ro-bar > p { font-size: 12.5px; color: var(--soft); line-height: 1.35; }
 .ro-act { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .ro-act button { flex: 1; padding: 7px 8px; } .ro-count { flex-basis: 100%; font-size: 12px; color: var(--dim); }
-.ro-several { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 13px; } .ro-several label { display: flex; gap: 6px; align-items: center; } .ro-several select { flex: 1; min-width: 0; }
-.ro-tick { display: flex; flex: 1; min-width: 0; gap: 8px; align-items: center; cursor: pointer; } .ro-tick input { flex: none; margin: 0; accent-color: var(--lime); } .ro-tick .patch { flex: 1; min-width: 0; }
-#patches .prow.ro .ro-tick { padding-left: 4px; } #patches .prow.ro .ro-tick .patch { cursor: pointer; }
-#patches .prow.picked { background: #c9f23d1f; border-radius: 6px; }
 body.reordering #patches { user-select: none; -webkit-user-select: none; }
 #patches .prow.ro { gap: 4px; border-radius: 5px; } #patches .prow.ro .patch { display: flex; align-items: center; gap: 10px; padding: 6px 4px; flex: 1; min-width: 0; cursor: grab; }
 #patches .grip { flex: none; width: 20px; display: grid; place-items: center; color: #7b8092; cursor: grab; touch-action: none; font-size: 15px; }
